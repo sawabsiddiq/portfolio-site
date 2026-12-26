@@ -93,7 +93,7 @@ function wordsAt() {
     const d = live.p - i,
       o = trip
         ? i == trip.to
-          ? smooth((trip.u - (trip.side ? 0.5 : moving > 1 ? 1 : 0.1)) / 0.3)
+          ? smooth((trip.u - (trip.side ? 0.6 : moving > 1 ? 1 : 0.1)) / 0.3)
           : i == trip.from
             ? 1 - smooth(trip.u / 0.14)
             : 0
@@ -225,8 +225,11 @@ const pair9 = () => {
   },
   along = () => (trip ? (trip.lo ? 1 + trip.f : trip.f) : live.p);
 live.pair9 = pair9;
+/* would the new words show up where the old object still is? then they wait until it has left */
 const crosses = (a, b) =>
-  !live.tall && sections[a].matches(".right") !== sections[b].matches(".right");
+  live.tall
+    ? boxes[b].b + 8 > zones[a].t
+    : sections[a].matches(".right") !== sections[b].matches(".right");
 let goal0 = 0,
   moving = 0;
 function travel(goal, dt) {
