@@ -302,7 +302,7 @@ const P = V(),
   col = new THREE.Color();
 
 /* the order the shapes appear in: opening, work, agent, apps, together, team, contact */
-const ORDER = [0, 8, 9, 10, 11, 1, 2, 7, 3, 5, 6];
+const ORDER = [0, 8, 9, 10, 11, 1, 2, 7, 3, 12, 5, 6];
 /* the outcome: one line with the icons on it, like beads on a necklace. d is the distance along it */
 /* one cycle: the arm takes one app, shows it to the lens and puts it behind the back; one app and its step join the line */
 const CYCLE = 3.3,

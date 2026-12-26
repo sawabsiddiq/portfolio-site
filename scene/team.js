@@ -23,7 +23,7 @@ import { add, build, part, torus, STUDIO, ext, ball } from "./material";
 import { TW, TH } from "./tiles";
 import { jellyOf, makeCore, bodyOf } from "./orb";
 import { mass, H9, ptr } from "./physics";
-import { onRings, N, basis, Y, tG, ramp, tP, tL, tB, tA, tD, root } from "./sculpture";
+import { onRings, N, basis, Y, tG, ramp, tP, tL, tB, tA, tD, root, ORDER } from "./sculpture";
 import { QI } from "./together";
 import { acts } from "./projects";
 
@@ -241,7 +241,7 @@ const ring6 = (x, y, a) => {
 function rings(t) {
   for (const q of rings6) q.t += live.ticks * H9;
   while (rings6[0]?.t > 2.4) rings6.shift();
-  if (abs(live.p - 10) < 0.05 && ptr.on > 0.5 && live.ticks) {
+  if (abs(live.p - ORDER.length + 1) < 0.05 && ptr.on > 0.5 && live.ticks) {
     const sp = ptr.v.length();
     if (sp > 0.5 && t - ringAt > 0.22 && abs(ptr.l.x - BX) < BW && abs(ptr.l.y - BY) < BH) {
       ringAt = t;

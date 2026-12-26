@@ -241,7 +241,7 @@ function grab(e) {
   if (hit) {
     poke(hit[1], hit[2]);
   }
-  if (abs(live.p - 10) < 0.05) {
+  if (abs(live.p - ORDER.length + 1) < 0.05) {
     reachTo(0, b9);
     if (abs(b9.x - BX) < BW && abs(b9.y - BY) < BH && !hit) ring6(b9.x, b9.y, 0.1);
   }

@@ -2,7 +2,7 @@ import { PlainLink } from "@/components/PlainLink";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SceneLoader } from "@/components/SceneLoader";
-import { site } from "@/data/site";
+import { experience, metrics, site } from "@/data/site";
 import { personSchema, websiteSchema } from "@/lib/schema";
 import "./home.css";
 
@@ -11,6 +11,14 @@ export const metadata: Metadata = {
 };
 
 const flat = `.home section{height:auto!important}.home section>div{position:static!important;opacity:1!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
+
+const history = experience.map(({ company, role, period }) => ({
+  company,
+  role: role.replace("—", "–"),
+  // "MAR 2025 — AUG 2026" in the data
+  period: period.replace(/[A-Z]{3}/g, (m) => m[0] + m.slice(1).toLowerCase()).replace("—", "to"),
+}));
+const results = metrics.slice(0, 3).map((m) => ({ value: m.value + m.suffix, label: m.label }));
 
 // Before the first paint: a first visit starts with the hello, so its words wait a moment for the 3D.
 const hello = `try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash&&!/hello=off/.test(location.search)&&(/hello=on/.test(location.search)||!sessionStorage.getItem("hello")))document.documentElement.classList.add("pre")}catch(e){}`;
@@ -195,6 +203,28 @@ export default function Home() {
               <li>We redesign the workflow together.</li>
               <li>I bring in the technology that fits, and we keep improving it.</li>
             </ol>
+          </div>
+        </section>
+        <section id="history">
+          <div>
+            <h2>Where I’ve worked</h2>
+            <ul className="jobs">
+              {history.map((job) => (
+                <li key={job.company}>
+                  <b>{job.role}</b> {job.company}, {job.period}
+                </li>
+              ))}
+            </ul>
+            <ul className="facts" aria-label="Results">
+              {results.map((r) => (
+                <li key={r.label}>
+                  <b>{r.value}</b> {r.label}
+                </li>
+              ))}
+            </ul>
+            <p>
+              <a href={site.resume}>Read my résumé</a>
+            </p>
           </div>
         </section>
         <section id="about">

@@ -97,6 +97,7 @@ import {
   cV,
   cB,
 } from "./projects";
+import { STEP12 } from "./history";
 import { table, bubble7, SEAT, RT, BX, BY, BW, BH, BRR, crew } from "./team";
 Object.assign(BODIES, {
   3: ground3,
@@ -126,6 +127,7 @@ const CORE_AT = [
   [-1.12, 0.86, 0.2, 0.42, 0.5, 0.2],
   [1.3, 0.62, 0.6, 0.34, -0.55, -0.4],
   [0, 0.5, 0, 0.5, 0, -0.5],
+  [STEP12.x, STEP12.y + 0.42, 0, 0.44, -0.3, -0.12],
 ];
 const TILT = [
   [0, 0],
@@ -140,6 +142,7 @@ const TILT = [
   [0.2, -0.42],
   [0.62, 0.16],
   [0.66, 0.5],
+  [0.2, -0.34],
 ];
 const glance = (k, t) => {
   const u = t / 2.8 + k * 0.37,
@@ -163,6 +166,7 @@ const BODY9 = {
   7: [0, 0, -0.05, 0, WW + 0.04, WH + 0.04, 0.05, 0.14, "#f3ead9"],
   3: [0, GY - 0.035, 0, 1, (lite ? 1.6 : 1.78) * 2, 1.5, 0.05, 0.75, "#f8efe1"],
   5: [0, -0.015, 0, 1, RT * 2.04, RT * 2.04, 0.08, RT * 1.02, "#ead7bb"],
+  12: [0, STEP12.floor - 0.035, 0, 1, 3.1, 1.36, 0.05, 0.3, "#fffdf9"],
   6: [BX, BY, -0.03, 0, BW * 2 - 0.04, BH * 2 - 0.04, 0.12, BRR - 0.02, "#fbd3c6"],
 };
 const slab9 = (() => {
@@ -284,6 +288,7 @@ function later(t, f, n, m, tall) {
     0.07 * sin(t * 0.22),
     0.07 * sin(t * 0.21),
     0.09 * sin(t * 0.2),
+    0.07 * sin(t * 0.23),
   ]; // one quiet idle movement each
   root.rotation.set(
     mix(TILT[n][0], TILT[m][0], k),

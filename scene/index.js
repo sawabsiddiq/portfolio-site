@@ -14,6 +14,7 @@ import "./connected-tools";
 import "./browser";
 import "./projects";
 import "./team";
+import "./history";
 import "./morph";
 import "./stage";
 import "./hello";

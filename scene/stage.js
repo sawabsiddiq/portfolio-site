@@ -11,7 +11,8 @@ import { floorShadow } from "./morph";
 const sections = [...document.querySelectorAll("section")],
   note = document.getElementById("note");
 
-const BAR = 44;
+const BAR = 44,
+  LAST = ORDER.length - 1;
 live.intro = null;
 live.openK = 0;
 live.caseOn = -1;
@@ -66,7 +67,7 @@ function size() {
     (s, i) =>
       (s.style.height =
         over[i] > 0
-          ? `calc(${s.matches(".talk") ? 330 : i < 10 ? 132 : 100}svh + ${over[i]}px)`
+          ? `calc(${s.matches(".talk") ? 330 : i < LAST ? 132 : 100}svh + ${over[i]}px)`
           : ""),
   );
   tops = sections.map((s) => s.offsetTop);
@@ -170,6 +171,7 @@ const O2 = lite ? 1.86 : 2.58,
     { w: 1.95, u: 1.34, d: 1.62 },
     { w: 1.96, u: 1.6, d: 1.01 },
     { w: 2.17, u: 1.16, d: 1.66 },
+    { w: 1.76, u: 1.22, d: 1.27 },
   ]; // measured from the shapes themselves
 function spot(n) {
   const H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
@@ -218,7 +220,7 @@ live.pj0 = 0;
 const TRIP = 0.74;
 const pair9 = () => {
     if (trip) return [trip.lo, trip.hi, trip.f];
-    const n = min(9, floor(live.p));
+    const n = min(LAST - 1, floor(live.p));
     return [n, n + 1, live.p - n];
   },
   along = () => (trip ? (trip.lo ? 1 + trip.f : trip.f) : live.p);
@@ -232,7 +234,7 @@ function travel(goal, dt) {
   moving = abs(goal - goal0) > 1.2 * dt ? moving + 1 : 0;
   goal0 = goal; // while the page is still flying, wait for where it will land
   if (trip) {
-    const to = clamp(round(goal), 0, 10);
+    const to = clamp(round(goal), 0, LAST);
     if (
       trip.u <= 0.27 &&
       to !== trip.to &&
@@ -254,13 +256,13 @@ function travel(goal, dt) {
     return true;
   }
   if (live.intro || abs(goal - live.p) <= 1.5) return false;
-  const r9 = clamp(round(live.p), 0, 10);
+  const r9 = clamp(round(live.p), 0, LAST);
   if (abs(live.p - r9) > 0.012) {
     rush = true;
     live.p += clamp(r9 - live.p, -5 * dt, 5 * dt);
     return true;
   }
-  const to = clamp(round(goal), 0, 10);
+  const to = clamp(round(goal), 0, LAST);
   trip = {
     from: r9,
     to,

@@ -238,6 +238,30 @@
       padding: var(--s1) 0;
     }
   }
+  .jobs,
+  .facts {
+    list-style: none;
+    margin-top: var(--s4);
+    color: var(--ink-soft);
+  }
+  .jobs li + li {
+    margin-top: var(--s3);
+  }
+  .jobs b {
+    display: block;
+    color: var(--ink);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s4);
+    font: var(--small);
+  }
+  .facts b {
+    display: block;
+    color: var(--ink);
+    font: var(--h2);
+  }
   .sr {
     position: absolute;
     width: 1px;
@@ -446,6 +470,16 @@
     }
     #steps li::before {
       top: calc(var(--s1) + 0.8em - 6px);
+    }
+    .jobs,
+    .facts {
+      margin-top: var(--s3);
+    }
+    .jobs li + li {
+      margin-top: var(--s2);
+    }
+    .facts {
+      gap: var(--s3);
     }
     .doing {
       margin-top: var(--s2);
