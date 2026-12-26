@@ -10,7 +10,7 @@ import { w4, JOBS, agent, bits } from "./projects";
 import { v2 } from "./morph";
 import { note, BOX, from } from "./stage";
 import { draw, frame, prepare } from "./frame";
-import { opStart } from "./opening";
+import { opStart, pose9, stillOff } from "./opening";
 
 let press = null;
 const story = document.getElementById("story"),
@@ -353,9 +353,15 @@ requestAnimationFrame((t) => {
   note.textContent = "Scroll to watch it change shape";
   if (scrollY > 40) note.style.opacity = 0;
   // the scene only shows once the first picture of the opening is drawn
-  opStart();
+  const rest = opStart();
   if (live.op) draw();
-  requestAnimationFrame(() => document.body.classList.add("ready"));
+  setTimeout(() => {
+    requestAnimationFrame(() => {
+      if (!live.op && document.documentElement.classList.contains("still")) pose9();
+      document.body.classList.add("ready");
+      if (!live.op) setTimeout(stillOff, 800);
+    });
+  }, rest);
   const h = STORIES.findIndex((q) => "#" + q.id == location.hash);
   if (h >= 0) {
     scrollTo({ top: from[h + 1], behavior: "instant" });

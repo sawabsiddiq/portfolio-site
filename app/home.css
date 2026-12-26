@@ -584,15 +584,50 @@
   main {
     overflow-x: clip;
   }
-  /* the words wait for the scene, but never longer than 1.2 s. This runs without the main thread, so a busy phone can't
-     hold it up */
+  /* the still (still.css): the first moment of the opening, at the size and place the script in page.tsx works out. It slowly
+     draws back; if the 3D isn't there after 2.5 s it goes to its place and the words come. All of it runs without the main
+     thread, so a busy phone can't hold it up */
+  #still {
+    --back: #fffdfc;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--back);
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .still & #still {
+    display: block;
+  }
+  .still.gone & #still {
+    opacity: 0;
+  }
+  #still i {
+    position: absolute;
+    left: calc(var(--x) - 4.6 * var(--r));
+    top: calc(var(--y) - 2.4 * var(--r));
+    width: calc(8 * var(--r));
+    height: calc(6.1 * var(--r));
+    background-color: var(--back);
+    background-size: 100% 100%;
+    background-blend-mode: multiply;
+    transform-origin: 57.5% 39.344%;
+    animation: still 3.4s linear both;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #still {
+      --back: #fff;
+    }
+  }
   .wait & #top > div,
   .wait & .menu {
-    animation: words 0.5s ease-out 1.2s both;
+    animation: words 0.5s ease-out 3s both;
   }
   .wait.now & #top > div,
   .wait.now & .menu {
-    animation: words-now 0.3s ease-out both;
+    animation: words-now 0.35s ease-out 0.2s both;
   }
   .wait & #note,
   .opening & #note {
@@ -607,6 +642,9 @@
   .ready & #fade {
     opacity: 1;
   }
+  .opening .ready & #view {
+    transition: opacity 0.28s linear;
+  }
   @media (prefers-reduced-motion: reduce) {
     #view,
     #fade {
@@ -615,6 +653,7 @@
   }
   /* no 3D here (an old browser, or scripts turned off): the same words as a plain page */
   &.flat #view,
+  &.flat #still,
   &.flat #fade,
   &.flat #note,
   &.flat button[data-open],
@@ -644,6 +683,18 @@
     max-width: 720px;
     margin: 0 auto;
     padding: var(--s7) 20px;
+  }
+}
+@keyframes still {
+  0% {
+    transform: translate(0px, 0px) scale(1.045);
+  }
+  73.5% {
+    transform: translate(0px, 0px) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  100% {
+    transform: var(--end);
   }
 }
 @keyframes words {

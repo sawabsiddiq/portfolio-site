@@ -1,5 +1,5 @@
 // The opening: from inside the lens back to the whole scene. It only adds to the finished scene and lets go of it again, so its
-// end is the scene itself. If the words are already on screen when the 3D is ready, they stay and the object draws back a little.
+// end is the scene itself. A still picture of its first moment (still.css) stands there while the 3D loads.
 import * as THREE from "three";
 import { live } from "./live";
 import { PI, V, clamp, floor, lite, max, min, mix, smooth } from "./helpers";
@@ -13,6 +13,7 @@ const html = document.documentElement,
   topD = document.querySelector("#top>div"),
   topBits = [...topD.children],
   topH = topD.querySelector("h1"),
+  stillB = document.getElementById("still"),
   fadeB = document.getElementById("fade"),
   menuB = document.querySelector(".menu");
 const ease7 = (a, b) => smooth((live.op.T - a) / (b - a));
@@ -24,29 +25,42 @@ const glass9 = (on) => {
   t.minFilter = on ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
   lens.rt.setSize(s, s);
 };
-function opStart() {
-  if (!html.classList.contains("wait") || scrollY > 2) return;
-  const a = topD.getAnimations?.()[0],
-    full = !!a && !html.classList.contains("now") && (a.currentTime || 0) < 950;
-  live.op = { full, T: 0, fast: 0, run: 1, blur: 0, cam: 1 };
-  if (full) {
-    html.classList.add("opening");
-    html.classList.remove("wait");
-    topBits.forEach((o) => (o.style.opacity = 0));
-    fadeB.style.transition = menuB.style.transition = "none";
-    glass9(true);
-    live.heroT = CYCLE * (floor(live.heroT / CYCLE / 20 + 1) * 20 + 0.5);
-    for (const o of [...air9, ...nodeAt]) o.n = -1e9;
-  }
-  opStep(0);
+/* the moment the still shows */
+function pose9() {
+  live.heroT = CYCLE * (floor(live.heroT / CYCLE / 20 + 1) * 20 + 0.5);
+  for (const o of [...air9, ...nodeAt]) o.n = -1e9;
 }
+function opStart() {
+  /* how long the still has been on screen; later than this it is already on its way back and the words are coming */
+  if (!html.classList.contains("wait")) return 0;
+  const a = topD.getAnimations?.()[0],
+    t = a ? a.currentTime || 0 : 1e4;
+  if (scrollY > 40) return 0;
+  if (html.classList.contains("now") || t > 2350 || scrollY > 2)
+    return html.classList.contains("now") ? 600 : max(0, 3500 - t);
+  /* the still is caught just as it is; the 3D takes over at the same size and draws back from there */
+  const pic = stillB.firstElementChild,
+    m = getComputedStyle(pic).transform;
+  pic.style.animation = "none";
+  pic.style.transform = m;
+  live.op = { T: -0.32, fast: 0, run: 1, blur: 1, cam: 1, zoom: new DOMMatrix(m).a || 1 };
+  html.classList.add("opening");
+  html.classList.remove("wait");
+  topBits.forEach((o) => (o.style.opacity = 0));
+  fadeB.style.transition = menuB.style.transition = "none";
+  glass9(true);
+  pose9();
+  opStep(0);
+  return 0;
+}
+/* the still goes when the 3D covers it */
+const stillOff = () => html.classList.remove("wait", "now", "still");
 function opEnd() {
   if (!live.op) return;
-  const { full } = live.op;
   live.op = null;
+  stillOff();
   canvas.style.mask = canvas.style.webkitMask = "";
   camera.position.set(0, 0, DIST);
-  if (!full) return;
   html.classList.remove("opening");
   topBits.forEach((o) => (o.style.cssText = ""));
   fadeB.style.cssText = menuB.style.cssText = "";
@@ -56,13 +70,10 @@ function opEnd() {
 }
 function opStep(dt) {
   if (!live.op) return;
-  live.op.T += dt * (1 + 7 * live.op.fast);
+  live.op.T += dt * (1 + 7 * live.op.fast * (live.op.T >= 0));
   const T = live.op.T;
-  if (T >= (live.op.full ? 2.55 : 1.25)) return opEnd();
-  if (!live.op.full) {
-    live.op.cam = 1 - ease7(0, 1.25);
-    return;
-  }
+  if (T >= 2.55) return opEnd();
+  if (T >= 0 && html.classList.contains("still")) stillOff();
   live.op.run = mix(0.16, 1, ease7(1.5, 2.3));
   live.op.cam = 1 - ease7(0.24, 1.66);
   live.op.blur = 1 - ease7(0.02, 0.62);
@@ -94,16 +105,10 @@ function opCam() {
   stage.updateMatrixWorld(true);
   lens.face.getWorldPosition(cam0);
   const D9 = DIST - cam0.z;
-  let d, h;
-  if (live.op.full) {
-    const R = 0.4 * lens.scale.x * stage.scale.x,
-      d0 = R / (Math.tan((camera.fov * PI) / 360) * 0.84 * min(1, camera.aspect));
-    d = Math.exp(mix(Math.log(D9), Math.log(d0), live.op.cam));
+  const R = 0.4 * lens.scale.x * stage.scale.x,
+    d0 = R / (Math.tan((camera.fov * PI) / 360) * 0.84 * min(1, camera.aspect) * live.op.zoom),
+    d = Math.exp(mix(Math.log(D9), Math.log(d0), live.op.cam)),
     h = 1 - (d / D9) * (0.5 + (0.5 * (d - d0)) / (D9 - d0));
-  } else {
-    d = D9 * mix(1, 0.78, live.op.cam);
-    h = 1 - d / D9;
-  }
   camera.position.set(cam0.x * h, cam0.y * h, cam0.z + d);
   camera.updateMatrixWorld(true);
 }
@@ -123,7 +128,6 @@ const mask9 = (edge, soft) =>
       : "");
 function bigView() {
   if (!live.op || !live.tall) return;
-  if (!live.op.full) return mask9(live.vh, 0.6 * live.op.cam);
   const T = live.op.T,
     soft = ease7(0.3, 0.8) * (1 - ease7(1.3, 1.7));
   bigSet(T < 1.3);
@@ -159,4 +163,4 @@ addEventListener("resize", () => {
   wide9 = innerWidth;
 });
 
-export { opStart, opStep, opCam, bigView, bigDone };
+export { opStart, opStep, opCam, bigView, bigDone, pose9, stillOff };

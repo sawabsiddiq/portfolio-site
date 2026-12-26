@@ -3,18 +3,16 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SceneLoader } from "@/components/SceneLoader";
 import { experience, metrics, site } from "@/data/site";
+import { openingStart } from "@/lib/opening-start";
 import { personSchema, websiteSchema } from "@/lib/schema";
 import "./home.css";
+import "./still.css";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
 const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home button[data-open]{display:none!important}`;
-
-// Runs before the first paint. The opening plays on a fresh visit or a reload at the top, not on the way back from a case
-// study or for a link to a section. Anything the visitor does brings the words at once.
-const opening = `(()=>{const h=document.documentElement,n=performance.getEntriesByType("navigation")[0]?.type,t0=performance.now();if(location.hash||n=="back_forward"||(n!="reload"&&document.referrer.startsWith(location.origin+"/"))||matchMedia("(prefers-reduced-motion: reduce)").matches)return;h.classList.add("wait");const now=()=>{if(performance.now()-t0<1150)h.classList.add("now")};for(const k of ["wheel","touchmove","keydown","pointerdown","scroll"])addEventListener(k,now,{passive:true,once:true})})()`;
 
 const history = experience.map(({ company, role, period }) => ({
   company,
@@ -35,12 +33,15 @@ export default function Home() {
       <noscript>
         <style>{flat}</style>
       </noscript>
-      <script dangerouslySetInnerHTML={{ __html: opening }} />
+      <div id="still" aria-hidden="true">
+        <i />
+      </div>
       <canvas
         id="view"
         role="img"
         aria-label="Moving 3D sculpture that changes shape as you scroll"
       />
+      <script dangerouslySetInnerHTML={{ __html: openingStart }} />
       <nav className="menu" aria-label="Main">
         <a href="#work">Work</a>
         <a href="#about">About</a>
