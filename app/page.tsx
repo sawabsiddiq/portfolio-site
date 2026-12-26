@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
+const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home button[data-open]{display:none!important}`;
 
 const history = experience.map(({ company, role, period }) => ({
   company,
@@ -20,9 +20,6 @@ const history = experience.map(({ company, role, period }) => ({
 }));
 const results = metrics.slice(0, 3).map((m) => ({ value: m.value + m.suffix, label: m.label }));
 
-// Before the first paint: a first visit starts with the hello, so its words wait a moment for the 3D.
-const hello = `try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash&&!/hello=off/.test(location.search)&&(/hello=on/.test(location.search)||!sessionStorage.getItem("hello")))document.documentElement.classList.add("pre")}catch(e){}`;
-
 /**
  * The words are ordinary HTML and come first. The 3D scene in /scene loads after them
  * and finds its places by the ids and data attributes below.
@@ -31,7 +28,6 @@ export default function Home() {
   return (
     <div className="home" id="home">
       <JsonLd schema={[personSchema(), websiteSchema()]} />
-      <script dangerouslySetInnerHTML={{ __html: hello }} />
       <noscript>
         <style>{flat}</style>
       </noscript>
@@ -49,21 +45,7 @@ export default function Home() {
       <main id="main">
         <section id="top">
           <div>
-            <p className="who">
-              <button id="again" title="Play the hello again">
-                Sawab P Siddiq
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path
-                    d="M13 8a5 5 0 1 1-1.6-3.7M13 2v3h-3"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </button>
-            </p>
+            <p className="who">Sawab P Siddiq</p>
             <h1>
               <span>Work gets stuck.</span> <span>I get it moving again.</span>
             </h1>
@@ -264,17 +246,6 @@ export default function Home() {
         </button>
         <div id="story" tabIndex={-1} />
       </div>
-      <div id="hello" aria-hidden="true">
-        <p>
-          Hi, how are
-          <br />
-          you doing?
-        </p>
-        <p>I’m Sawab.</p>
-      </div>
-      <button id="skip" hidden>
-        Skip
-      </button>
       <div id="tag" aria-hidden="true" />
       <div id="note" role="status">
         Loading the 3D view…

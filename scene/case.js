@@ -9,7 +9,6 @@ import { slots, CARD } from "./connected-tools";
 import { w4, JOBS, agent, bits } from "./projects";
 import { v2 } from "./morph";
 import { note, BOX, from, size } from "./stage";
-import { introStart } from "./hello";
 import { frame, prepare } from "./frame";
 
 let press = null;
@@ -356,12 +355,6 @@ requestAnimationFrame((t) => {
   note.textContent = "Scroll to watch it change shape";
   if (scrollY > 40) note.style.opacity = 0;
   document.body.classList.add("ready");
-  if (document.documentElement.classList.contains("pre") && scrollY < 10) {
-    const shown = getComputedStyle(document.querySelector("#top>div")).visibility === "visible";
-    introStart(shown && performance.now() > 2500);
-    live.intro.first = shown; // words that are already there fade out; words that are not yet there don't flash up
-  }
-  document.documentElement.classList.remove("pre");
   const h = STORIES.findIndex((q) => "#" + q.id == location.hash);
   if (h >= 0) {
     scrollTo({ top: from[h + 1], behavior: "instant" });

@@ -16,7 +16,7 @@ import {
   exp,
   V,
 } from "./helpers";
-import { DIST, renderer, scene, camera } from "./studio";
+import { renderer, scene, camera } from "./studio";
 import { JM } from "./orb";
 import { jiggle } from "./arms";
 import { ptr, inv9, touchable, reachTo, b9, poke } from "./physics";
@@ -27,50 +27,7 @@ import { coreB, mateB } from "./projects";
 import { crew, BX, BW, BY, BH, ring6 } from "./team";
 import { floorShadow, v1 } from "./morph";
 import { aura, size, spot, chart, place, pool, along, scrollTarget, talkTo, follow } from "./stage";
-import { skipB, introSkip, introStart, introPose, introStep } from "./hello";
 
-/* the shadow it walks on */
-function introShade() {
-  const j = mix((DIST - aura.position.z) / DIST, 1, live.intro.E);
-  aura.position.x *= j;
-  aura.position.y *= j;
-  const k = (DIST + 1.5) / DIST,
-    o = (1 - live.intro.E) ** 2;
-  floorShadow.position.set(
-    mix(live.intro.x, floorShadow.position.x, live.intro.E) * k,
-    live.intro.g * k,
-    -1.5,
-  );
-  floorShadow.scale.set(live.intro.sf * 3.3, live.intro.sf * 0.5, 1);
-  floorShadow.material.opacity = max(0.95 * o, floorShadow.material.opacity * live.intro.E);
-}
-skipB.onclick = (e) => {
-  e.stopPropagation();
-  introSkip();
-};
-document.getElementById("again").onclick = () => {
-  if (!calm && (!live.intro || live.intro.quiet)) {
-    scrollTo({ top: 0, behavior: "instant" });
-    introStart();
-    live.intro.first = true;
-  }
-};
-for (const k of ["wheel", "touchmove", "keydown", "scroll"])
-  addEventListener(
-    k,
-    (e) => {
-      if (
-        live.intro &&
-        (k != "scroll" || scrollY > 4) &&
-        (k != "keydown" || !["Shift", "Meta", "Control", "Alt"].includes(e.key))
-      )
-        introSkip();
-    },
-    { passive: true },
-  );
-addEventListener("pointerdown", () => {
-  if (live.intro && live.intro.T > 0.15) introSkip();
-});
 let shadeTurn = 0;
 function draw() {
   accent.lerp(accentTo, calm ? 1 : 0.12);
@@ -81,7 +38,6 @@ function draw() {
   chart();
   root.update(live.time, live.p, live.tall);
   place();
-  if (live.intro) introPose();
   {
     const k = stage.scale.x,
       z = core.scale.x * k;
@@ -100,7 +56,6 @@ function draw() {
     aura.material.uniforms.uTime.value = live.time;
     aura.material.uniforms.uAmt.value = live.show * mix(1, 0.62, smooth(along() * 1.5));
   }
-  if (live.intro) introShade();
   if (lite && !calm) {
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = (shadeTurn ^= 1) == 1;
@@ -205,7 +160,6 @@ function frame(now) {
   live.spin += live.spinV;
   live.spinV *= 0.93;
   if (live.drag === null) live.spin *= 1 - dt * 0.8;
-  if (live.intro) introStep(dt);
   if (chores.length && live.spots.length) warm(4);
   draw();
   /* ease the resolution down on devices that can't keep up */

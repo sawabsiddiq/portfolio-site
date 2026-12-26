@@ -27,7 +27,6 @@ const sections = [...document.querySelectorAll("section")],
   note = document.getElementById("note");
 
 const LAST = ORDER.length - 1;
-live.intro = null;
 live.openK = 0;
 live.caseOn = -1;
 /* for each section: the scroll positions between which its words stand in the middle of their space */
@@ -38,7 +37,7 @@ let zone = null,
 live.fit = true; // something changed size: measure again before the next picture
 live.leap = false; // a link, Home or End: go straight there
 live.sway = 0;
-live.show = calm ? 1 : 0;
+live.show = 1;
 live.p = 0;
 live.spin = 0;
 live.spinV = 0;
@@ -232,7 +231,7 @@ function travel(goal, dt) {
     }
     return true;
   }
-  if (!live.leap || live.intro) return false;
+  if (!live.leap) return false;
   if (abs(goal - live.p) <= 1.05) {
     live.leap = false;
     return false;

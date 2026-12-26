@@ -202,7 +202,7 @@ function gather(t, f) {
   bend9(armL, SHL, D3, on, -0.15, -1, 0.1);
   glass.copy(armL.u.uC.value).addScaledVector(ax9, HOLD9 * size);
   /* the look on the face. The eyes are always a little ahead of the arm; they wander over the app, one narrows, then it is clear */
-  const w = on * (live.intro ? smooth(((live.intro.E || 0) - 0.5) * 2) : 1),
+  const w = on,
     look9 = bump9(u, 0.32, 0.42, 0.8, 0.9),
     insp = bump9(u, 0.42, 0.48, 0.67, 0.72),
     got = bump9(u, 0.7, 0.76, 0.87, 0.95),
