@@ -180,12 +180,12 @@ function spot(n) {
     Y9 = (y) => (live.vh / 2 - y) * px;
   if (n == 0) {
     const s = live.tall
-        ? min(W * 0.31, ((Zn.b - Zn.t) * px) / 4.15)
-        : min((((Zn.r - Zn.l) * px) / 3.7) * 0.98, (H / 4.25) * 0.73),
+        ? min(W * 0.25, ((Zn.b - Zn.t) * px) / 3.15)
+        : min((((Zn.r - Zn.l) * px) / 3.7) * 0.98, (H / 4.25) * 0.8),
       x = live.tall
-        ? 0
+        ? -0.24 * s
         : max(X(Zn.l) + 1.3 * s, min(W / 2 - 2.7 * s, X(Zn.l) + (X(Zn.r) - X(Zn.l)) * 0.42)),
-      y = live.tall ? Y9(Zn.b) + 2.08 * s : H * 0.075;
+      y = live.tall ? Y9(Zn.b) + 2.08 * s : H * 0.08;
     live.inTop = ((live.tall ? Y9(Zn.t) : H / 2) - y) / s - (live.tall ? 0.12 : 0);
     live.inRight = (W / 2 - x) / s;
     live.inLeft = (x - X(Zn.l)) / s;
@@ -304,9 +304,11 @@ function chart() {
       o.y = mix(o.y, z.y, e);
     }
   });
-  geo.s = mix(geo.a.s, geo.b.s, k) * show9;
-  geo.x = mix(geo.a.x, geo.b.x, k);
-  geo.y = mix(geo.a.y, geo.b.y, k);
+  /* on a phone the opening is large: it reaches the size of the next shape a little sooner, so that shape never touches the menu */
+  const j = live.tall && n == 0 ? 1 - Math.pow(1 - k, 4.5) : k;
+  geo.s = mix(geo.a.s, geo.b.s, j) * show9;
+  geo.x = mix(geo.a.x, geo.b.x, j);
+  geo.y = mix(geo.a.y, geo.b.y, j);
 }
 /* the sphere has its own steady line on the page, whatever the shape around it does */
 const ballAt = (A, B, o) => {

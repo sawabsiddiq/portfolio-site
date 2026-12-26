@@ -1,10 +1,10 @@
 // Two arms and a magnifying lens.
 import * as THREE from "three";
 import { live } from "./live";
-import { V, lite, PI, calm, min, sin, cos, max, clamp, smooth, fract, TAU, mix } from "./helpers";
+import { PI, V, clamp, cos, exp, floor, hash, lite, max, mix, sin, smooth } from "./helpers";
 import { camera, renderer, scene } from "./studio";
 import { add, build, part, torus, STUDIO } from "./material";
-import { makeLimb, ARMS, D3 } from "./arms";
+import { makeLimb, ARMS, elbow, D3 } from "./arms";
 import { clock } from "./physics";
 import { root, stage, loose, core, chain, CORE, D, cycle, take9, held9, ORDER } from "./sculpture";
 
@@ -43,26 +43,16 @@ const armR = makeLimb(root, 0.135, 0.118),
   glass = V(1.12, 1.02, 0.72),
   ax9 = V();
 const K = (u, ...p) => ({ u, p: V(...p) });
-/* where the tip of the working arm goes in one cycle: out from behind the back, to the waiting app, under the lens, over the top and behind again */
+/* where the tip of the working arm goes in one cycle: out from behind the back, sideways to the waiting app, in front of the face, down and round behind again */
 const WORK = [
-  K(0, -0.02, 0.36, -1),
-  K(0.13, 0.86, 0.66, -0.62),
-  K(0.27, 1.02, 0.72, -0.02),
-  K(0.35, 1.0, 0.78, 0.0),
-  K(0.53, 0.06, 1.3, -0.02),
-  K(0.69, -0.02, 1.32, -0.04),
-  K(0.82, 0.02, 1.16, -0.66),
-  K(0.93, -0.02, 0.68, -1.02),
-];
-const WORKT = [
-  K(0, -0.02, 0.36, -1),
-  K(0.13, 0.74, 0.58, -0.6),
-  K(0.27, 0.86, 0.62, -0.04),
-  K(0.35, 0.84, 0.67, -0.02),
-  K(0.53, 0.06, 1.14, -0.04),
-  K(0.69, -0.01, 1.16, -0.06),
-  K(0.82, 0.02, 1.06, -0.62),
-  K(0.93, -0.02, 0.64, -1),
+  K(0, 0.12, -0.3, -0.86),
+  K(0.13, 0.92, -0.5, -0.36),
+  K(0.26, 1.36, -0.3, 0.24),
+  K(0.34, 1.36, -0.26, 0.34),
+  K(0.48, 1.14, -0.24, 0.62),
+  K(0.7, 1.12, -0.22, 0.62),
+  K(0.82, 1.06, -0.56, 0.2),
+  K(0.92, 0.62, -0.56, -0.62),
 ];
 /* the lens: it really magnifies. What is behind it is drawn a second time, larger, and shown in the glass. */
 const lens = (() => {
@@ -95,6 +85,7 @@ const lens = (() => {
   face.renderOrder = 6;
   g.add(face);
   g.face = face;
+  g.rt = rt; // what the glass shows
   const c = V(),
     e = V();
   g.look = () => {
@@ -134,165 +125,127 @@ const HOLD9 = 0.76,
   aim9 = V(),
   cam9 = V(),
   on9 = V(),
-  angle9 = (v = 0) => ({ a: v, v: 0 }),
-  turnG = angle9(PI / 2),
-  turnL = angle9(0.9);
-live.aimed = false;
-/* a damped spring for an angle: quick, soft, and it settles without swinging on */
-const follow9 = (o, to, dt, k = 70, c = 15) => {
-  if (calm || !live.aimed) {
-    o.a = to;
-    o.v = 0;
-    return;
-  }
-  for (let n = min(8, Math.ceil(dt * 120)), h = min(dt, 0.066) / n; n--;) {
-    o.v += ((to - o.a) * k - o.v * c) * h;
-    o.a += o.v * h;
-  }
-};
-/* an arm at angle th: its near end slides round behind the sphere's edge, half as far as the far end, so the length never changes */
-const TUCK = 0.62,
-  span9 = (th, c) => {
-    const d = th * 0.5,
-      q = TUCK * sin(d);
-    return TUCK * cos(d) + Math.sqrt(max(0.01, c * c - q * q));
-  };
-function place9(arm, th, mir, c, sway, on, reachZ, tip) {
-  const L = span9(th, c),
-    a = arm.u.uA.value,
-    b = arm.u.uB.value,
-    e = arm.u.uC.value,
-    size = core.scale.x / CORE,
-    o = core.position;
-  a.set(cos(th * 0.5) * TUCK, sin(th * 0.5) * TUCK, -0.34);
-  e.set(cos(th) * L, sin(th) * L, reachZ);
-  D.subVectors(e, a);
-  const bow = 0.13 * c;
-  b.copy(a).add(e).multiplyScalar(0.5);
-  const l = Math.hypot(D.x, D.y);
-  const s = Math.tanh(th * 2.6) * bow * 2 + clamp(sway * 0.05, -0.12, 0.12);
-  b.x += (D.y / l) * s;
-  b.y -= (D.x / l) * s;
-  /* leaving: the whole arm slips straight back behind the sphere */
-  const back = 1 - on;
-  for (const q of [a, b, e]) {
-    q.x -= (D.x / l) * back * c * 1.1;
-    q.y -= (D.y / l) * back * c * 1.1;
-    q.z -= back * 0.25;
-    q.x *= mir;
-    q.multiplyScalar(size).add(o);
-  }
-  tip?.copy(e);
+  SHR = V(0.5, -0.42, -0.06),
+  SHL = V(-0.2, -0.6, 0.26),
+  IN9 = V(0, -0.1, -0.3),
+  ARM9 = 1.25;
+/* one arm: a fixed shoulder low on the side, a soft elbow, always the same length. While it leaves it slips back into the sphere */
+function bend9(arm, sh, tip, on, ux, uy, uz) {
+  const U = [arm.u.uA.value, arm.u.uB.value, arm.u.uC.value],
+    size = core.scale.x / CORE;
+  U[0].copy(sh);
+  U[2].copy(tip);
+  elbow(arm, ARM9, ux, uy, uz);
+  for (const q of U)
+    q.lerp(IN9, 1 - on)
+      .multiplyScalar(size)
+      .add(core.position);
 }
-/* the working arm: its tip goes where it is needed and its near end slides round behind the sphere's edge, so its length never changes */
-function reachFor(arm, T, c, on) {
-  const a = arm.u.uA.value,
-    b = arm.u.uB.value,
-    e = arm.u.uC.value,
-    size = core.scale.x / CORE,
-    o = core.position;
-  e.copy(T);
-  const dz = e.z + 0.34;
-  let r9 = Math.hypot(e.x, e.y);
-  const most = TUCK + Math.sqrt(max(0.01, c * c - dz * dz)) - 0.004;
-  if (r9 > most) {
-    e.x *= most / r9;
-    e.y *= most / r9;
-    r9 = most;
-  }
-  const ph =
-    Math.atan2(e.y, e.x) -
-    Math.acos(clamp((r9 * r9 + TUCK * TUCK + dz * dz - c * c) / (2 * r9 * TUCK), -1, 1));
-  a.set(cos(ph) * TUCK, sin(ph) * TUCK, -0.34);
-  b.copy(a).add(e).multiplyScalar(0.5);
-  D.copy(b)
-    .setZ(b.z * 0.6 - 0.12)
-    .normalize();
-  b.addScaledVector(D, 0.24 * c);
-  if (on < 1) {
-    D.subVectors(e, a);
-    const l = Math.hypot(D.x, D.y) || 1;
-    for (const q of [a, b, e]) {
-      q.x -= (D.x / l) * (1 - on) * c * 1.1;
-      q.y -= (D.y / l) * (1 - on) * c * 1.1;
-      q.z -= (1 - on) * 0.25;
-    }
-  }
-  for (const q of [a, b, e]) q.multiplyScalar(size).add(o);
-}
-function gather(t, f, tall, dt) {
+const bump9 = (u, a, b, c, d) => smooth((u - a) / (b - a)) * (1 - smooth((u - c) / (d - c)));
+/* where the head turns while it works */
+const gaze = { yaw: 0, pitch: 0 },
+  v1 = V(),
+  v2 = V(),
+  v3 = V();
+function gather(t, f) {
   const on = 1 - smooth(f * 3.2);
   lens.visible = on > 0.01;
   armR.visible = armL.visible = lens.visible && ARMS;
-  if (!lens.visible) {
-    live.aimed = false;
-    return;
-  }
-  const z = tall ? 0.86 : 1,
-    c = tall ? 0.76 : 0.94,
-    H = HOLD9 * z,
-    u = fract(cycle()),
+  if (!lens.visible) return;
+  const X9 = cycle(),
+    n = floor(X9),
+    u = X9 - n,
     size = core.scale.x / CORE,
-    keys = tall ? WORKT : WORK;
-  take9.copy(keys[2].p).lerp(keys[3].p, 0.4);
-  take9.x += 0.15;
+    h1 = hash(n * 1.73 + 0.31),
+    h2 = hash(n * 2.91 + 0.77),
+    h3 = hash(n * 0.83 + 0.13);
+  take9.copy(WORK[2].p).lerp(WORK[3].p, 0.4);
+  take9.x += 0.16;
   take9.y += 0.1;
   take9.z += 0.1;
-  tour(keys, u, reach);
-  reachFor(armR, reach.p, c, on);
+  tour(WORK, u, reach);
+  {
+    const b = smooth((-0.1 - reach.p.z) / 0.7);
+    v1.copy(SHR);
+    v2.set(0.34, -0.3, -0.4);
+    v3.lerpVectors(v1, v2, b);
+    D3.copy(v3);
+    bend9(armR, D3, reach.p, on, 0.35 - 0.2 * b, -1, -0.1 + 0.4 * b);
+  }
   /* the app sits against the round tip, just beyond it */
   {
     const a = armR.u.uB.value,
       e = armR.u.uC.value;
-    D.subVectors(e, a).setZ(0);
-    const l = D.length() || 1,
-      up = smooth((u - 0.35) / 0.16) * (1 - smooth((u - 0.72) / 0.1));
-    held9.copy(e).addScaledVector(D, 0.19 / l);
-    held9.x -= 0.07 * up;
-    held9.z += 0.11;
+    D.subVectors(e, a).normalize();
+    held9.copy(e).addScaledVector(D, 0.15);
+    held9.y += 0.09;
+    held9.z += 0.07;
   }
-  /* the lens waits above, leans a little towards the app on its way and follows it while it is behind the glass */
-  const look9 = smooth((u - 0.38) / 0.14) * (1 - smooth((u - 0.72) / 0.1));
+  /* the lens waits low in front, comes up between the eyes and the app, and goes down again. Now and then it passes one eye on the way */
+  const see = bump9(u, 0.33, 0.47, 0.7, 0.84),
+    pass = n % 4 == 2 ? bump9(u, 0.27, 0.4, 0.42, 0.54) : 0;
   cam9.copy(camera.position);
   root.worldToLocal(cam9);
-  aim9.set(tall ? -0.13 : -0.16, (tall ? 1.36 : 1.52) + 0.02 * sin(t * 0.8), tall ? 0.6 : 0.7);
+  aim9.set(0.62, -0.74 + 0.015 * sin(t * 0.8), 1.0);
   {
-    const k = (cam9.z - aim9.z) / max(0.5, cam9.z - held9.z);
-    on9.set(cam9.x + (held9.x - cam9.x) * k, cam9.y + (held9.y - cam9.y) * k, aim9.z);
-    if (Math.hypot(on9.x - aim9.x, on9.y - aim9.y) < 0.6) aim9.lerp(on9, look9 * 0.85);
+    const zg = 1.0,
+      k = (cam9.z - zg) / max(0.5, cam9.z - held9.z);
+    on9.set(cam9.x + (held9.x - cam9.x) * k - 0.02, cam9.y + (held9.y - cam9.y) * k + 0.02, zg);
+    aim9.lerp(on9, see);
   }
-  aim9.y = min(aim9.y, live.inTop - 0.45 * z);
-  /* worked out as if it were the other side, then mirrored */
-  const mx = -aim9.x,
-    G = Math.hypot(mx, aim9.y),
-    tg = Math.atan2(aim9.y, mx);
-  let th = tg;
-  for (let k = 0; k < 5; k++) {
-    const d = span9(th, c);
-    th = tg - Math.acos(clamp((d * d + G * G - H * H) / (2 * d * G), -1, 1));
-  }
+  aim9.lerp(on9.set(0.43, 0.03, 1.14), pass);
   {
-    const d = span9(th, c);
-    let ga = Math.atan2(aim9.y - sin(th) * d, mx - cos(th) * d);
-    if (ga < 0) ga += TAU;
-    follow9(turnL, th, dt, 50, 13);
-    follow9(turnG, ga, dt, 50, 13);
+    const g = mix(0.5, 0.9, see) + 0.1 * pass;
+    ax9.set(cos(g), sin(g), 0);
   }
-  place9(armL, turnL.a, -1, c, -turnL.v, on, 0.62, D3);
-  ax9.set(-cos(turnG.a), sin(turnG.a), 0);
-  live.aimed = true;
-  glass.copy(D3).addScaledVector(ax9, H * size);
-  /* the eyes: on the app as it comes, up at the glass, then on to the next one */
-  eyeOn.lerpVectors(take9, glass, smooth((u - 0.36) / 0.16) * (1 - smooth((u - 0.8) / 0.17)));
+  D3.copy(aim9).addScaledVector(ax9, -HOLD9);
+  bend9(armL, SHL, D3, on, -0.15, -1, 0.1);
+  glass.copy(armL.u.uC.value).addScaledVector(ax9, HOLD9 * size);
+  /* the look on the face. The eyes are always a little ahead of the arm; they wander over the app, one narrows, then it is clear */
+  const w = on * (live.intro ? smooth(((live.intro.E || 0) - 0.5) * 2) : 1),
+    look9 = bump9(u, 0.32, 0.42, 0.8, 0.9),
+    insp = bump9(u, 0.42, 0.48, 0.67, 0.72),
+    got = bump9(u, 0.7, 0.76, 0.87, 0.95),
+    F = core.face;
+  eyeOn.lerpVectors(take9, held9, look9);
+  gaze.yaw = 0.37 * Math.atan2(eyeOn.x, eyeOn.z + 0.95);
+  gaze.pitch =
+    0.05 +
+    0.05 * insp -
+    clamp(eyeOn.y, -0.4, 0.4) * 0.25 +
+    0.11 * got * sin(clamp((u - 0.73) / 0.13) * PI);
+  const st = [0.5, 0.57, 0.635].map(
+      (a, i) => smooth((u - a) / 0.018) * (i == 2 && h3 < 0.35 ? 0 : 1),
+    ),
+    dx = 0.045 * (h1 > 0.5 ? 1 : -1),
+    gx = dx * (-1 + 2 * st[0] - 1.4 * st[1] + 0.8 * st[2]),
+    gy = 0.035 * (1 - 1.6 * st[0] + 0.4 * st[1] + (h2 - 0.5) * st[2]);
+  const nar = insp * (0.24 + 0.14 * h1),
+    wide = insp * 0.1,
+    side = h2 > 0.4,
+    bl = n % 5 == 3 ? 9 : 0.925 + 0.05 * h1,
+    blink =
+      1 -
+      0.94 *
+        max(
+          exp(-(((u - bl) / 0.015) ** 2)),
+          h3 > 0.72 ? exp(-(((u - bl - 0.055) / 0.015) ** 2)) : 0,
+          n % 5 == 3 ? exp(-(((u - 0.14) / 0.015) ** 2)) : 0,
+        );
+  Object.assign(F, {
+    gx: w * (0.05 + 0.05 * (1 - look9) + gx * insp),
+    gy: w * (clamp(eyeOn.y, -0.3, 0.3) * 0.2 - 0.02 + gy * insp),
+    l: 1 + w * (side ? -nar : wide),
+    r: 1 + w * (side ? wide : -nar),
+    smile: w * got * (0.72 + 0.25 * h2),
+    roll: w * (insp * (side ? -0.1 : 0.07) * (0.7 + 0.6 * h3) - 0.04),
+    blink,
+    own: w,
+  });
   lens.position.copy(glass);
   lens.rotation.set(0, 0, Math.atan2(-ax9.x, ax9.y));
-  {
-    const w = 1 - on;
-    lens.position.x = mix(lens.position.x, core.position.x, w);
-    lens.position.y = mix(lens.position.y, core.position.y, w);
-    lens.position.z -= 1.7 * smooth(w * 2.2);
-  }
-  lens.scale.setScalar(z * size * mix(0.6, 1, on));
+  lens.position.z -= 1.7 * smooth((1 - on) * 2.2);
+  lens.scale.setScalar(size * mix(0.5, 1, on));
   lens.face.rotation.z = -lens.rotation.z;
   lens.updateMatrix();
 }
@@ -308,4 +261,4 @@ root.update = (t, p, tall) => {
   live.later(t, f, n, m, tall);
 };
 
-export { armR, armL, ax9, lens, eyeOn, HOLD9, cam9, gather };
+export { armR, armL, ax9, lens, gaze, HOLD9, cam9, gather };

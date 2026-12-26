@@ -51,7 +51,7 @@ import {
   col,
   apps,
 } from "./sculpture";
-import { gather, lens, eyeOn, armR, armL } from "./lens";
+import { gather, lens, gaze, armR, armL } from "./lens";
 import {
   BODIES,
   QT,
@@ -483,12 +483,29 @@ function later(t, f, n, m, tall) {
       turnA = smooth(sin(t * 0.7) * 1.6 + 0.5),
       turnB = smooth(sin(t * 0.7 + 2) * 1.6 + 0.5),
       nod = (k, h) => 0.1 * max(0, sin(t * 4.4 + h)) * smooth(sin(t * 0.7 + k) * 3 - 1.4); // 1: at each other, 0: at the table
-    yaw = mix(yaw, mix(0.58, 0.82, turnA) * (1 - 0.2 * b[1]), on3);
+    yaw = mix(yaw, mix(0.58, 0.82, turnA) * (1 - 0.28 * b[1] - 0.36 * b[2] - 0.36 * b[3]), on3);
     pitch = mix(
       pitch,
       mix(0.36 - 0.3 * b[2] - 0.5 * b[3], 0.02, turnA * (1 - b[1])) + nod(0, 0),
       on3,
     );
+    /* the same searching look as in the opening, and a smile once it works */
+    {
+      const q = t * 0.55,
+        k = floor(q),
+        e = smooth((q - k) * 9),
+        v = (i) => hash(i * 3.7 + 0.2) - 0.5;
+      Object.assign(core.face, {
+        gx: on3 * b[1] * 0.09 * mix(v(k - 1), v(k), e),
+        gy: on3 * b[1] * 0.06 * mix(v(k + 8), v(k + 9), e),
+        l: 1 - 0.26 * on3 * b[1],
+        r: 1 + 0.08 * on3 * b[1],
+        smile: on3 * 0.92 * smooth(b[3] * 2.2 - 1),
+        roll: -0.03 * on3 * b[1],
+        blink: 1,
+        own: on3 * b[1],
+      });
+    }
     const c = turnB * (1 - b[1]),
       d = mix(0.36 - 0.3 * b[2] - 0.5 * b[3], 0.02, c) + nod(2.4, 1);
     mate.m.position.copy(mateB.out);
@@ -512,20 +529,20 @@ function later(t, f, n, m, tall) {
   yaw += glance(2, t) * 0.5 * party + 0.3 * look.x;
   pitch += 0.2 * look.y;
   core.position.copy(coreB.out);
+  if (on3 <= 0.004) core.calmFace();
   core.update(t, 1, size, yaw, pitch);
   JM.uSort.value = 0;
   if (n == 0) {
-    gather(t, f, tall, live.step);
+    gather(t, f);
     drift(f, tall);
     if (lens.visible) {
       const w = 1 - smooth(f * 3);
-      yaw = mix(yaw, clamp(Math.atan2(eyeOn.x, 2.3) * 0.6, -0.32, 0.32), w);
-      pitch = mix(pitch, clamp(-Math.atan2(eyeOn.y, 2.6) * 0.8, -0.36, 0.4), w);
+      yaw = mix(yaw, gaze.yaw + 0.1 * look.x, w);
+      pitch = mix(pitch, gaze.pitch + 0.08 * look.y, w);
       core.update(t, 1, size, yaw, pitch);
     }
   } else {
     armR.visible = armL.visible = false;
-    live.aimed = false;
     if (on3 < 0.004) lens.visible = false;
   }
   if (n != 3 && m != 3) meetingOff();

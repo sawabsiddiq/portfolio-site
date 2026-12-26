@@ -340,4 +340,24 @@ function jiggle(dt, now) {
 }
 const D3 = V();
 
-export { ARMS, makeLimb, makeSkin, jiggle, D3 };
+/* a soft bend for an arm or leg of length L, towards (ux, uy, uz) */
+const bend1 = V(),
+  bend2 = V();
+function elbow(l, L, ux, uy, uz) {
+  const a = l.u.uA.value,
+    b = l.u.uB.value,
+    c = l.u.uC.value;
+  if (a.distanceTo(c) > L * 0.985)
+    c.sub(a)
+      .setLength(L * 0.985)
+      .add(a);
+  const d = a.distanceTo(c),
+    h = Math.sqrt(max(0, L * L - d * d)) * 0.86;
+  b.copy(a).add(c).multiplyScalar(0.5);
+  bend1.set(ux, uy, uz);
+  bend2.subVectors(c, a).normalize();
+  bend1.addScaledVector(bend2, -bend1.dot(bend2)).normalize();
+  b.addScaledVector(bend1, h);
+}
+
+export { ARMS, makeLimb, makeSkin, elbow, jiggle, D3 };

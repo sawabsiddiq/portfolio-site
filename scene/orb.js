@@ -1,6 +1,6 @@
 // The sphere: a milky jelly in one flowing gradient.
 import * as THREE from "three";
-import { V, sin, clamp, exp, cos, C, tok, fract, max } from "./helpers";
+import { C, V, clamp, cos, exp, fract, max, min, mix, sin, tok } from "./helpers";
 import { add } from "./material";
 
 /* ---------- the orb: a milky, matte jelly ----------
@@ -112,7 +112,23 @@ function makeCore(parent, body = BODY, J = JM, late = 0) {
   skin.receiveShadow = false;
   skin.renderOrder = 3;
   const white = new THREE.MeshBasicMaterial({ color: tok("ink"), toneMapped: false }),
-    eye = new THREE.CapsuleGeometry(0.085, 0.17, 8, 24);
+    eye = new THREE.CapsuleGeometry(0.085, 0.17, 8, 24),
+    smile = { value: 0 };
+  /* a smile is only in the eyes: they get a little wider and flatter and bow upwards */
+  white.onBeforeCompile = (q) => {
+    q.uniforms.uSmile = smile;
+    q.vertexShader = q.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform float uSmile;")
+      .replace(
+        "#include <begin_vertex>",
+        "vec3 transformed=position; float e9=clamp(position.x/.085,-1.,1.); transformed.y*=mix(1.,.25*(.72+.28*sqrt(1.-e9*e9*.98)),uSmile); transformed.x*=1.+.85*uSmile; transformed.y+=uSmile*(.05-4.6*transformed.x*transformed.x);",
+      );
+  };
+  white.customProgramCacheKey = () => "eye";
+  /* what the face does on top of just being there: gx, gy where the eyes look, l and r how far each is open, own = 1 stops the everyday blinking */
+  const F = (g.face = { gx: 0, gy: 0, l: 1, r: 1, smile: 0, roll: 0, blink: 1, own: 0 });
+  g.calmFace = () =>
+    Object.assign(F, { gx: 0, gy: 0, l: 1, r: 1, smile: 0, roll: 0, blink: 1, own: 0 });
   const eyes = [-1, 1].map((s) => {
     const e = new THREE.Mesh(eye, white);
     e.dir = V(s * 0.27, 0.07, 0.96).normalize();
@@ -132,9 +148,13 @@ function makeCore(parent, body = BODY, J = JM, late = 0) {
     g.scale.setScalar(size);
     g.visible = size > 0.01;
     J.uTime.value = t;
-    const blink = 1 - 0.92 * exp(-(((fract(t / 3.7) - 0.5) * 60) ** 2)),
+    const blink = mix(1 - 0.92 * exp(-(((fract(t / 3.7) - 0.5) * 60) ** 2)), F.blink, F.own),
       j = J.uJig.value;
+    smile.value = F.smile * min(1, blink * 1.5);
     for (const e of eyes) {
+      const left = e === eyes[0],
+        wide = left ? F.l : F.r;
+      e.dir.set((left ? -0.27 : 0.27) + F.gx, 0.07 + F.gy, 0.96).normalize();
       // sit on the moving skin, facing along it
       wobble(e.dir, t, j, a);
       wobble(
@@ -161,12 +181,12 @@ function makeCore(parent, body = BODY, J = JM, late = 0) {
       e.quaternion.setFromRotationMatrix(m.makeBasis(x, y, z));
       e.position.copy(a).addScaledVector(z, -0.004);
       e.visible = open > 0.02;
-      e.scale.set(open, max(0.02, open * blink), open * 0.36);
+      e.scale.set(open, max(0.02, open * blink * wide), open * 0.36);
     }
     g.rotation.set(
       0.05 * sin(t * 0.7) * open + pitch,
       0.15 * sin(t * 0.45) * open * (yaw || pitch ? 0.3 : 1) + yaw,
-      0,
+      F.roll,
       "YXZ",
     );
   };

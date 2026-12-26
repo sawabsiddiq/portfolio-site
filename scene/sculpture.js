@@ -835,9 +835,7 @@ function drift(f, tall) {
     o.n = n;
     o.a = a;
     const far = (tall ? 0.42 : 0.5) * a ** (tall ? 0.8 : 0.76),
-      th =
-        ((tall ? mix(66, -8, w) : mix(92, -12, w)) * PI) / 180 +
-        0.5 * sin(a * 0.42 + w * 5) * exp(-a * 0.12);
+      th = (mix(48, -34, w) * PI) / 180 + 0.5 * sin(a * 0.42 + w * 5) * exp(-a * 0.12);
     o.p.set(
       take9.x + cos(th) * far,
       take9.y + sin(th) * far,

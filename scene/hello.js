@@ -5,7 +5,8 @@ import { DIST, camera } from "./studio";
 import { BODY } from "./orb";
 import { root, plates, chips, loose, chain, stage, core, CORE, v3 } from "./sculpture";
 import { armL, armR, lens } from "./lens";
-import { makeBody, elbow } from "./together";
+import { makeBody } from "./together";
+import { elbow } from "./arms";
 
 /* ---------- the hello ----------
    The sphere walks in as the head of a small figure, waves, and its body slips behind it while the words come in from the front.
@@ -208,7 +209,7 @@ function introPose() {
   [armL, armR].forEach((l, i) => {
     const e = i ? 1 : -1,
       U = [l.u.uA.value, l.u.uB.value, l.u.uC.value],
-      A = live.tall ? 0.8 : 0.94;
+      A = 1;
     U.forEach((v, k) => keep9[k].copy(v));
     const seen9 = l.visible;
     l.visible = true;

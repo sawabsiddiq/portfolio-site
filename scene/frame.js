@@ -150,6 +150,12 @@ function warm(ms) {
     o.frustumCulled = false;
     o.layers.enable(5);
     renderer.render(scene, camera);
+    if (o.layers.mask & 2) {
+      // the lens draws it too, into its own picture
+      renderer.setRenderTarget(lens.rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+    }
     o.layers.disable(5);
     for (const [q, v] of up) q.visible = v;
   }

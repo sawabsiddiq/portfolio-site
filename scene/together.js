@@ -25,7 +25,7 @@ import { canvasTexture, camera } from "./studio";
 import { add, build, part, STUDIO, box, ext, torus, cyl } from "./material";
 import { TW, TH } from "./tiles";
 import { jellyOf, bodyOf, makeCore, BODY } from "./orb";
-import { makeLimb, makeSkin, ARMS } from "./arms";
+import { makeLimb, makeSkin, ARMS, elbow } from "./arms";
 import { mass, solve } from "./physics";
 import {
   X,
@@ -125,22 +125,6 @@ const mate = (() => {
   return { m, j, body };
 })();
 /* the body: a slim torso, two arms and two legs in the head's own material. `suit` puts a jacket, shirt and tie over it */
-const elbow = (l, L, ux, uy, uz) => {
-  const a = l.u.uA.value,
-    b = l.u.uB.value,
-    c = l.u.uC.value;
-  if (a.distanceTo(c) > L * 0.985)
-    c.sub(a)
-      .setLength(L * 0.985)
-      .add(a);
-  const d = a.distanceTo(c),
-    h = Math.sqrt(max(0, L * L - d * d)) * 0.86;
-  b.copy(a).add(c).multiplyScalar(0.5);
-  live.v1.set(ux, uy, uz);
-  D.subVectors(c, a).normalize();
-  live.v1.addScaledVector(D, -live.v1.dot(D)).normalize();
-  b.addScaledVector(live.v1, h);
-};
 function makeBody(parent, skin, suit, k = 1) {
   const g = new THREE.Group();
   parent.add(g);
@@ -786,7 +770,6 @@ export {
   SIZE3,
   ground3,
   mate,
-  elbow,
   makeBody,
   together,
   meetingOff,
