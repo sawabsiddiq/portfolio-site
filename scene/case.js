@@ -339,6 +339,7 @@ requestAnimationFrame((t) => {
   live.last = t;
   frame(t);
   note.textContent = "Scroll to watch it change shape";
+  if (scrollY > 40) note.style.opacity = 0;
   document.body.classList.add("ready");
   if (document.documentElement.classList.contains("pre") && scrollY < 10) {
     introStart();
