@@ -542,6 +542,9 @@
   .pre & #top > div {
     animation: late 0s 0.8s both;
   }
+  .pre.slow & #top > div {
+    animation: none;
+  }
   .hello & #top > div {
     animation: none;
     pointer-events: none;

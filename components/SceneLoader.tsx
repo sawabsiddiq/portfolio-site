@@ -9,9 +9,19 @@ import { useEffect } from "react";
  */
 export function SceneLoader() {
   useEffect(() => {
-    import("@/scene").catch((error) => {
+    const root = document.documentElement;
+    const start = async () => {
+      // Building the scene can keep a phone busy for seconds: show the words before it starts.
+      const wait = matchMedia("(pointer: coarse)").matches || performance.now() > 400;
+      if (wait && root.classList.contains("pre")) {
+        root.classList.add("slow");
+        await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
+      }
+      await import("@/scene");
+    };
+    start().catch((error) => {
       console.error(error);
-      document.documentElement.classList.remove("pre", "hello");
+      root.classList.remove("pre", "hello");
       document.getElementById("home")?.classList.add("flat");
     });
   }, []);
