@@ -43,7 +43,7 @@ function opStart() {
     m = getComputedStyle(pic).transform;
   pic.style.animation = "none";
   pic.style.transform = m;
-  live.op = { T: -0.32, fast: 0, run: 1, blur: 1, cam: 1, zoom: new DOMMatrix(m).a || 1 };
+  live.op = { T: -0.32, fast: 0, run: 0, blur: 1, cam: 1, zoom: new DOMMatrix(m).a || 1 };
   html.classList.add("opening");
   html.classList.remove("wait");
   topBits.forEach((o) => (o.style.opacity = 0));
@@ -74,7 +74,8 @@ function opStep(dt) {
   const T = live.op.T;
   if (T >= 2.55) return opEnd();
   if (T >= 0 && html.classList.contains("still")) stillOff();
-  live.op.run = mix(0.16, 1, ease7(1.5, 2.3));
+  /* nothing moves while the 3D takes over from the still */
+  live.op.run = T < 0 ? 0 : mix(0.16, 1, ease7(1.5, 2.3));
   live.op.cam = 1 - ease7(0.24, 1.66);
   live.op.blur = 1 - ease7(0.02, 0.62);
   if (!live.tall) fadeB.style.opacity = ease7(1.35, 1.75);
