@@ -40,6 +40,7 @@ const gradient = (stops) =>
     g.fillStyle = l;
     g.fillRect(0, 0, w, h);
   });
+const bell = (d, s) => exp(-((d * d) / (s * s)));
 scene.background = canvasTexture(1024, 1024, (g, w, h) => {
   // a little grain keeps the gradient from banding
   const d = g.createImageData(w, h),
@@ -48,14 +49,25 @@ scene.background = canvasTexture(1024, 1024, (g, w, h) => {
       [0.2, 0.95, 0.55, [0, -3, -5]],
       [0.95, 0.9, 0.45, [0, -4, -4]],
       [0.05, 0.2, 0.4, [0, -2, -4]],
-    ];
+    ],
+    /* each wash is a bell curve across times one down, so two short lists are enough */
+    across = wash.map((q) => Float64Array.from({ length: w }, (_, x) => bell(x / w - q[0], q[2]))),
+    down = wash.map((q) => Float64Array.from({ length: h }, (_, y) => bell(y / h - q[1], q[2]))),
+    c = [0, 0, 0];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4,
-        n = Math.random() - 0.5,
-        e = wash.map((q) => exp(-(((x / w - q[0]) ** 2 + (y / h - q[1]) ** 2) / (q[2] * q[2]))));
-      for (let j = 0; j < 3; j++)
-        d.data[i + j] = round(254.6 + wash.reduce((t, q, m) => t + q[3][j] * e[m], 0) + n);
+        n = 254.6 + Math.random() - 0.5;
+      c[0] = c[1] = c[2] = n;
+      for (let m = 0; m < 4; m++) {
+        const e = across[m][x] * down[m][y],
+          k = wash[m][3];
+        c[1] += k[1] * e;
+        c[2] += k[2] * e;
+      }
+      d.data[i] = round(c[0]);
+      d.data[i + 1] = round(c[1]);
+      d.data[i + 2] = round(c[2]);
       d.data[i + 3] = 255;
     }
   g.putImageData(d, 0, 0);

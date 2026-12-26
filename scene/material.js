@@ -1,7 +1,7 @@
 // One material shared by every small part, and the tools to build parts.
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { joinParts, shareCorners } from "./merge";
 import { accent, lite, tok, PAL, V, C, PI } from "./helpers";
 
 /* ---------- one material for every small part ----------
@@ -131,14 +131,21 @@ function part(geo, finish, shade) {
     b = new Float32Array(n * 4),
     p = g.attributes.position;
   for (let i = 0; i < n; i++) {
-    a.set([c.r, c.g, c.b, tint], i * 4);
-    b.set([metal, rough, brand, shade ? shade(p.getX(i), p.getY(i), p.getZ(i)) : 1], i * 4);
+    const j = i * 4;
+    a[j] = c.r;
+    a[j + 1] = c.g;
+    a[j + 2] = c.b;
+    a[j + 3] = tint;
+    b[j] = metal;
+    b[j + 1] = rough;
+    b[j + 2] = brand;
+    b[j + 3] = shade ? shade(p.getX(i), p.getY(i), p.getZ(i)) : 1;
   }
   g.setAttribute("aPart", new THREE.BufferAttribute(a, 4));
   g.setAttribute("aSurf", new THREE.BufferAttribute(b, 4));
   return g;
 }
-const build = (list) => mergeVertices(mergeGeometries(list), 1e-5);
+const build = (list) => shareCorners(joinParts(list), 1e-5);
 const box = (w, h, d, r = 0.02, s = 2) => new RoundedBoxGeometry(w, h, d, s, r);
 const torus = (r, t, a = 96, b = 8) => new THREE.TorusGeometry(r, t, b, a);
 const cyl = (r, h, n = 16) => new THREE.CylinderGeometry(r, r, h, n).rotateX(PI / 2); // axis towards the viewer

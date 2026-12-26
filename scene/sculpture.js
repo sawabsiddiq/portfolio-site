@@ -1,6 +1,6 @@
 // The opening: loose apps come in, one connected chain runs out.
 import * as THREE from "three";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { shareCorners } from "./merge";
 import { live } from "./live";
 import {
   lite,
@@ -343,7 +343,7 @@ const HUE9 = APP,
     const soft = (g) => {
       g.deleteAttribute("uv");
       g.deleteAttribute("normal");
-      g = mergeVertices(g, 1e-4);
+      g = shareCorners(g, 1e-4);
       g.computeVertexNormals();
       g.setAttribute(
         "uv",
