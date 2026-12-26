@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const flat = `.home section{height:auto!important}.home section>div{position:static!important;opacity:1!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
+const flat = `.home section{height:auto!important}.home section>div{position:static!important;opacity:1!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
 
 // Before the first paint: a first visit starts with the hello, so its words wait a moment for the 3D.
 const hello = `try{if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&!location.hash&&!/hello=off/.test(location.search)&&(/hello=on/.test(location.search)||!sessionStorage.getItem("hello")))document.documentElement.classList.add("pre")}catch(e){}`;
@@ -32,6 +32,12 @@ export default function Home() {
         role="img"
         aria-label="Moving 3D sculpture that changes shape as you scroll"
       />
+      <nav className="menu" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a href={site.resume}>Résumé</a>
+      </nav>
       <main id="main">
         <section id="top">
           <div>

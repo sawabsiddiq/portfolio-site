@@ -75,16 +75,19 @@ function size() {
     live.tall
       ? { l: 8, r: w - 8, t: min(b.b + 26, h - 150), b: h - 12 }
       : (b.l + b.r) / 2 < w / 2
-        ? { l: b.r + 36, r: w - 20, t: 22, b: h - BAR + 8 }
-        : { l: 20, r: b.l - 36, t: 22, b: h - BAR + 8 },
+        ? { l: b.r + 36, r: w - 20, t: 58, b: h - BAR + 8 }
+        : { l: 20, r: b.l - 36, t: 58, b: h - BAR + 8 },
   );
 }
 /* only the text of the section on show can be seen; it leaves before the object moves and returns once the object has arrived */
 let boxes = [],
   over = [],
   zones = [],
-  seen = [];
+  seen = [],
+  lifted = 0;
+const menu = document.querySelector(".menu");
 function wordsAt() {
+  let lift = 0;
   sections.forEach((s, i) => {
     const d = live.p - i,
       o = trip
@@ -105,7 +108,11 @@ function wordsAt() {
       e.style.transform = `translateY(${(d > 0 ? -14 : 8) * (1 - o) - clamp(scrollY - tops[i], 0, over[i])}px)`;
       s.classList.toggle("off", o < 0.5);
     }
+    lift += o * clamp(scrollY - tops[i], 0, over[i]);
   });
+  /* the menu goes up with words taller than the screen, so they never pass under it */
+  if (menu && lift !== lifted) menu.style.transform = lift ? `translateY(${-lift}px)` : "";
+  lifted = lift;
 }
 document.querySelector("main").addEventListener("focusin", (e) => {
   const i = sections.indexOf(e.target.closest("section"));
