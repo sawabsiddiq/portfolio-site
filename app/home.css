@@ -215,10 +215,11 @@
     top: calc(var(--s2) + 0.8em - 6px);
     width: 12px;
     height: 12px;
-    border-radius: 50%;
-    background: var(--sand);
+    color: var(--sand);
+    /* a gradient: a rounded box here made Chrome skip frames at the very first scroll */
+    background: radial-gradient(circle, currentColor 5.5px, transparent 6px);
     transition:
-      background 0.35s,
+      color 0.35s,
       transform 0.35s;
   }
   #steps li.on {
@@ -226,11 +227,11 @@
     color: var(--ink);
   }
   #steps li.on::before {
-    background: var(--action);
+    color: var(--action);
     transform: scale(1.2);
   }
   #steps li.done::before {
-    background: var(--sage);
+    color: var(--sage);
   }
   .doing {
     min-height: 4.8em;
