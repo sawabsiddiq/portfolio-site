@@ -424,6 +424,7 @@ pool.renderOrder = 1;
 scene.add(pool);
 
 export {
+  zones,
   sections,
   note,
   size,

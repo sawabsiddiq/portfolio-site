@@ -343,7 +343,7 @@ requestAnimationFrame((t) => {
   document.body.classList.add("ready");
   if (document.documentElement.classList.contains("pre") && scrollY < 10) {
     const shown = getComputedStyle(document.querySelector("#top>div")).visibility === "visible";
-    introStart();
+    introStart(shown && performance.now() > 2500);
     live.intro.first = shown; // words that are already there fade out; words that are not yet there don't flash up
   }
   document.documentElement.classList.remove("pre");

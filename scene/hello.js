@@ -5,6 +5,7 @@ import { DIST, camera } from "./studio";
 import { BODY } from "./orb";
 import { root, plates, chips, loose, chain, stage, core, CORE, v3 } from "./sculpture";
 import { armL, armR, lens } from "./lens";
+import { zones } from "./stage";
 import { makeBody, elbow } from "./together";
 
 /* ---------- the hello ----------
@@ -30,18 +31,20 @@ const hand9 = V(),
   hd9 = V(),
   keep9 = [V(), V(), V(), V(), V(), V()],
   ease9 = (a, b) => smooth((live.intro.T - a) / (b - a));
-function introStart() {
+/* quiet: the words are already being read, so they stay and the figure only walks into its own place beside or below them */
+function introStart(quiet = false) {
   if (calm) return;
-  live.intro = { T: 0, sk: 0, go: false };
+  live.intro = { T: 0, sk: 0, go: false, quiet };
   live.show = 1;
   live.spin = live.spinV = 0;
   document.documentElement.classList.remove("pre");
-  document.documentElement.classList.add("hello");
-  skipB.hidden = false;
-  helloP.forEach((o) => (o.style.opacity = 0));
   try {
     sessionStorage.setItem("hello", "1");
   } catch {}
+  if (quiet) return;
+  document.documentElement.classList.add("hello");
+  skipB.hidden = false;
+  helloP.forEach((o) => (o.style.opacity = 0));
 }
 function introSkip() {
   if (live.intro) live.intro.go = true;
@@ -63,16 +66,18 @@ function introEnd() {
     o.scale.setScalar(1);
   }
 }
-const WALK9 = () => (live.tall ? 2.0 : 2.5);
+const WALK9 = () => (live.tall ? 2.0 : 2.5),
+  STAY9 = () => (live.intro.quiet ? 1.5 : 2.05);
 function introStep(dt) {
   live.intro.T += dt;
   if (live.intro.go) live.intro.sk = min(1, live.intro.sk + dt / 0.4);
-  const O = WALK9() + 2.05,
+  const O = WALK9() + STAY9(),
     q = smooth(live.intro.sk);
   if (live.intro.sk >= 1 || live.intro.T > O + 1.75) {
     introEnd();
     return;
   }
+  if (live.intro.quiet) return;
   /* the greeting: up close while it is said, then away into the distance */
   helloP.forEach((o, i) => {
     const a = ease9(WALK9() + 0.05 + 0.62 * i, WALK9() + 0.5 + 0.62 * i),
@@ -98,14 +103,22 @@ function introStep(dt) {
 function introPose() {
   const T = live.intro.T,
     W = WALK9(),
-    O = W + 2.05,
+    O = W + STAY9(),
+    quiet = live.intro.quiet,
     q = smooth(live.intro.sk),
     to = (x) => x + (1 - x) * q,
     E = to(ease9(O, O + 1.2)),
     H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
     wide = (H * live.vw) / live.vh,
-    sf = (live.tall ? min(0.5 * H, 1.25 * wide) : 0.65 * H) / 3.95,
-    ground = live.tall ? -0.41 * H : -0.37 * H;
+    /* quiet on a phone: as tall as the space below the words */
+    low = quiet && live.tall,
+    room = (zones[0].b - zones[0].t) / live.vh,
+    sf =
+      (low ? min(room * H, wide) : live.tall ? min(0.5 * H, 1.25 * wide) : 0.65 * H) /
+      (low ? 4.5 : 3.95),
+    ground = low ? (0.5 - zones[0].b / live.vh) * H + 0.1 * sf : live.tall ? -0.41 * H : -0.37 * H,
+    /* beside the words it comes from the other edge, so it never crosses them */
+    way = quiet && !live.tall ? -1 : 1;
   walker.g.visible = true;
   stage.updateMatrixWorld(true);
   core.getWorldPosition(endW);
@@ -113,21 +126,21 @@ function introPose() {
     u9 = core.scale.x; // u9: the head's size in the sculpture's own units
   const unit = u9 / CORE,
     xe = live.tall ? 0 : endW.x,
-    x0 = -wide / 2 - 1.1 * sf,
-    D9 = (xe - x0) / sf,
+    x0 = way * (-wide / 2 - 1.1 * sf),
+    D9 = (way * (xe - x0)) / sf,
     u = clamp(T / W),
     run = (u < 0.7 ? u : u - (u - 0.7) ** 2 / 0.6) / 0.85,
     d = D9 * run,
     ph = d / STRIDE,
     stepping = 1 - smooth((u - 0.8) / 0.2),
     turn = ease9(W - 0.2, W + 0.35),
-    psi = 0.98 * (1 - turn);
+    psi = way * 0.98 * (1 - turn);
   const bob =
       0.05 * cos(4 * PI * (ph - 0.275)) * stepping - 0.03 * (1 - stepping) * sin(T * 2.2) * 0.6,
     dip = 0.05 * sin(PI * ease9(W - 0.25, W + 0.3));
   fwd.set(sin(psi), 0, cos(psi));
   lat.set(cos(psi), 0, -sin(psi));
-  headW.set(x0 + d * sf, ground + (HEADY + bob - dip) * sf, 0);
+  headW.set(x0 + way * d * sf, ground + (HEADY + bob - dip) * sf, 0);
   const st = mix(sf / unit, s1, E);
   stage.scale.setScalar(st);
   stage.rotation.x *= E;
@@ -137,7 +150,7 @@ function introPose() {
   stage.position.add(headW.lerp(endW, E));
   stage.position.y += 0.25 * sf * sin(PI * E) * (1 - q);
   stage.position.sub(hd9);
-  live.intro.x = x0 + d * sf;
+  live.intro.x = x0 + way * d * sf;
   live.intro.g = ground;
   live.intro.sf = sf;
   live.intro.E = E;

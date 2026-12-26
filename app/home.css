@@ -38,7 +38,7 @@
     text-decoration-color: var(--action);
   }
   /* out of the way during the hello and while a project is open */
-  .pre & .menu,
+  .pre:not(.slow) & .menu,
   .hello & .menu,
   &:has(main.away) .menu {
     opacity: 0;

@@ -48,7 +48,7 @@ skipB.onclick = (e) => {
   introSkip();
 };
 document.getElementById("again").onclick = () => {
-  if (!live.intro && !calm) {
+  if (!calm && (!live.intro || live.intro.quiet)) {
     scrollTo({ top: 0, behavior: "instant" });
     introStart();
     live.intro.first = true;
