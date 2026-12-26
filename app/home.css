@@ -1,0 +1,587 @@
+/* The home page. Tokens are in globals.css; the rules are explained in DESIGN.md. */
+.home {
+  #view {
+    touch-action: pan-y;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.45s;
+  }
+  main.away {
+    opacity: 0;
+  }
+  section {
+    height: 132svh;
+  }
+  .talk {
+    height: 330svh;
+  }
+  section:first-child,
+  section:last-child {
+    height: 100svh;
+  }
+  section > div {
+    position: fixed;
+    left: var(--side);
+    top: clamp(24px, 19vh, 220px);
+    width: min(560px, 42vw);
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  section:first-child > div {
+    opacity: 1;
+    width: min(720px, 44vw);
+  }
+  .off * {
+    pointer-events: none !important;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ol,
+  ul,
+  legend {
+    margin: 0;
+    padding: 0;
+  }
+  h1 {
+    font: var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 span {
+    display: block;
+    text-wrap: balance;
+  }
+  h2 {
+    font: var(--h1);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h3 {
+    font: var(--h2);
+    text-wrap: balance;
+  }
+  p {
+    margin-top: var(--s3);
+    max-width: min(62ch, 560px);
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  h1 + p {
+    font: var(--lead);
+  }
+  .who {
+    margin: 0 0 var(--s2);
+    color: var(--ink);
+    font: var(--small);
+  }
+  .fine {
+    font: var(--small);
+  }
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  main .go {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--s5);
+    padding: 0 var(--s5);
+    min-height: 52px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--action);
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  main .go:hover,
+  main .go:active {
+    background: var(--action-hover);
+  }
+  main a:not(.go) {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline 2px var(--action);
+    text-underline-offset: 6px;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s5);
+    margin-top: var(--s5);
+  }
+  main .cta a,
+  main .cta .go {
+    margin-top: 0;
+  }
+  .more {
+    margin-top: var(--s2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
+  }
+  h2[data-open] {
+    pointer-events: auto;
+    cursor: pointer;
+    width: fit-content;
+  }
+  #steps {
+    margin-top: var(--s4);
+    list-style: none;
+  }
+  #steps li {
+    position: relative;
+    padding: var(--s2) 0 var(--s2) 28px;
+    color: var(--ink-soft);
+    transition: color 0.35s;
+  }
+  #steps li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s2) + 0.8em - 6px);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--sand);
+    transition:
+      background 0.35s,
+      transform 0.35s;
+  }
+  #steps li.on {
+    -webkit-text-stroke: 0.5px var(--ink);
+    color: var(--ink);
+  }
+  #steps li.on::before {
+    background: var(--action);
+    transform: scale(1.2);
+  }
+  #steps li.done::before {
+    background: var(--sage);
+  }
+  .doing {
+    min-height: 4.8em;
+    pointer-events: auto;
+    transition: opacity 0.25s;
+  }
+  .doing.swap {
+    opacity: 0;
+  }
+  .doing b,
+  .alljobs b {
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doing {
+      display: none;
+    }
+    .alljobs {
+      list-style: none;
+      margin-top: var(--s3);
+      color: var(--ink-soft);
+    }
+    .alljobs li {
+      padding: var(--s1) 0;
+    }
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    margin: 0;
+    padding: 0;
+  }
+  #tag {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-control);
+    background: var(--ink);
+    color: var(--white);
+    font: var(--small);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  #case {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s 0.1s,
+      visibility 0s 0.5s;
+  }
+  #case.open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.5s 0.35s,
+      visibility 0s;
+  }
+  #story {
+    position: absolute;
+    inset: 0 0 0 54vw;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    padding: 0 max(5vw, 20px) 0 0;
+    outline: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  #story > * {
+    max-width: 520px;
+  }
+  #story header {
+    padding-top: 15vh;
+  }
+  #story article {
+    min-height: 64vh;
+    padding-top: 9vh;
+  }
+  #story ul {
+    margin-top: var(--s3);
+    list-style: none;
+    color: var(--ink-soft);
+  }
+  #story li {
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--sand);
+  }
+  #story li:first-child {
+    border: 0;
+  }
+  #story .built {
+    margin-top: var(--s4);
+    border-radius: var(--r-panel);
+    background: var(--pearl);
+    padding: var(--s2) var(--s5);
+  }
+  #story .built div {
+    display: grid;
+    grid-template-columns: var(--dt, 9.5em) 1fr;
+    align-items: start;
+    min-height: 52px;
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--sand);
+  }
+  #story .built div:first-child {
+    border: 0;
+  }
+  #story .built div:nth-child(3) {
+    min-height: 78px;
+  }
+  #story .built dt {
+    color: var(--ink-soft);
+  }
+  #story .built dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  #story .built .in dd,
+  #story .built div:last-child dd {
+    opacity: 1;
+    transform: none;
+  }
+  #story .built div:last-child dd {
+    color: var(--ink-soft);
+  }
+  #story .built div:last-child.in dd {
+    color: var(--ink);
+  }
+  #story a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline 2px var(--action);
+    text-underline-offset: 6px;
+  }
+  #story .tools {
+    font: var(--small);
+  }
+  #story nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    padding: var(--s8) 0 var(--s9);
+  }
+  #story nav button,
+  #shut {
+    min-height: 52px;
+    padding: 0 var(--s5);
+    border-radius: var(--r-control);
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    font-weight: 700;
+  }
+  #shut {
+    position: absolute;
+    right: max(24px, 2vw);
+    top: var(--s5);
+    z-index: 2;
+    pointer-events: auto;
+  }
+  :is(a, button):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  #note {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    text-align: center;
+    font: var(--small);
+    color: var(--ink-soft);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  @media (min-aspect-ratio: 1/1) {
+    section.right > div {
+      left: auto;
+      right: var(--side);
+    }
+  }
+  @media (max-aspect-ratio: 1/1) {
+    section > div,
+    section:first-child > div {
+      top: max(24px, env(safe-area-inset-top));
+      left: 20px;
+      width: auto;
+      right: 20px;
+    }
+    h1 + p {
+      font: var(--body);
+    }
+    .who {
+      margin-bottom: var(--s1);
+    }
+    .cta,
+    main .go {
+      margin-top: var(--s4);
+    }
+    #steps {
+      margin-top: var(--s2);
+    }
+    #steps li {
+      padding: var(--s1) 0 var(--s1) 26px;
+    }
+    #steps li::before {
+      top: calc(var(--s1) + 0.8em - 6px);
+    }
+    .doing {
+      margin-top: var(--s2);
+      min-height: 4.8em;
+    }
+    #story {
+      inset: 43svh 0 0 0;
+      padding: 0 20px;
+      background: var(--white);
+    }
+    #story header {
+      padding-top: var(--s5);
+    }
+    #story article {
+      min-height: 40svh;
+      padding-top: var(--s6);
+    }
+    #story .built {
+      --dt: 8em;
+    }
+    #story .built div:nth-child(4) {
+      min-height: 78px;
+    }
+    #shut {
+      right: 12px;
+      top: 12px;
+      min-height: 44px;
+      padding: 0 var(--s4);
+    }
+    #story nav {
+      padding: var(--s6) 0 var(--s8);
+    }
+    .ready & #note {
+      opacity: 0 !important;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    p,
+    li {
+      line-height: 1.45;
+    }
+    .cta,
+    main .go {
+      margin-top: var(--s3);
+    }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+    section > div {
+      top: 20px;
+    }
+    h1,
+    h2 {
+      font-size: clamp(24px, 8vh, 40px);
+    }
+    p {
+      margin-top: var(--s2);
+    }
+  }
+  /* the hello at the start: for at most a moment the words wait for the 3D, then they show whatever happens */
+  .pre & #top > div {
+    animation: late 0s 0.8s both;
+  }
+  .hello & #top > div {
+    animation: none;
+    pointer-events: none;
+  }
+  .hello & #note {
+    visibility: hidden;
+  }
+  .hello & main {
+    overflow-x: clip;
+  }
+  #again {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    pointer-events: auto;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 24px;
+  }
+  #again svg {
+    opacity: 0.65;
+  }
+  #again:hover svg {
+    opacity: 1;
+  }
+  #hello {
+    position: fixed;
+    z-index: 2;
+    left: max(6vw, 24px);
+    top: 21vh;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .hello & #hello {
+    visibility: visible;
+  }
+  #hello p {
+    font-weight: 800;
+    font-size: clamp(40px, 5.2vw, 84px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 0.3em;
+    opacity: 0;
+    max-width: none;
+    transform-origin: left center;
+  }
+  #skip {
+    position: fixed;
+    z-index: 3;
+    right: 24px;
+    bottom: 20px;
+    min-height: 44px;
+    padding: 0 var(--s4);
+    border-radius: var(--r-full);
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    font: var(--small);
+    color: var(--ink);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #hello {
+      left: 20px;
+      top: max(40px, env(safe-area-inset-top));
+    }
+    #hello p {
+      font-size: clamp(34px, 10.5vw, 60px);
+    }
+    #skip {
+      right: 16px;
+      bottom: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #again svg {
+      display: none;
+    }
+    #again {
+      pointer-events: none;
+    }
+  }
+  /* no 3D here (an old browser, or scripts turned off): the same words as a plain page */
+  &.flat #view,
+  &.flat #note,
+  &.flat #again svg,
+  &.flat #hello,
+  &.flat #skip,
+  &.flat button[data-open],
+  &.flat .doing {
+    display: none;
+  }
+  &.flat section {
+    height: auto;
+    min-height: 0;
+  }
+  &.flat section > div,
+  &.flat section:first-child > div {
+    position: static;
+    opacity: 1 !important;
+    transform: none !important;
+    width: auto;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--s7) 20px;
+  }
+  &.flat .off * {
+    pointer-events: auto !important;
+  }
+}
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}

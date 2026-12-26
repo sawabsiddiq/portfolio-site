@@ -1,12 +1,9 @@
-import Link from "next/link";
+import { PlainLink } from "@/components/PlainLink";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getAllWork, getWork } from "@/lib/work";
-import { FlowDiagram } from "@/components/pipeline/FlowDiagram";
-import { MediaFrame } from "@/components/ui/MediaFrame";
-import { StatusDot } from "@/components/ui/StatusDot";
-import { ReadingProgress } from "@/components/ReadingProgress";
+import { Flow } from "@/components/Flow";
 import { JsonLd } from "@/components/JsonLd";
 import { softwareApplicationSchema } from "@/lib/schema";
 import { site } from "@/data/site";
@@ -52,42 +49,33 @@ export async function generateMetadata({
   };
 }
 
-/* MDX voices: section markers as mono labels on the left-rail rhythm (§4.10) */
+/** The files keep their section markers in capitals; the page shows them in sentence case. */
+const sentence = (text: string) =>
+  text.charAt(0) + text.slice(1).toLowerCase().replace(/\bi\b/g, "I");
+
 const mdxComponents = {
-  h2: (props: React.ComponentProps<"h2">) => (
-    <h2
-      className="mono-label mt-16 border-l border-line-strong pl-4 text-fg3"
-      {...props}
-    />
+  h2: ({ children, ...props }: React.ComponentProps<"h2">) => (
+    <h2 className="type-h2 mt-16" {...props}>
+      {typeof children === "string" ? sentence(children) : children}
+    </h2>
   ),
-  p: (props: React.ComponentProps<"p">) => (
-    <p className="mt-5 max-w-[62ch] text-lg leading-[1.65] text-fg2" {...props} />
-  ),
-  ul: (props: React.ComponentProps<"ul">) => (
-    <ul className="mt-5 max-w-[62ch] space-y-2" {...props} />
-  ),
+  p: (props: React.ComponentProps<"p">) => <p className="mt-4 max-w-[62ch] text-fg2" {...props} />,
+  ul: (props: React.ComponentProps<"ul">) => <ul className="mt-4 max-w-[62ch]" {...props} />,
   li: (props: React.ComponentProps<"li">) => (
-    <li
-      className="flex gap-3 text-[17px] leading-[1.6] text-fg2 before:mt-2.5 before:size-1 before:shrink-0 before:rounded-full before:bg-fg3 before:content-['']"
-      {...props}
-    />
+    <li className="border-t border-hair py-3 text-fg2 first:border-0" {...props} />
   ),
   strong: (props: React.ComponentProps<"strong">) => (
-    <strong className="font-semibold text-fg" {...props} />
+    <strong className="font-bold text-fg" {...props} />
   ),
   Privacy: ({ children }: { children: React.ReactNode }) => (
-    <aside className="mt-16 max-w-[62ch] rounded-[var(--radius-md)] border border-line bg-raised p-6">
-      <p className="mono-label text-fg3">PRIVACY</p>
-      <div className="mt-3 text-[15px] leading-relaxed text-fg2">{children}</div>
+    <aside className="mt-16 max-w-[62ch] rounded-[20px] bg-raised p-6">
+      <h2 className="type-h3">Privacy</h2>
+      <div className="mt-2 text-fg2">{children}</div>
     </aside>
   ),
 };
 
-export default async function WorkPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const work = getWork(slug);
   if (!work) notFound();
@@ -98,99 +86,65 @@ export default async function WorkPage({
   const prev = all[idx - 1];
   const next = all[idx + 1];
 
+  const facts = [
+    ["Role", fm.role],
+    ["Domain", fm.domain],
+    ["Status during my work", fm.status === "poc" ? "Proof of concept" : sentence(fm.statusLabel)],
+    ["My contribution", String(fm.timeline).replace("AUG", "Aug")],
+    ["Built with", fm.stack.join(", ")],
+  ];
+
   return (
-    <article className="pt-32 pb-24">
+    <article className="mx-auto max-w-[1200px] px-5 pt-16 pb-24 lg:px-12">
       <JsonLd schema={softwareApplicationSchema(work)} />
-      <ReadingProgress />
-      <div className="mx-auto max-w-6xl px-6 lg:px-12">
-        <Link href="/#work" className="mono-label link-underline text-fg3 hover:text-fg2">
-          ← WORK
-        </Link>
+      <PlainLink href="/#work" className="link">
+        All work
+      </PlainLink>
+      <h1 className="type-h1 mt-6 max-w-[24ch]">{fm.title}</h1>
+      <p className="type-lead mt-4 max-w-[62ch] text-fg2">{fm.outcome}</p>
 
-        <header className="mt-10">
-          <div className="flex flex-wrap items-center gap-6">
-            <StatusDot status={fm.status} label={fm.statusLabel} pulse />
-          </div>
-          <h1 className="display-lg mt-4 max-w-[24ch] text-fg">{fm.title}</h1>
-          <p className="mt-6 max-w-[62ch] text-lg leading-[1.65] text-fg2">
-            {fm.outcome}
-          </p>
-        </header>
+      <ul aria-label="Impact" className="mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+        {fm.impact.map((m) => (
+          <li key={m.label} className="rounded-[20px] bg-white p-6 shadow-[var(--shadow)]">
+            <p className="type-h1">{m.value}</p>
+            <p className="type-small mt-2 text-fg2">{m.label}</p>
+          </li>
+        ))}
+      </ul>
 
-        {/* spec table — everything a skimmer needs (§4.10) */}
-        <dl className="mono-body mt-12 grid max-w-3xl grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-2">
-          {[
-            ["ROLE", fm.role],
-            ["DOMAIN", fm.domain],
-            ["STATUS DURING MY WORK", fm.statusLabel],
-            ["MY CONTRIBUTION", fm.timeline],
-          ].map(([k, v]) => (
-            <div key={k} className="bg-raised px-5 py-4">
-              <dt className="mono-label text-fg3">{k}</dt>
-              <dd className="mt-1 text-fg2">{v}</dd>
-            </div>
-          ))}
-          <div className="bg-raised px-5 py-4 sm:col-span-2">
-            <dt className="mono-label text-fg3">STACK</dt>
-            <dd className="mt-1 text-fg2">{fm.stack.join(" · ")}</dd>
+      <dl className="mt-12 max-w-4xl">
+        {facts.map(([k, v]) => (
+          <div
+            key={k}
+            className="grid gap-1 border-t border-hair py-4 first:border-0 sm:grid-cols-[220px_1fr]"
+          >
+            <dt className="type-small">{k}</dt>
+            <dd className="text-fg2">{v}</dd>
           </div>
-        </dl>
-        {fm.contributionNote && (
-          <p className="mt-5 max-w-[62ch] text-sm leading-relaxed text-fg2">
-            {fm.contributionNote}
-          </p>
+        ))}
+      </dl>
+      {fm.contributionNote && (
+        <p className="type-small mt-4 max-w-[62ch] text-fg2">{fm.contributionNote}</p>
+      )}
+
+      <Flow spec={fm.diagram} />
+      <MDXRemote source={work.content} components={mdxComponents} />
+
+      <nav
+        aria-label="Case studies"
+        className="mt-24 flex flex-wrap gap-x-8 gap-y-2 border-t border-hair pt-6"
+      >
+        {prev && (
+          <PlainLink href={`/work/${prev.slug}`} className="link">
+            Previous: {prev.frontmatter.title.split(" — ")[0]}
+          </PlainLink>
         )}
-
-        {/* architecture diagram in the site's own language */}
-        <div className="mt-16">
-          <MediaFrame filename={`architecture: ${slug}`}>
-            <div className="px-6 py-8">
-              <FlowDiagram spec={fm.diagram} draw />
-            </div>
-          </MediaFrame>
-        </div>
-
-        <div className="mt-4">
-          <MDXRemote source={work.content} components={mdxComponents} />
-        </div>
-
-        {/* impact strip — same visual system as the home metrics */}
-        <section aria-label="Impact" className="mt-16 max-w-3xl">
-          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line sm:grid-cols-3">
-            {fm.impact.map((m) => (
-              <div key={m.label} className="bg-raised px-5 py-6">
-                <p className="font-mono text-[28px] font-medium tabular-nums text-fg">
-                  {m.value}
-                </p>
-                <p className="mono-label mt-2 text-fg3">{m.label}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <nav
-          aria-label="Case studies"
-          className="mt-24 flex items-center justify-between gap-4 border-t border-line pt-8"
-        >
-          {prev ? (
-            <Link href={`/work/${prev.slug}`} className="mono-label link-underline text-fg3 hover:text-fg2">
-              ← PREVIOUS
-            </Link>
-          ) : (
-            <span />
-          )}
-          <Link href="/#work" className="mono-label link-underline text-fg3 hover:text-fg2">
-            ALL WORK
-          </Link>
-          {next ? (
-            <Link href={`/work/${next.slug}`} className="mono-label link-underline text-fg3 hover:text-fg2">
-              NEXT →
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      </div>
+        {next && (
+          <PlainLink href={`/work/${next.slug}`} className="link">
+            Next: {next.frontmatter.title.split(" — ")[0]}
+          </PlainLink>
+        )}
+      </nav>
     </article>
   );
 }

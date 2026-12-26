@@ -9,7 +9,7 @@ export const site = {
   role: "Applied AI Engineer",
   positioning:
     "Applied AI Engineer in Dubai translating business problems into AI agents, RAG applications, workflow automation, and enterprise integrations, from discovery through production delivery.",
-  email: "sawabsiddiq@gmail.com",
+  email: "sawabpsiddiq@gmail.com",
   phone: "+971 501 484 570",
   linkedin: "https://linkedin.com/in/sawabsiddiq",
   github: "https://github.com/sawabsiddiq",
