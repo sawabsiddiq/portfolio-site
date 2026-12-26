@@ -1,7 +1,21 @@
 // The shadow, the drawing loop and touching the object.
 import * as THREE from "three";
 import { live } from "./live";
-import { mix, max, calm, accent, accentTo, smooth, lite, clamp, min, abs, exp, V } from "./helpers";
+import {
+  mix,
+  max,
+  round,
+  calm,
+  accent,
+  accentTo,
+  smooth,
+  lite,
+  clamp,
+  min,
+  abs,
+  exp,
+  V,
+} from "./helpers";
 import { DIST, renderer, scene, camera } from "./studio";
 import { JM } from "./orb";
 import { jiggle } from "./arms";
@@ -12,20 +26,7 @@ import { look, mate } from "./together";
 import { coreB, mateB } from "./projects";
 import { crew, BX, BW, BY, BH, ring6 } from "./team";
 import { floorShadow, v1 } from "./morph";
-import {
-  aura,
-  size,
-  spot,
-  kept,
-  chart,
-  place,
-  pool,
-  along,
-  scrollTarget,
-  talkTo,
-  travel,
-  wordsAt,
-} from "./stage";
+import { aura, size, spot, chart, place, pool, along, scrollTarget, talkTo, follow } from "./stage";
 import { skipB, introSkip, introStart, introPose, introStep } from "./hello";
 
 /* the shadow it walks on */
@@ -76,7 +77,6 @@ function draw() {
   size();
   if (!live.spots.length) {
     live.spots = ORDER.map(spot);
-    kept.s = 0;
   }
   chart();
   root.update(live.time, live.p, live.tall);
@@ -119,6 +119,49 @@ addEventListener("pointermove", (e) => {
     aim.y = clamp(((e.clientY - live.vh / 2) / live.vh) * 2, -1, 1);
   }
 });
+/* the resolution only ever changes while the page stands still */
+let moved = -1e4;
+addEventListener("scroll", () => (moved = performance.now()), { passive: true });
+/* everything goes to the graphics card once, a little per frame, before it is needed: no hitch when a shape first shows */
+const chores = [];
+function prepare() {
+  scene.traverse((o) => (o.isMesh || o.isLine || o.isPoints) && chores.push(o));
+}
+function warm(ms) {
+  const t0 = performance.now(),
+    was = [],
+    mask = camera.layers.mask,
+    { autoUpdate, needsUpdate } = renderer.shadowMap;
+  scene.traverse((o) => {
+    was.push([o, o.visible, o.frustumCulled, o.layers.mask]);
+    if (o.isLight) o.layers.enable(5);
+  });
+  camera.layers.set(5);
+  renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
+  renderer.setScissorTest(true);
+  renderer.setScissor(0, 0, 1, 1);
+  while (chores.length && performance.now() - t0 < ms) {
+    const o = chores.shift(),
+      up = [];
+    for (let q = o; q; q = q.parent) {
+      up.push([q, q.visible]);
+      q.visible = true;
+    }
+    o.frustumCulled = false;
+    o.layers.enable(5);
+    renderer.render(scene, camera);
+    o.layers.disable(5);
+    for (const [q, v] of up) q.visible = v;
+  }
+  for (const [o, v, c, m] of was) {
+    o.visible = v;
+    o.frustumCulled = c;
+    o.layers.mask = m;
+  }
+  camera.layers.mask = mask;
+  renderer.setScissorTest(false);
+  Object.assign(renderer.shadowMap, { autoUpdate, needsUpdate });
+}
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - live.last) / 1000,
@@ -130,20 +173,18 @@ function frame(now) {
     live.openK = live.caseOn >= 0 ? 1 : 0;
     live.acting(1);
     talkTo(1);
-    if (goal === live.p && !live.dirty && abs(live.spinV) < 1e-5 && live.drag === null) return;
+    if (round(goal) === live.p && !live.dirty && abs(live.spinV) < 1e-5 && live.drag === null)
+      return;
     live.dirty = max(0, live.dirty - 1);
-    live.p = goal;
+    live.p = round(goal);
   } else {
     live.time += dt;
-    if (!travel(goal, dt)) {
-      live.p += clamp((goal - live.p) * (1 - exp(-dt * 5)), -2.6 * dt, 2.6 * dt);
-      if (abs(goal - live.p) < 1e-4) live.p = goal;
-    }
+    follow(goal, dt);
     live.pj += clamp(live.p - live.pj0, -0.045, 0.045);
     live.pj0 = live.p;
     live.openK += clamp((live.caseOn >= 0 ? 1 : 0) - live.openK, -dt * 1.7, dt * 1.7);
     live.acting(1 - exp(-dt * 4));
-    talkTo(1 - exp(-dt * 5));
+    talkTo(1 - exp(-dt * 20));
     if (live.caseOn == 4) live.buildPlay(dt);
     else live.jobsPlay(dt);
     live.showName(dt);
@@ -159,16 +200,16 @@ function frame(now) {
   live.spinV *= 0.93;
   if (live.drag === null) live.spin *= 1 - dt * 0.8;
   if (live.intro) introStep(dt);
+  if (chores.length && live.spots.length) warm(4);
   draw();
-  wordsAt();
   /* ease the resolution down on devices that can't keep up */
   if (++frames > 40 && raw < 0.5) {
     slow = slow * 0.95 + raw * 0.05;
-    if (slow > 0.024 && live.quality > 1) {
+    if (slow > 0.024 && live.quality > 1 && now - moved > 500) {
       live.quality = max(1, live.quality - 0.25);
       slow = 0;
       frames = 0;
-      live.vw = 0;
+      live.fit = true;
     }
   }
 }
@@ -274,4 +315,4 @@ addEventListener("blur", () => {
   ptr.down = false;
 });
 
-export { frame };
+export { frame, prepare };

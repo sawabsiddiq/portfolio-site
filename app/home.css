@@ -47,30 +47,49 @@
   main.away {
     opacity: 0;
   }
+  /* the words are ordinary page flow; only the object stays in place */
   section {
-    height: 132svh;
-  }
-  .talk {
-    height: 330svh;
+    position: relative;
+    min-height: 112svh;
+    display: flex;
+    align-items: center;
   }
   section:first-child,
   section:last-child {
-    height: 100svh;
+    min-height: 100svh;
   }
   section > div {
-    position: fixed;
-    left: var(--side);
-    top: clamp(24px, 19vh, 220px);
+    margin-left: var(--side);
     width: min(560px, 42vw);
-    opacity: 0;
-    will-change: opacity, transform;
   }
   section:first-child > div {
-    opacity: 1;
     width: min(720px, 44vw);
   }
-  .off * {
-    pointer-events: none !important;
+  .talk {
+    display: block;
+    height: 210svh;
+  }
+  .talk > div {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* words fade out before they reach the menu, or the object on a phone */
+  #fade {
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: calc(50vw + 30px);
+    height: 92px;
+    pointer-events: none;
+    background: #fffdfb;
+    mask:
+      linear-gradient(#000 55%, transparent) intersect,
+      linear-gradient(90deg, #000 calc(100% - 28px), transparent);
   }
   h1,
   h2,
@@ -306,11 +325,11 @@
   }
   #story {
     position: absolute;
-    inset: 0 0 0 54vw;
+    inset: 0 50vw 0 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     pointer-events: auto;
-    padding: 0 max(5vw, 20px) 0 0;
+    padding: 0 var(--s5) 0 var(--side);
     outline: 0;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
@@ -431,19 +450,47 @@
     pointer-events: none;
     transition: opacity 0.4s;
   }
-  @media (min-aspect-ratio: 1/1) {
-    section.right > div {
-      left: auto;
-      right: var(--side);
-    }
-  }
   @media (max-aspect-ratio: 1/1) {
+    #view {
+      height: 44svh;
+      bottom: auto;
+      z-index: 1;
+    }
+    #fade {
+      top: 44svh;
+      width: 100%;
+      height: 28px;
+      background: linear-gradient(var(--white), transparent);
+      mask: none;
+    }
+    main {
+      z-index: 0;
+      padding-top: 44svh;
+    }
+    section {
+      min-height: 56svh;
+      padding: 11svh 20px;
+    }
+    section:first-child {
+      min-height: 56svh;
+      padding-top: 20px;
+      align-items: flex-start;
+    }
+    section:last-child {
+      min-height: 56svh;
+    }
     section > div,
     section:first-child > div {
-      top: max(56px, calc(env(safe-area-inset-top) + 48px));
-      left: 20px;
-      width: auto;
-      right: 20px;
+      margin: 0;
+      width: 100%;
+    }
+    .talk {
+      height: 170svh;
+      padding-block: 0;
+    }
+    .talk > div {
+      top: 44svh;
+      min-height: 56svh;
     }
     .menu {
       right: 20px;
@@ -486,7 +533,7 @@
       min-height: 4.8em;
     }
     #story {
-      inset: 43svh 0 0 0;
+      inset: 44svh 0 0 0;
       padding: 0 20px;
       background: var(--white);
     }
@@ -527,9 +574,6 @@
     }
   }
   @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
-    section > div {
-      top: 58px;
-    }
     h1,
     h2 {
       font-size: clamp(24px, 8vh, 40px);
@@ -611,7 +655,7 @@
   @media (max-aspect-ratio: 1/1) {
     #hello {
       left: 20px;
-      top: max(40px, env(safe-area-inset-top));
+      top: calc(44svh + 20px);
     }
     #hello p {
       font-size: clamp(34px, 10.5vw, 60px);
@@ -631,6 +675,7 @@
   }
   /* no 3D here (an old browser, or scripts turned off): the same words as a plain page */
   &.flat #view,
+  &.flat #fade,
   &.flat #note,
   &.flat #again svg,
   &.flat #hello,
@@ -644,22 +689,24 @@
     justify-content: center;
     padding-top: var(--s4);
   }
+  &.flat main {
+    padding-top: 0;
+  }
   &.flat section {
+    display: block;
     height: auto;
     min-height: 0;
+    padding: 0;
   }
   &.flat section > div,
   &.flat section:first-child > div {
+    display: block;
     position: static;
-    opacity: 1 !important;
-    transform: none !important;
+    min-height: 0;
     width: auto;
     max-width: 720px;
     margin: 0 auto;
     padding: var(--s7) 20px;
-  }
-  &.flat .off * {
-    pointer-events: auto !important;
   }
 }
 @keyframes late {
@@ -668,5 +715,11 @@
   }
   to {
     visibility: visible;
+  }
+}
+/* on a phone the object covers the top, so a link to a section must stop below it */
+@media (max-aspect-ratio: 1/1) {
+  html:has(.home:not(.flat)) {
+    scroll-padding-top: 44svh;
   }
 }

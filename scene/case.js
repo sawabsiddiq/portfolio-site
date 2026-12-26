@@ -3,14 +3,14 @@ import { live } from "./live";
 import { LOGOS } from "./logos";
 import { STORIES } from "./stories";
 import { calm, abs, round, PI, max, hash, floor, clamp, min } from "./helpers";
-import { camera, DIST } from "./studio";
+import { camera, DIST, renderer, scene } from "./studio";
 import { W0, stage, ORDER, root } from "./sculpture";
 import { slots, CARD } from "./connected-tools";
 import { w4, JOBS, agent, bits } from "./projects";
 import { v2 } from "./morph";
-import { note, BOX, sections } from "./stage";
+import { note, BOX, from, size } from "./stage";
 import { introStart } from "./hello";
-import { frame } from "./frame";
+import { frame, prepare } from "./frame";
 
 let press = null;
 const story = document.getElementById("story"),
@@ -209,6 +209,7 @@ function openCase(i, hist = true) {
       : document.querySelector(`button[data-open="${i}"]`);
   }
   live.caseOn = i;
+  live.leap = true;
   fill(i);
   if (i == 4) buildStart();
   else buildStop();
@@ -230,6 +231,7 @@ function openCase(i, hist = true) {
 function shutCase() {
   if (live.caseOn < 0) return;
   live.caseOn = -1;
+  live.leap = true;
   buildStop();
   pushed = false;
   mainBox.classList.remove("away");
@@ -333,8 +335,21 @@ function label() {
   tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${min(live.vh - 44, ((1 - q.y) / 2) * live.vh + 6)}px)`;
 }
 live.label = label;
-addEventListener("scroll", () => (note.style.opacity = scrollY > 40 ? 0 : 1), { passive: true });
+let noted = true;
+addEventListener(
+  "scroll",
+  () => {
+    if (scrollY <= 40 === noted) return;
+    noted = !noted;
+    note.style.opacity = noted ? 1 : 0;
+  },
+  { passive: true },
+);
 
+/* shaders are built side by side by the browser before the first picture */
+prepare();
+size();
+await renderer.compileAsync(scene, camera).catch(() => {});
 requestAnimationFrame((t) => {
   live.last = t;
   frame(t);
@@ -349,7 +364,8 @@ requestAnimationFrame((t) => {
   document.documentElement.classList.remove("pre");
   const h = STORIES.findIndex((q) => "#" + q.id == location.hash);
   if (h >= 0) {
-    scrollTo({ top: sections[h + 1].offsetTop, behavior: "instant" });
+    scrollTo({ top: from[h + 1], behavior: "instant" });
+    live.p = h + 1;
     openCase(h, false);
   }
 });

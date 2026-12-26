@@ -1,7 +1,22 @@
 // One object that follows the scroll and never covers the words.
 import * as THREE from "three";
 import { live } from "./live";
-import { calm, lite, min, max, smooth, abs, clamp, floor, PI, V, round, mix, C } from "./helpers";
+import {
+  calm,
+  lite,
+  exp,
+  min,
+  max,
+  smooth,
+  abs,
+  clamp,
+  floor,
+  PI,
+  V,
+  round,
+  mix,
+  C,
+} from "./helpers";
 import { canvas, renderer, camera, DIST, sun, scene, canvasTexture } from "./studio";
 import { BODY, JM, LAB } from "./orb";
 import { ORDER, layPath, stage } from "./sculpture";
@@ -11,13 +26,18 @@ import { floorShadow } from "./morph";
 const sections = [...document.querySelectorAll("section")],
   note = document.getElementById("note");
 
-const BAR = 44,
-  LAST = ORDER.length - 1;
+const LAST = ORDER.length - 1;
 live.intro = null;
 live.openK = 0;
 live.caseOn = -1;
-let tops = [];
-let hold = [];
+/* for each section: the scroll positions between which its words stand in the middle of their space */
+const from = [],
+  to = [];
+let zone = null,
+  sharp = 0;
+live.fit = true; // something changed size: measure again before the next picture
+live.leap = false; // a link, Home or End: go straight there
+live.sway = 0;
 live.show = calm ? 1 : 0;
 live.p = 0;
 live.spin = 0;
@@ -27,128 +47,106 @@ live.last = 0;
 live.vw = 1;
 live.vh = 1;
 live.spots = [];
-live.quality = lite ? 1.75 : 2;
+live.quality = 2;
 live.drag = null;
 live.dirty = 3;
+const wash = scene.background;
+renderer.setClearColor("#ffffff");
+/* the object has its own fixed place: the right half, or the top of a phone. The words never come there. */
 function size() {
+  if (!live.fit) return;
+  live.fit = false;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
-  if (w === live.vw && h === live.vh) return;
+  live.tall = innerWidth / innerHeight < 1.05;
+  measure();
+  if (w === live.vw && h === live.vh && sharp === live.quality) return;
   live.vw = w;
   live.vh = h;
+  sharp = live.quality;
   live.dirty = 3;
   renderer.setPixelRatio(min(max(1.5, devicePixelRatio || 1), live.quality));
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  live.tall = camera.aspect < 1.05;
+  scene.background = live.tall ? null : wash;
   live.spots = [];
-  const inner = sections.map((s) => s.firstElementChild);
-  tops = sections.map((s) => s.offsetTop);
-  boxes = inner.map((d) => {
-    const g = document.createRange();
-    let l = 1e4,
-      r = 0;
-    for (const e of d.querySelectorAll("h1,h2,p:not(.sr),li,a,button")) {
-      if (e.closest(".sr")) continue;
-      g.selectNodeContents(e);
-      for (const b of e.matches(".go,.jobs button")
-        ? [e.getBoundingClientRect()]
-        : g.getClientRects())
-        if (b.width) {
-          l = min(l, b.left);
-          r = max(r, b.right);
-        }
-    }
-    return { l, r, t: d.offsetTop, b: d.offsetTop + d.offsetHeight };
-  });
-  over = boxes.map((b) => max(0, b.b - (h - (live.tall ? 170 : 14))));
-  sections.forEach(
-    (s, i) =>
-      (s.style.height =
-        over[i] > 0
-          ? `calc(${s.matches(".talk") ? 330 : i < LAST ? 132 : 100}svh + ${over[i]}px)`
-          : ""),
-  );
-  tops = sections.map((s) => s.offsetTop);
-  hold = sections.map((s) => s.offsetHeight - 0.43 * h);
-  zones = boxes.map((b) =>
-    live.tall
-      ? { l: 8, r: w - 8, t: min(b.b + 26, h - 150), b: h - 12 }
-      : (b.l + b.r) / 2 < w / 2
-        ? { l: b.r + 36, r: w - 20, t: 58, b: h - BAR + 8 }
-        : { l: 20, r: b.l - 36, t: 58, b: h - BAR + 8 },
-  );
+  zone = live.tall
+    ? { l: 8, r: w - 8, t: 52, b: h - 22 }
+    : { l: max(0.06 * w, 20) + min(720, 0.44 * w) + 36, r: w - 20, t: 58, b: h - 36 };
+  live.zone = zone;
 }
-/* only the text of the section on show can be seen; it leaves before the object moves and returns once the object has arrived */
-let boxes = [],
-  over = [],
-  zones = [],
-  seen = [],
-  lifted = 0;
-const menu = document.querySelector(".menu");
-function wordsAt() {
-  let lift = 0;
+function measure() {
+  const y = scrollY,
+    H = innerHeight,
+    C = live.tall ? canvas.clientHeight : 0,
+    end = document.documentElement.scrollHeight - H,
+    pad = live.tall ? 16 : 70;
   sections.forEach((s, i) => {
-    const d = live.p - i,
-      o = trip
-        ? i == trip.to
-          ? smooth((trip.u - (trip.side ? 0.6 : moving > 1 ? 1 : 0.1)) / 0.3)
-          : i == trip.from
-            ? 1 - smooth(trip.u / 0.14)
-            : 0
-        : rush
-          ? min(seen[i] ?? 0, abs(d) >= 0.31 ? 0 : smooth(1 - (abs(d) - 0.2) / 0.11))
-          : abs(d) >= 0.31
-            ? 0
-            : smooth(1 - (abs(d) - 0.2) / 0.11),
-      e = s.firstElementChild;
-    if (seen[i] !== o || over[i]) {
-      seen[i] = o;
-      e.style.opacity = o;
-      e.style.transform = `translateY(${(d > 0 ? -14 : 8) * (1 - o) - clamp(scrollY - tops[i], 0, over[i])}px)`;
-      s.classList.toggle("off", o < 0.5);
+    const b = s.getBoundingClientRect(),
+      d = s.firstElementChild.getBoundingClientRect();
+    let a, z;
+    if (s.matches(".talk")) {
+      a = b.top + y - C;
+      z = b.bottom + y - H;
+    } else if (d.height <= H - C - 2 * pad) a = z = d.top + y + d.height / 2 - (H + C) / 2;
+    else {
+      a = d.top + y - C - pad;
+      z = d.bottom + y + pad - H;
     }
-    lift += o * clamp(scrollY - tops[i], 0, over[i]);
+    from[i] = clamp(a, 0, end);
+    to[i] = clamp(z, 0, end);
   });
-  /* the menu goes up with words taller than the screen, so they never pass under it */
-  if (menu && lift !== lifted) menu.style.transform = lift ? `translateY(${-lift}px)` : "";
-  lifted = lift;
+  from[0] = 0;
+  to[LAST] = end;
 }
-document.querySelector("main").addEventListener("focusin", (e) => {
-  const i = sections.indexOf(e.target.closest("section"));
-  if (i >= 0 && live.caseOn < 0 && abs(live.p - i) > 0.3 && abs(scrollTarget() - i) > 0.3)
-    scrollTo({ top: tops[i], behavior: "instant" });
-});
+const refit = () => (live.fit = true);
+addEventListener("resize", refit);
+new ResizeObserver(refit).observe(document.querySelector("main"));
 if (document.fonts) {
-  document.fonts.ready.then(() => (live.vw = 0));
+  document.fonts.ready.then(() => (live.fit = true));
   Promise.all(
     ["800 40px Nunito", "700 20px Nunito", "500 16px Nunito"].map((f) => document.fonts.load(f)),
   ).then(
-    () => (live.vw = 0),
+    () => (live.fit = true),
     () => {},
   );
 }
-/* one section, one shape */
+/* one section, one shape. Every pixel counts: the shape changes over the middle 70% of the way to the next section
+   and turns slowly over the rest */
+const REST = 0.15;
+let drift = 0;
 function scrollTarget() {
-  if (live.caseOn >= 0) return live.caseOn + 1;
-  if (!tops.length) return 0;
+  if (live.caseOn >= 0) {
+    drift = 0;
+    return live.caseOn + 1;
+  }
   const y = scrollY,
-    a = tops,
-    n = a.length - 1;
-  for (let i = 0; i < n; i++)
-    if (y < a[i + 1]) return i + clamp((y - a[i] - hold[i]) / (a[i + 1] - a[i] - hold[i]));
-  return n;
+    n = LAST;
+  let i = 0;
+  while (i < n && y >= from[i + 1]) i++;
+  const g = i < n ? (y - to[i]) / (from[i + 1] - to[i]) : 0,
+    f = clamp((g - REST) / (1 - 2 * REST));
+  if (f > 0 && f < 1) drift = 1 - 2 * f;
+  else {
+    const k = f >= 1 ? i + 1 : i,
+      b =
+        k < n
+          ? to[k] + REST * (from[k + 1] - to[k])
+          : 2 * to[n] - from[n] + (from[n] - to[n - 1]) * REST,
+      a = k ? from[k] - REST * (from[k] - to[k - 1]) : -b;
+    drift = clamp((y - a) / (b - a || 1)) * 2 - 1;
+  }
+  return i + f;
 }
 /* the conversation: which of its four steps the reader is on */
 const steps = [...document.querySelectorAll("#steps li")];
 let stepOn = -1;
 function talkTo(e) {
-  if (!tops.length) return;
-  const x = clamp((scrollY - tops[8]) / (hold[8] || 1)) * 3.999,
-    i = floor(x),
-    to = calm ? i : i + smooth((x - i - 0.6) / 0.4);
-  live.talk += (min(3, to) - live.talk) * e;
+  const x = clamp((scrollY - from[8]) / (to[8] - from[8] || 1)) * 3,
+    j = floor(x),
+    i = min(3, round(x));
+  live.talk += ((calm ? i : mix(x, j + smooth(x - j), 0.5)) - live.talk) * e;
   if (i !== stepOn) {
     stepOn = i;
     live.dirty = 3;
@@ -177,7 +175,7 @@ function spot(n) {
   const H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
     W = H * camera.aspect,
     px = H / live.vh,
-    Zn = zones[ORDER.indexOf(n)],
+    Zn = zone,
     X = (x) => (x - live.vw / 2) * px,
     Y9 = (y) => (live.vh / 2 - y) * px;
   if (n == 0) {
@@ -209,12 +207,11 @@ const boxFit = (b, z, px) => {
 };
 /* where the object stands and how big it is: only ever a steady blend between the two sections' own spots, which come from
    the known size of each finished shape. Pieces in flight never have a say in it. */
-const course = (f) => smooth((f - 0.26) / 0.48),
+const course = (f) => smooth((f - 0.14) / 0.72),
   geo = { s: 1, x: 0, y: 0, a: {}, b: {}, k: 0 };
 live.geo = geo;
-/* a long jump (a link, End, a hard flick) goes straight from this shape to that one, past everything in between */
+/* a link, Home or End goes straight from this shape to that one, past everything in between. Scrolling never waits for this. */
 let trip = null;
-let rush = false;
 live.pj = 0;
 live.pj0 = 0;
 const TRIP = 0.74;
@@ -225,32 +222,9 @@ const pair9 = () => {
   },
   along = () => (trip ? (trip.lo ? 1 + trip.f : trip.f) : live.p);
 live.pair9 = pair9;
-/* would the new words show up where the old object still is? then they wait until it has left */
-const crosses = (a, b) =>
-  live.tall
-    ? boxes[b].b + 8 > zones[a].t
-    : sections[a].matches(".right") !== sections[b].matches(".right");
-let goal0 = 0,
-  moving = 0;
 function travel(goal, dt) {
-  rush = false;
-  moving = abs(goal - goal0) > 1.2 * dt ? moving + 1 : 0;
-  goal0 = goal; // while the page is still flying, wait for where it will land
   if (trip) {
-    const to = clamp(round(goal), 0, LAST);
-    if (
-      trip.u <= 0.27 &&
-      to !== trip.to &&
-      to > trip.from == trip.to > trip.from &&
-      to !== trip.from
-    ) {
-      trip.to = to;
-      live.p = to;
-      trip.lo = min(trip.from, to);
-      trip.hi = max(trip.from, to);
-      trip.side = crosses(trip.from, to);
-    }
-    trip.u = min(moving > 1 && trip.u <= 0.27 ? 0.27 : 1, trip.u + dt / TRIP);
+    trip.u = min(1, trip.u + dt / TRIP);
     trip.f = trip.from < trip.to ? trip.u : 1 - trip.u;
     if (trip.u >= 1) {
       live.p = trip.to;
@@ -258,28 +232,52 @@ function travel(goal, dt) {
     }
     return true;
   }
-  if (live.intro || abs(goal - live.p) <= 1.5) return false;
-  const r9 = clamp(round(live.p), 0, LAST);
-  if (abs(live.p - r9) > 0.012) {
-    rush = true;
-    live.p += clamp(r9 - live.p, -5 * dt, 5 * dt);
+  if (!live.leap || live.intro) return false;
+  if (abs(goal - live.p) <= 1.05) {
+    live.leap = false;
+    return false;
+  }
+  const a = clamp(round(live.p), 0, LAST);
+  if (abs(live.p - a) > 0.012) {
+    live.p += clamp(a - live.p, -9 * dt, 9 * dt);
     return true;
   }
-  const to = clamp(round(goal), 0, LAST);
-  trip = {
-    from: r9,
-    to,
-    lo: min(r9, to),
-    hi: max(r9, to),
-    u: 0,
-    f: r9 < to ? 0 : 1,
-    o: long9,
-    side: crosses(r9, to),
-  };
-  live.p = to;
+  const b = clamp(round(goal), 0, LAST);
+  live.leap = false;
+  if (a === b) return false;
+  trip = { from: a, to: b, lo: min(a, b), hi: max(a, b), u: 0, f: a < b ? 0 : 1 };
+  live.p = b;
   return true;
 }
-let long9 = 0;
+/* the object follows the scroll almost at once: about 50 ms behind, no speed limit */
+function follow(goal, dt) {
+  const e = 1 - exp(-dt * 20);
+  if (!travel(goal, dt)) {
+    live.p += (goal - live.p) * e;
+    if (abs(goal - live.p) < 1e-4) live.p = goal;
+  }
+  live.sway += (drift - live.sway) * e;
+}
+const jumpTo = (y) => {
+  live.leap = true;
+  scrollTo({ top: y, behavior: "instant" });
+};
+document.addEventListener("click", (e) => {
+  const h = e.target.closest?.("a[href^='#']")?.getAttribute("href"),
+    i = h ? sections.findIndex((s) => "#" + s.id === h) : -1;
+  if (i < 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  try {
+    history.replaceState(history.state, "", h);
+  } catch {}
+  jumpTo(from[i]);
+});
+addEventListener("keydown", (e) => {
+  if (live.caseOn < 0 && (e.key == "Home" || e.key == "End")) {
+    e.preventDefault();
+    jumpTo(e.key == "Home" ? 0 : to[LAST]);
+  }
+});
 function chart() {
   const [n, m, f] = pair9(),
     H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
@@ -289,8 +287,8 @@ function chart() {
     zo =
       e &&
       (live.tall
-        ? { l: 10, r: live.vw - 10, t: 62, b: live.vh * 0.43 - 6 }
-        : { l: 28, r: live.vw * 0.54 - 34, t: 28, b: live.vh - 28 }),
+        ? { l: 10, r: live.vw - 10, t: 58, b: live.vh - 14 }
+        : { l: live.vw * 0.5 + 24, r: live.vw - 28, t: 72, b: live.vh - 36 }),
     show9 = 0.001 + live.show;
   [
     [geo.a, live.spots[n], n],
@@ -323,51 +321,18 @@ const ballAt = (A, B, o) => {
   ball9 = { x: 0, y: 0, size: 1 };
 live.ballAt = ballAt;
 live.ball9 = ball9;
-const kept = { s: 0, x: 0, y: 0, p: -9, t: 0 };
 function place() {
   const [n, m] = pair9(),
     A = live.spots[n],
     B = live.spots[m],
     k = geo.k,
     k1 = smooth(along()),
-    H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
-    px = H / live.vh;
-  let { s, x: sx, y: sy } = geo;
-  /* words taller than the screen are read first; the object follows them up */
-  {
-    const i = round(live.p),
-      long = live.tall && live.openK < 0.001 ? over[i] - clamp(scrollY - tops[i], 0, over[i]) : 0;
-    let l9 = long > 0 ? long * (1 - smooth((abs(live.p - i) - 0.31) / 0.18)) : 0;
-    if (trip) l9 = mix(trip.o, l9, course(trip.u));
-    else long9 = l9;
-    sy -= l9 * px;
-  }
-  /* a safety net: nothing may change faster than an eye can follow */
-  {
-    const dt = live.time - kept.t;
-    if (
-      !calm &&
-      !live.intro &&
-      live.show > 0.98 &&
-      kept.s > 0 &&
-      dt > 0 &&
-      dt < 0.2 &&
-      abs(live.p - kept.p) < 0.12
-    ) {
-      const g = Math.exp(7 * dt),
-        d = 9 * H * dt;
-      s = clamp(s, kept.s / g, kept.s * g);
-      sx = clamp(sx, kept.x - d, kept.x + d);
-      sy = clamp(sy, kept.y - d, kept.y + d);
-    }
-    if (dt !== 0 || live.p !== kept.p)
-      Object.assign(kept, { s: live.show > 0.98 ? s : 0, x: sx, y: sy, p: live.p, t: live.time });
-  }
+    { s, x: sx, y: sy } = geo;
   stage.position.set(sx, sy, 0);
   stage.scale.setScalar(s);
   stage.rotation.set(
-    Math.atan(sy / DIST) * k1 * 0.9,
-    live.spin + (1 - live.show) * 1.4 - Math.atan(sx / DIST) * k1 * 0.9,
+    Math.atan(sy / DIST) * k1 * 0.9 + 0.035 * live.sway,
+    live.spin + (1 - live.show) * 1.4 - Math.atan(sx / DIST) * k1 * 0.9 + 0.15 * live.sway,
     0,
   );
   const e = max(0.8, s * 2.7),
@@ -427,19 +392,17 @@ pool.renderOrder = 1;
 scene.add(pool);
 
 export {
-  zones,
+  from,
   sections,
   note,
   size,
-  wordsAt,
   scrollTarget,
   talkTo,
   BOX,
   spot,
   along,
-  travel,
+  follow,
   chart,
-  kept,
   place,
   aura,
   pool,

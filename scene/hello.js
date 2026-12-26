@@ -5,7 +5,6 @@ import { DIST, camera } from "./studio";
 import { BODY } from "./orb";
 import { root, plates, chips, loose, chain, stage, core, CORE, v3 } from "./sculpture";
 import { armL, armR, lens } from "./lens";
-import { zones } from "./stage";
 import { makeBody, elbow } from "./together";
 
 /* ---------- the hello ----------
@@ -110,13 +109,13 @@ function introPose() {
     E = to(ease9(O, O + 1.2)),
     H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
     wide = (H * live.vw) / live.vh,
-    /* quiet on a phone: as tall as the space below the words */
-    low = quiet && live.tall,
-    room = (zones[0].b - zones[0].t) / live.vh,
+    /* on a phone: as tall as the object's own place */
+    low = live.tall,
+    room = (live.zone.b - live.zone.t) / live.vh,
     sf =
       (low ? min(room * H, wide) : live.tall ? min(0.5 * H, 1.25 * wide) : 0.65 * H) /
       (low ? 4.5 : 3.95),
-    ground = low ? (0.5 - zones[0].b / live.vh) * H + 0.1 * sf : live.tall ? -0.41 * H : -0.37 * H,
+    ground = low ? (0.5 - live.zone.b / live.vh) * H + 0.1 * sf : live.tall ? -0.41 * H : -0.37 * H,
     /* beside the words it comes from the other edge, so it never crosses them */
     way = quiet && !live.tall ? -1 : 1;
   walker.g.visible = true;

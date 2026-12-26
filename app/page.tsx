@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const flat = `.home section{height:auto!important}.home section>div{position:static!important;opacity:1!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
+const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home #hello,.home #again svg,.home button[data-open]{display:none!important}`;
 
 const history = experience.map(({ company, role, period }) => ({
   company,
@@ -79,7 +79,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section className="right" id="work">
+        <section id="work">
           <div>
             <p className="who">Selected work</p>
             <h2 data-open="0">AIVA</h2>
@@ -117,7 +117,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section className="right">
+        <section>
           <div>
             <p className="who">Selected work</p>
             <h2 data-open="2">Healthcare Network Finder AI</h2>
@@ -158,7 +158,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section className="right">
+        <section>
           <div>
             <p className="who">Selected work</p>
             <h2 data-open="4">An assistant that takes on the busywork</h2>
@@ -184,7 +184,7 @@ export default function Home() {
             <ul className="sr" id="tools" aria-label="Tools shown"></ul>
           </div>
         </section>
-        <section className="right">
+        <section>
           <div>
             <h2>Old systems don’t have to hold you back</h2>
             <p>
@@ -194,7 +194,7 @@ export default function Home() {
             </p>
           </div>
         </section>
-        <section className="right talk">
+        <section className="talk">
           <div>
             <h2>We work it out together</h2>
             <ol id="steps">
@@ -257,6 +257,7 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <div id="fade" />
       <div id="case" role="dialog" aria-modal="true" aria-labelledby="case-title" inert>
         <button id="shut" aria-label="Close project">
           Close

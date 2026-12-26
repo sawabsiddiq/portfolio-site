@@ -10,6 +10,7 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true,
   powerPreference: "high-performance",
 });
+renderer.debug.checkShaderErrors = false; // asking makes the browser wait
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
