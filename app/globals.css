@@ -22,8 +22,8 @@
   --sage-glyph: #4c8a5e;
   --rose-glyph: #cb5c74;
   --font: var(--font-nunito), Nunito, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  --display: 800 clamp(28px, 1.06rem + 4.05vw, 68px)/1.05 var(--font);
-  --h1: 800 clamp(28px, 1.44rem + 2.15vw, 52px)/1.1 var(--font);
+  --display: 800 clamp(28px, 1.06rem + 4.05vw, min(68px, 12.5vw))/1.05 var(--font);
+  --h1: 800 clamp(28px, 1.44rem + 2.15vw, min(52px, 12.5vw))/1.1 var(--font);
   --h2: 700 clamp(24px, 1.32rem + 0.8vw, 32px)/1.2 var(--font);
   --h3: 700 clamp(19px, 1.12rem + 0.3vw, 22px)/1.3 var(--font);
   --lead: 500 clamp(18px, 1.06rem + 0.28vw, 21px)/1.5 var(--font);
