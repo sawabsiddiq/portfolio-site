@@ -17,5 +17,6 @@ import "./team";
 import "./history";
 import "./morph";
 import "./stage";
+import "./opening";
 import "./frame";
 import "./case";

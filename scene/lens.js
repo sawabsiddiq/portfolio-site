@@ -75,10 +75,10 @@ const lens = (() => {
   const m = new THREE.ShaderMaterial({
     transparent: true,
     toneMapped: false,
-    uniforms: { uMap: { value: rt.texture }, uOn: { value: 1 } },
+    uniforms: { uMap: { value: rt.texture }, uOn: { value: 1 }, uBlur: { value: 0 } },
     vertexShader:
       "varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `uniform sampler2D uMap; uniform float uOn; varying vec2 vU; void main(){ vec2 d=(vU-.5)*2.; float r=length(d); vec3 c=min(texture2D(uMap,.5+d*.5*(.8+.2*r*r)).rgb*1.03,vec3(1.));
+    fragmentShader: `uniform sampler2D uMap; uniform float uOn,uBlur; varying vec2 vU; void main(){ vec2 d=(vU-.5)*2.; float r=length(d); vec2 q9=.5+d*.5*(.8+.2*r*r); vec3 c=texture2D(uMap,q9).rgb; if(uBlur>.004){ float R9=.1*uBlur, lod=max(0.,log2(R9*float(textureSize(uMap,0).x)*.42)); vec3 a9=vec3(0.); float n9=0.; for(int i=0;i<40;i++){ float f9=(float(i)+.5)/40., t9=float(i)*2.39996, w9=1.-.6*f9; a9+=textureLod(uMap,q9+R9*sqrt(f9)*vec2(cos(t9),sin(t9)),lod).rgb*w9; n9+=w9; } c=mix(c,a9/n9,smoothstep(.004,.08,uBlur)); } c=min(c*1.03,vec3(1.));
       float sheen=smoothstep(.55,.95,r)*smoothstep(-.2,.9,dot(d/max(r,.01),vec2(-.6,.8))); c=mix(c,vec3(1.),.55*sheen); c*=1.-.1*smoothstep(.75,1.,r); gl_FragColor=vec4(c,uOn*(1.-smoothstep(.985,1.,r)));\n#include <colorspace_fragment>\n}`,
   });
   const face = new THREE.Mesh(new THREE.CircleGeometry(R - 0.015, 64), m);
@@ -255,7 +255,7 @@ root.update = (t, p, tall) => {
   const [at, to9, f] = live.pair9(),
     n = ORDER[at],
     m = ORDER[to9];
-  if (n == 0) live.heroT += live.step * (1 - smooth(f * 3));
+  if (n == 0) live.heroT += live.step * (1 - smooth(f * 3)) * (live.op ? live.op.run : 1);
   clock(live.step);
   if (n == 6 || m == 6) live.rings(t);
   live.later(t, f, n, m, tall);

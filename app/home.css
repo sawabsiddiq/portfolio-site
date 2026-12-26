@@ -584,7 +584,20 @@
   main {
     overflow-x: clip;
   }
-  /* the words are there at once; the scene fades in where it stands */
+  /* the words wait for the scene, but never longer than 1.2 s. This runs without the main thread, so a busy phone can't
+     hold it up */
+  .wait & #top > div,
+  .wait & .menu {
+    animation: words 0.5s ease-out 1.2s both;
+  }
+  .wait.now & #top > div,
+  .wait.now & .menu {
+    animation: words-now 0.3s ease-out both;
+  }
+  .wait & #note,
+  .opening & #note {
+    opacity: 0 !important;
+  }
   #view,
   #fade {
     opacity: 0;
@@ -631,6 +644,16 @@
     max-width: 720px;
     margin: 0 auto;
     padding: var(--s7) 20px;
+  }
+}
+@keyframes words {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes words-now {
+  from {
+    opacity: 0;
   }
 }
 @keyframes late {

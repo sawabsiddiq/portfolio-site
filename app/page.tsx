@@ -12,6 +12,10 @@ export const metadata: Metadata = {
 
 const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home button[data-open]{display:none!important}`;
 
+// Runs before the first paint. The opening plays on a fresh visit or a reload at the top, not on the way back from a case
+// study or for a link to a section. Anything the visitor does brings the words at once.
+const opening = `(()=>{const h=document.documentElement,n=performance.getEntriesByType("navigation")[0]?.type,t0=performance.now();if(location.hash||n=="back_forward"||(n!="reload"&&document.referrer.startsWith(location.origin+"/"))||matchMedia("(prefers-reduced-motion: reduce)").matches)return;h.classList.add("wait");const now=()=>{if(performance.now()-t0<1150)h.classList.add("now")};for(const k of ["wheel","touchmove","keydown","pointerdown","scroll"])addEventListener(k,now,{passive:true,once:true})})()`;
+
 const history = experience.map(({ company, role, period }) => ({
   company,
   role: role.replace("—", "–"),
@@ -31,6 +35,7 @@ export default function Home() {
       <noscript>
         <style>{flat}</style>
       </noscript>
+      <script dangerouslySetInnerHTML={{ __html: opening }} />
       <canvas
         id="view"
         role="img"

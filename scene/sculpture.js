@@ -913,6 +913,8 @@ function drift(f, tall) {
 }
 
 export {
+  air9,
+  CYCLE,
   N,
   CHIPS,
   root,

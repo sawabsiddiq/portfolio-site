@@ -16,7 +16,7 @@ import {
   exp,
   V,
 } from "./helpers";
-import { renderer, scene, camera } from "./studio";
+import { DIST, renderer, scene, camera } from "./studio";
 import { JM } from "./orb";
 import { jiggle } from "./arms";
 import { ptr, inv9, touchable, reachTo, b9, poke } from "./physics";
@@ -27,17 +27,25 @@ import { coreB, mateB } from "./projects";
 import { crew, BX, BW, BY, BH, ring6 } from "./team";
 import { floorShadow, v1 } from "./morph";
 import { aura, size, spot, chart, place, pool, along, scrollTarget, talkTo, follow } from "./stage";
+import { opStep, opCam, bigView, bigDone } from "./opening";
 
+/* everything in its place for this moment */
+function pose() {
+  if (!live.spots.length) live.spots = ORDER.map(spot);
+  chart();
+  root.update(live.time, live.p, live.tall);
+  place();
+}
 let shadeTurn = 0;
 function draw() {
   accent.lerp(accentTo, calm ? 1 : 0.12);
   size();
-  if (!live.spots.length) {
-    live.spots = ORDER.map(spot);
+  if (live.op) {
+    camera.position.set(0, 0, DIST);
+    camera.updateMatrixWorld(true);
   }
-  chart();
-  root.update(live.time, live.p, live.tall);
-  place();
+  pose();
+  opCam();
   {
     const k = stage.scale.x,
       z = core.scale.x * k;
@@ -61,7 +69,9 @@ function draw() {
     renderer.shadowMap.needsUpdate = (shadeTurn ^= 1) == 1;
   }
   lens.look();
+  bigView();
   renderer.render(scene, camera);
+  bigDone();
   live.label();
 }
 
@@ -79,8 +89,38 @@ let moved = -1e4;
 addEventListener("scroll", () => (moved = performance.now()), { passive: true });
 /* everything goes to the graphics card once, a little per frame, before it is needed: no hitch when a shape first shows */
 const chores = [];
-function prepare() {
+/* shaders are built side by side by the browser. What the first picture needs is made ready first, for the page and for the
+   lens; the rest follows in small steps. Not at the top: everything at once */
+const queue = [];
+function build(list, target) {
+  const only = { traverse: (f) => list.forEach(f), traverseVisible() {} };
+  renderer.setRenderTarget(target);
+  const done = renderer.compileAsync(only, camera, scene).catch(() => {});
+  renderer.setRenderTarget(null);
+  return done;
+}
+async function prepare() {
   scene.traverse((o) => (o.isMesh || o.isLine || o.isPoints) && chores.push(o));
+  size();
+  if (!document.documentElement.classList.contains("wait") || scrollY > 2) {
+    await build([...chores], null);
+    return;
+  }
+  pose();
+  const now = [],
+    seen = new Set();
+  scene.traverseVisible((o) => {
+    if (!o.material) return;
+    now.push(o);
+    seen.add(o.material);
+  });
+  scene.traverse((o) => {
+    if (!o.material || seen.has(o.material)) return;
+    queue.push(o);
+    seen.add(o.material);
+  });
+  const inLens = now.filter((o) => o.layers.mask & 2);
+  await Promise.all([build(inLens, lens.rt), build(now, null)]);
 }
 function warm(ms) {
   const t0 = performance.now(),
@@ -160,10 +200,18 @@ function frame(now) {
   live.spin += live.spinV;
   live.spinV *= 0.93;
   if (live.drag === null) live.spin *= 1 - dt * 0.8;
-  if (chores.length && live.spots.length) warm(4);
+  if (document.body.classList.contains("ready")) {
+    opStep(dt);
+    const o = queue.shift();
+    if (o) {
+      if (o.layers.mask & 2) build([o], lens.rt);
+      build([o], null);
+    }
+  }
+  if (chores.length && !queue.length && live.spots.length && !live.op) warm(4);
   draw();
   /* ease the resolution down on devices that can't keep up */
-  if (++frames > 40 && raw < 0.5) {
+  if (!live.op && ++frames > 40 && raw < 0.5) {
     slow = slow * 0.95 + raw * 0.05;
     if (slow > 0.024 && live.quality > 1 && now - moved > 500) {
       live.quality = max(1, live.quality - 0.25);
@@ -275,4 +323,4 @@ addEventListener("blur", () => {
   ptr.down = false;
 });
 
-export { frame, prepare };
+export { frame, draw, prepare };

@@ -3,13 +3,14 @@ import { live } from "./live";
 import { LOGOS } from "./logos";
 import { STORIES } from "./stories";
 import { calm, abs, round, PI, max, hash, floor, clamp, min } from "./helpers";
-import { camera, DIST, renderer, scene } from "./studio";
+import { camera, DIST } from "./studio";
 import { W0, stage, ORDER, root } from "./sculpture";
 import { slots, CARD } from "./connected-tools";
 import { w4, JOBS, agent, bits } from "./projects";
 import { v2 } from "./morph";
-import { note, BOX, from, size } from "./stage";
-import { frame, prepare } from "./frame";
+import { note, BOX, from } from "./stage";
+import { draw, frame, prepare } from "./frame";
+import { opStart } from "./opening";
 
 let press = null;
 const story = document.getElementById("story"),
@@ -345,16 +346,16 @@ addEventListener(
   { passive: true },
 );
 
-/* shaders are built side by side by the browser before the first picture */
-prepare();
-size();
-await renderer.compileAsync(scene, camera).catch(() => {});
+await prepare();
 requestAnimationFrame((t) => {
   live.last = t;
   frame(t);
   note.textContent = "Scroll to watch it change shape";
   if (scrollY > 40) note.style.opacity = 0;
-  document.body.classList.add("ready");
+  // the scene only shows once the first picture of the opening is drawn
+  opStart();
+  if (live.op) draw();
+  requestAnimationFrame(() => document.body.classList.add("ready"));
   const h = STORIES.findIndex((q) => "#" + q.id == location.hash);
   if (h >= 0) {
     scrollTo({ top: from[h + 1], behavior: "instant" });

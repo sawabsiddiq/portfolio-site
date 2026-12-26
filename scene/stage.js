@@ -53,7 +53,7 @@ const wash = scene.background;
 renderer.setClearColor("#ffffff");
 /* the object has its own fixed place: the right half, or the top of a phone. The words never come there. */
 function size() {
-  if (!live.fit) return;
+  if (!live.fit || live.big) return;
   live.fit = false;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
