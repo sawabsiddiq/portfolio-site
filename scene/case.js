@@ -342,8 +342,9 @@ requestAnimationFrame((t) => {
   if (scrollY > 40) note.style.opacity = 0;
   document.body.classList.add("ready");
   if (document.documentElement.classList.contains("pre") && scrollY < 10) {
+    const shown = getComputedStyle(document.querySelector("#top>div")).visibility === "visible";
     introStart();
-    live.intro.first = true;
+    live.intro.first = shown; // words that are already there fade out; words that are not yet there don't flash up
   }
   document.documentElement.classList.remove("pre");
   const h = STORIES.findIndex((q) => "#" + q.id == location.hash);

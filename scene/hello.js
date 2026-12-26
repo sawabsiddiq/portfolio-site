@@ -119,10 +119,11 @@ function introPose() {
     run = (u < 0.7 ? u : u - (u - 0.7) ** 2 / 0.6) / 0.85,
     d = D9 * run,
     ph = d / STRIDE,
-    live = 1 - smooth((u - 0.8) / 0.2),
+    stepping = 1 - smooth((u - 0.8) / 0.2),
     turn = ease9(W - 0.2, W + 0.35),
     psi = 0.98 * (1 - turn);
-  const bob = 0.05 * cos(4 * PI * (ph - 0.275)) * live - 0.03 * (1 - live) * sin(T * 2.2) * 0.6,
+  const bob =
+      0.05 * cos(4 * PI * (ph - 0.275)) * stepping - 0.03 * (1 - stepping) * sin(T * 2.2) * 0.6,
     dip = 0.05 * sin(PI * ease9(W - 0.25, W + 0.3));
   fwd.set(sin(psi), 0, cos(psi));
   lat.set(cos(psi), 0, -sin(psi));
@@ -143,9 +144,9 @@ function introPose() {
   live.intro.st = st;
   /* head: looks where it goes, then at the reader, tilted a little while it waves */
   const wave = ease9(W + 0.2, W + 0.55) * (1 - ease9(O - 0.25, O + 0.3));
-  core.rotation.y = mix(psi + 0.05 * sin(2 * PI * ph) * live, core.rotation.y, E);
+  core.rotation.y = mix(psi + 0.05 * sin(2 * PI * ph) * stepping, core.rotation.y, E);
   core.rotation.x = mix(0.03, core.rotation.x, E);
-  core.rotation.z = mix(-0.1 * wave + 0.035 * sin(2 * PI * ph) * live, core.rotation.z, E);
+  core.rotation.z = mix(-0.1 * wave + 0.035 * sin(2 * PI * ph) * stepping, core.rotation.z, E);
   /* everything below is measured from the middle of the head, in head units */
   const c = core.position,
     top = HEADY + bob - dip,
@@ -159,7 +160,7 @@ function introPose() {
     };
   const tor = walker.torso.u;
   put(tor.uA.value, 0, hipY + 0.2, 0);
-  put(tor.uC.value, fwd.x * 0.05 * live, top - 0.7, fwd.z * 0.05 * live);
+  put(tor.uC.value, fwd.x * 0.05 * stepping, top - 0.7, fwd.z * 0.05 * stepping);
   walker.skin.lat.copy(lat);
   tor.uB.value
     .copy(tor.uA.value)
@@ -199,7 +200,7 @@ function introPose() {
     U.forEach((v, k) => keep9[k].copy(v));
     const seen9 = l.visible;
     l.visible = true;
-    const a = 0.62 * sin(2 * PI * (ph + (i ? 0 : 0.5) - 0.275 + 0.25)) * live + 0.05,
+    const a = 0.62 * sin(2 * PI * (ph + (i ? 0 : 0.5) - 0.275 + 0.25)) * stepping + 0.05,
       y = top - 1.03;
     put(U[0], lat.x * e * 0.27, y, lat.z * e * 0.27);
     put(
