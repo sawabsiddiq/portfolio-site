@@ -24,8 +24,8 @@ const STORIES = [
       [
         "How it works",
         [
-          "Every message is sorted by intent: policy, claims, renewals, documents, handover or feedback.",
-          "Every AI step returns checked, structured output, so nothing goes unchecked to a customer.",
+          "Every message is sorted by what it’s about: policy, claims, renewals, documents, handover or feedback.",
+          "The AI’s output is checked automatically at every step, before anything reaches a customer.",
           "When the AI shouldn’t answer, it hands over to a person and logs why.",
           "Follow-ups go out automatically after 48 hours.",
         ],
@@ -111,7 +111,7 @@ const STORIES = [
       ],
       [
         "What I built",
-        "I turned an internal tool towards a client-facing platform: the data model, the rule engine, the web app, and the roles and access design.",
+        "I started turning an internal tool into a platform clients could use: the data model, the rule engine, the web app, and the roles and access design.",
       ],
       [
         "How it works",
@@ -124,7 +124,7 @@ const STORIES = [
       ],
       [
         "Where it got to",
-        "The work covered the move from an internal tool towards a product for many clients. A detection API and a visual view of the pipeline were on the roadmap, not finished.",
+        "It was still a proof of concept while I worked on it. A detection API and a visual view of the pipeline were planned, but not finished.",
       ],
     ],
     tools: "React, Vite, TypeScript, Supabase, PostgreSQL, Edge Functions, Jotai, Recharts, SQL",

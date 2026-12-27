@@ -197,7 +197,6 @@ export default function Home() {
             <p>
               <PlainLink href="/workflow-automation">How I automate workflows</PlainLink>
             </p>
-            <p className="fine">A selection. Logos belong to their owners.</p>
             <ul className="sr" id="tools" aria-label="Tools shown"></ul>
           </div>
         </section>
@@ -300,7 +299,7 @@ export default function Home() {
             <h2>What’s slowing you down?</h2>
             <p>
               Tell me about it, even if you don’t know the solution yet. And if you’re hiring, I’d
-              like to hear from you too. For bigger projects, my team and I work on it together.
+              like to hear from you too.
             </p>
             <a className="go" href={`mailto:${site.email}`}>
               Email me
@@ -310,6 +309,7 @@ export default function Home() {
               <a href={site.resume}>Résumé</a>{" "}
               <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
             </p>
+            <p className="fine">Product names and logos are trademarks of their owners.</p>
           </div>
         </section>
       </main>

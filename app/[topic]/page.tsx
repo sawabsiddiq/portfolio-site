@@ -77,9 +77,6 @@ export default async function TopicPage({ params }: Props) {
                 className="by-night mx-auto h-auto w-full max-w-[460px] mix-blend-lighten [mask:linear-gradient(90deg,transparent,#000_7%_93%,transparent)_intersect,linear-gradient(transparent,#000_7%_93%,transparent)]"
               />
             </div>
-            {topic.note && (
-              <figcaption className="type-small mt-2 text-center text-fg2">{topic.note}</figcaption>
-            )}
           </figure>
         </div>
 
