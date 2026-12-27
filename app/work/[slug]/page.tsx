@@ -5,8 +5,9 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import { getAllWork, getWork } from "@/lib/work";
 import { Flow } from "@/components/Flow";
 import { JsonLd } from "@/components/JsonLd";
-import { softwareApplicationSchema } from "@/lib/schema";
+import { breadcrumbSchema, softwareApplicationSchema } from "@/lib/schema";
 import { site } from "@/data/site";
+import { topicsFor } from "@/data/topics";
 
 export function generateStaticParams() {
   return getAllWork().map((w) => ({ slug: w.slug }));
@@ -96,7 +97,12 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
   return (
     <article className="mx-auto max-w-[1200px] px-5 pt-16 pb-24 lg:px-12">
-      <JsonLd schema={softwareApplicationSchema(work)} />
+      <JsonLd
+        schema={[
+          softwareApplicationSchema(work),
+          breadcrumbSchema(fm.title.split(" — ")[0], `/work/${slug}`),
+        ]}
+      />
       <PlainLink href="/#work" className="link">
         All work
       </PlainLink>
@@ -131,9 +137,14 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
       <MDXRemote source={work.content} components={mdxComponents} />
 
       <nav
-        aria-label="Case studies"
+        aria-label="Read next"
         className="mt-24 flex flex-wrap gap-x-8 gap-y-2 border-t border-hair pt-6"
       >
+        {topicsFor(slug).map((t) => (
+          <PlainLink key={t.slug} href={`/${t.slug}`} className="link">
+            {t.name}
+          </PlainLink>
+        ))}
         {prev && (
           <PlainLink href={`/work/${prev.slug}`} className="link">
             Previous: {prev.frontmatter.title.split(" — ")[0]}

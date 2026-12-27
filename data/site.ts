@@ -6,6 +6,7 @@ export const site = {
   url: "https://www.sawabpsiddiq.com",
   name: "Sawab P Siddiq",
   displayName: "Sawab P Siddiq",
+  otherName: "Sawab Siddiq",
   role: "Applied AI Engineer",
   positioning:
     "Applied AI Engineer in Dubai translating business problems into AI agents, RAG applications, workflow automation, and enterprise integrations, from discovery through production delivery.",

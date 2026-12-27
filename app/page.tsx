@@ -5,7 +5,7 @@ import { SceneLoader } from "@/components/SceneLoader";
 import { certificates, jobNotes, languages, skills, smallProjects } from "@/data/home";
 import { experience, metrics, site } from "@/data/site";
 import { openingStart } from "@/lib/opening-start";
-import { personSchema, websiteSchema } from "@/lib/schema";
+import { personSchema, profilePageSchema, websiteSchema } from "@/lib/schema";
 import "./home.css";
 import "./still.css";
 
@@ -34,7 +34,7 @@ const results = metrics.map((m) => ({
 export default function Home() {
   return (
     <div className="home" id="home">
-      <JsonLd schema={[personSchema(), websiteSchema()]} />
+      <JsonLd schema={[personSchema(), websiteSchema(), profilePageSchema()]} />
       <noscript>
         <style>{flat}</style>
       </noscript>
@@ -63,7 +63,7 @@ export default function Home() {
             </h1>
             <p>
               I’m an Applied AI Engineer in Dubai. I sit down with the people doing the work, find
-              what slows them down, and redesign the workflow with AI and automation.
+              what slows them down, and redesign it with AI agents and workflow automation.
             </p>
             <p className="cta">
               <a className="go" href="#work">
@@ -162,9 +162,12 @@ export default function Home() {
             </p>
             <p className="doing" id="doing" aria-hidden="true"></p>
             <ul className="alljobs sr" id="alljobs" aria-label="Three jobs it can do"></ul>
-            <button className="go" data-open="4">
-              Open project
-            </button>
+            <p className="cta">
+              <button className="go" data-open="4">
+                Open project
+              </button>{" "}
+              <PlainLink href="/ai-assistant">About these assistants</PlainLink>
+            </p>
           </div>
         </section>
         <section id="small" className="long">
@@ -187,6 +190,9 @@ export default function Home() {
               Work often slows down between systems: copying, checking, chasing. We find where
               information gets stuck, then connect what you already use so it moves by itself.
             </p>
+            <p>
+              <PlainLink href="/workflow-automation">How I automate workflows</PlainLink>
+            </p>
             <p className="fine">A selection. Logos belong to their owners.</p>
             <ul className="sr" id="tools" aria-label="Tools shown"></ul>
           </div>
@@ -196,8 +202,11 @@ export default function Home() {
             <h2>Old systems don’t have to hold you back</h2>
             <p>
               Some important work still lives in platforms that are hard to replace. That’s where
-              browser automation helps: I build extensions that work inside them, so people don’t
-              have to click through the same screens all day.
+              intelligent browser automation helps: I build browser plugins that work inside them
+              and can connect to AI, so people don’t have to click through the same screens all day.
+            </p>
+            <p>
+              <PlainLink href="/browser-automation">More on intelligent browser automation</PlainLink>
             </p>
           </div>
         </section>
@@ -291,7 +300,8 @@ export default function Home() {
               Email me
             </a>
             <p className="more">
-              <a href={site.linkedin}>LinkedIn</a> <a href={site.resume}>Résumé</a>{" "}
+              <a href={site.linkedin}>LinkedIn</a> <a href={site.github}>GitHub</a>{" "}
+              <a href={site.resume}>Résumé</a>{" "}
               <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
             </p>
           </div>

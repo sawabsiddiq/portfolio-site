@@ -1,5 +1,6 @@
 import { PlainLink } from "@/components/PlainLink";
 import { site } from "@/data/site";
+import { topics } from "@/data/topics";
 
 /** Header and footer for the reading pages. The home page brings its own layout. */
 export function Shell({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main id="main">{children}</main>
       <footer className="type-small mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 border-t border-hair px-5 py-6 text-fg2 lg:px-12">
         <span>© 2026 {site.displayName}</span>
+        {topics.map((t) => (
+          <PlainLink key={t.slug} href={`/${t.slug}`} className="link">
+            {t.name}
+          </PlainLink>
+        ))}
         <a href={`mailto:${site.email}`} className="link">
           Email me
         </a>
