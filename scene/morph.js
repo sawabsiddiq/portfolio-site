@@ -67,7 +67,18 @@ import {
   meetingOff,
   look,
 } from "./together";
-import { slots, SL, THIN, FRONT, orbits, cards, faces, webLines, turnOf } from "./connected-tools";
+import {
+  slots,
+  SL,
+  GRID,
+  THIN,
+  FRONT,
+  orbits,
+  cards,
+  faces,
+  webLines,
+  turnOf,
+} from "./connected-tools";
 import { win8, WW, WH, oldForm } from "./browser";
 import {
   cG,
@@ -111,8 +122,7 @@ Object.assign(BODIES, {
   10: map10,
   11: chip11,
 });
-const COLS = lite ? 4 : 8, // how the tools line up when they become the old form
-  turn9 = new THREE.Quaternion();
+const turn9 = new THREE.Quaternion();
 const v1 = V(),
   v2 = V();
 live.v1 = v1;
@@ -376,7 +386,7 @@ function later(t, f, n, m, tall) {
   /* from the assistant, every logo leaves from the arm that points its way, and they are shared out between the arms */
   const pads = n == 1 ? bits.pads : stands;
   if ((n == 1 || n == 13) && m == 2 && f > 0) {
-    if (!paired) {
+    if (!paired || slots[0].pad === undefined) {
       paired = true;
       const used = Array(10).fill(0);
       slots.forEach((o) => {
@@ -414,8 +424,8 @@ function later(t, f, n, m, tall) {
         e = smooth((0.48 - f) / 0.07);
       }
       if (n == 2 && f > 0 && m == 7) {
-        const cx = ((i % COLS) + 0.5) / COLS,
-          cy = (floor(i / COLS) + 0.5) / Math.ceil(SL / COLS),
+        const cx = ((i % GRID) + 0.5) / GRID,
+          cy = (floor(i / GRID) + 0.5) / Math.ceil(SL / GRID),
           q = smooth(f * 2 - 0.5 * cx - 0.5 * cy),
           w = sin(q * PI);
         P.lerp(v2.set((cx - 0.5) * WW, (0.5 - cy) * WH, 0.03), q);
