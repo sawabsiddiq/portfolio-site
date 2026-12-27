@@ -75,7 +75,7 @@
   --shadow: none;
   --glow-a: 5%;
   --glow-b: 4%;
-  --marked: 32%;
+  --marked: 24%;
 }
 /* The switch turns every colour over together with the 3D scene. Browsers can only blend a token when they know its type */
 @property --night {

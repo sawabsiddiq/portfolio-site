@@ -1,6 +1,6 @@
 # Sawab P Siddiq: portfolio design system
 
-Feeling: light, soft, precise. A calm white page, one living pearl character, everything else made of the same material. Light theme only for now. Use token names, never raw values.
+Feeling: light, soft, precise. A calm white page, one living pearl character, everything else made of the same material. Light comes first; dark is the same room in the evening (see Dark). Use token names, never raw values.
 
 ## Color
 
@@ -30,6 +30,32 @@ Accents go on objects only, never on text, with at most two leading in a section
 Section leads: opening pearl and coral, AIVA sage, WizHire AI butter and rose, Healthcare Network Finder AI a cream paper map with sage and a coral pin, ClaimCPU coral and sage, agent butter and coral, smaller projects pearl and butter, tools pearl, browser automation sage and butter, together rose and butter, work history butter and coral, skills one accent for each group, about all, contact coral. Company logos keep their own colours.
 
 The sphere keeps its own colours: 75% aurora, 25% pearl (`MIX` in the code). Lights and surroundings are warm and neutral.
+
+## Dark
+
+The same room in the evening: warm, near-black brown, never navy or purple, no neon and no glowing outlines. Only the pearl and its aura are blue-violet, and only they give off light. Panels stand out by tone, not by shadow.
+
+| Role | Light | Dark | Use |
+|---|---|---|---|
+| `page` | #FFFFFF | #1A1614 | page and the 3D background |
+| `pearl` | #FAF7F2 | #26201C | panels |
+| `card` | #FFFFFF | #342C27 | raised cards |
+| `sand` | #ECE4D9 | #3B332D | dividers (decoration only) |
+| `line` | #8C8074 | #8C8074 | control borders |
+| `ink` | #2B2522 | #F6F0E8 | headings, icons, focus ring |
+| `ink-soft` | #655B54 | #C6BAAE | body text |
+| `action` | #B94A2C | #B94A2C | primary button, always with white text |
+| `action-hover` | #97391F | #C25133 | hover and pressed |
+| `link` | #B94A2C | #E8785A | link underlines |
+| `badge` / `on-badge` | #2B2522 / #FFFFFF | #F6F0E8 / #1A1614 | tool name tag |
+| `error` | #A32035 | #F2A7B0 | errors |
+
+- Body text at least 4.5:1, controls and glyphs at least 3:1, on every surface they stand on.
+- A first visit is light, whatever the device says. That is one word: `FIRST_VISIT` in `lib/mode.ts`. After that the visitor's own choice is kept.
+- `data-mode="dark"` on `<html>` switches the page; light adds nothing. `--night` runs from 0 to 1 in 0.6s and the scene reads it, so page and objects change together. Reduced motion: at once.
+- Objects keep their own fixed colours (`scene/helpers.js`); only the light changes (`scene/night.js`). A material that ignores the lights needs `dim()`. Nothing may shine but the pearl.
+- Objects stand in a soft warm pool on the floor, with their shadow inside it.
+- The stills in `public/still` and the pictures in `public/topics` have a dark copy. Take them again when the look of the scene changes.
 
 ## Type
 

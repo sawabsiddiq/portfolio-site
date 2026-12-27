@@ -53,7 +53,8 @@
     background: var(--page);
   }
   /* while the lights change these follow at once, not a little later */
-  .turning & :is(.go, #steps li, #steps li::before) {
+  .turning & :is(.go, #steps li),
+  .turning & #steps li::before {
     transition: none;
   }
   /* out of the way while a project is open */
