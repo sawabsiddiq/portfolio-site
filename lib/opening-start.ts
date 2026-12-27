@@ -28,21 +28,32 @@ export const openingStart = `(() => {
       const v = document.getElementById("view"),
         w = v.clientWidth,
         vh = v.clientHeight,
-        tall = innerWidth / innerHeight < 1.05,
+        tall = matchMedia("(max-aspect-ratio: 1/1)").matches,
+        /* phones: the object's place is below the words; the numbers as in the scene (REACH, LOW, MOST, LEAST) */
+        top = tall ? parseFloat(getComputedStyle(v).top) : 0,
+        full = top / 0.2,
+        low = full * 0.92 - (tall ? parseFloat(getComputedStyle(v).paddingBottom) : 0),
+        words = document.querySelector("#top > div"),
+        up = Math.min(
+          (words ? words.getBoundingClientRect().bottom + scrollY : full * 0.52) +
+            (full < 700 ? 32 : 40),
+          low - 0.26 * full,
+        ),
+        room = Math.min(low - up, 0.42 * full),
         tn = Math.tan((14 * Math.PI) / 180),
         H = 26 * tn,
         W = (H * w) / vh,
         px = H / vh,
         X = (x) => (x - w / 2) * px,
-        l = tall ? 8 : Math.max(0.06 * w, 20) + Math.min(720, 0.44 * w) + 36,
-        r = tall ? w - 8 : w - 20;
+        l = tall ? 10 : Math.max(0.06 * w, 20) + Math.min(720, 0.44 * w) + 36,
+        r = tall ? w - 10 : w - 20;
       const s = tall
-          ? Math.min(W * 0.25, ((vh - 74) * px) / 3.15)
+          ? Math.min(W * 0.25, (room * px) / 3.15)
           : Math.min((((r - l) * px) / 3.7) * 0.98, (H / 4.25) * 0.8),
         x0 = tall
           ? -0.24 * s
           : Math.max(X(l) + 1.3 * s, Math.min(W / 2 - 2.7 * s, X(l) + (X(r) - X(l)) * 0.42)),
-        y0 = tall ? (vh / 2 - (vh - 22)) * px + 2.08 * s : H * 0.08,
+        y0 = tall ? (vh / 2 - up + top) * px - 1.07 * s : H * 0.08,
         x = x0 + s * (tall ? 1.162 : 1.125),
         y = y0 - 0.004 * s,
         D = 13 - s * (tall ? 0.8904 : 0.894),
@@ -51,10 +62,10 @@ export const openingStart = `(() => {
         R = 0.42 * Math.min(vh, w);
       /* back in its place: the sphere of the picture ends where the sphere of the scene stands */
       const k0 = vh / 2 / tn / 13,
-        [a, b, c] = tall ? [-2.377, -0.008, 1.431] : [-2.387, -0.033, 1.403],
+        [a, b, c] = tall ? [-2.418, 0.041, 1.659] : [-2.387, -0.033, 1.403],
         q = (0.82 * s * k0) / (c * R),
         ex = x0 * k0 - (x * k) / 2 - q * a * R,
-        ey = -y0 * k0 + (y * k) / 2 - down - q * b * R;
+        ey = -y0 * k0 + (y * k) / 2 - down + top - q * b * R;
       const o = {
         "--x": w / 2 + (x * k) / 2 + "px",
         "--y": vh / 2 - (y * k) / 2 + down + "px",
@@ -65,7 +76,10 @@ export const openingStart = `(() => {
     };
   place();
   h.classList.add("wait", "still");
-  addEventListener("resize", () => h.classList.contains("still") && place());
+  const again = () => h.classList.contains("still") && place();
+  addEventListener("resize", again);
+  addEventListener("words", again);
+  document.fonts?.ready.then(again);
   /* anything the visitor does brings the words at once and sends the picture to its place */
   const now = () => {
     if (!h.classList.contains("wait") || performance.now() - t0 > 2500) return;

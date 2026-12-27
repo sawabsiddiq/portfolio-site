@@ -24,7 +24,7 @@ import {
 import { canvasTexture, camera } from "./studio";
 import { add, build, part, STUDIO, box, ext, torus, cyl } from "./material";
 import { TW, TH } from "./tiles";
-import { jellyOf, bodyOf, makeCore, BODY } from "./orb";
+import { jellyOf, plainOf, makeCore, BODY } from "./orb";
 import { makeLimb, makeSkin, ARMS, elbow } from "./arms";
 import { mass, solve } from "./physics";
 import {
@@ -109,17 +109,7 @@ const GY = -1.16,
 }
 const mate = (() => {
   const j = jellyOf(),
-    body = bodyOf(
-      "#3f8a5a",
-      "#86c79a",
-      "#e6f6e6",
-      "#cfe0a0",
-      "#fbe6b4",
-      "#cfead6",
-      "#f3e7c0",
-      0.12,
-      0.3,
-    ),
+    body = plainOf("#4f8a63", "#9fcfa6"),
     m = makeCore(root, body, j, 5.1);
   m.visible = false;
   return { m, j, body };

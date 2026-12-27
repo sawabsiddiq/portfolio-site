@@ -8,6 +8,7 @@ const canvas = document.getElementById("view");
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: true,
+  alpha: true, // phones: the words show through above the object
   powerPreference: "high-performance",
 });
 renderer.debug.checkShaderErrors = false; // asking makes the browser wait

@@ -298,6 +298,7 @@ function pour(n, m, f) {
 }
 let paired = false;
 function later(t, f, n, m, tall) {
+  CORE_AT[2][3] = live.hub;
   const k = smooth(f);
   /* in the work history and the skills the sphere moves along as the reader does */
   for (const id of [12, 14]) {
@@ -515,11 +516,8 @@ function later(t, f, n, m, tall) {
         const st = SEAT[c.seat],
           w = smooth(clamp(part5 * 1.25 - 0.06 * i)),
           str = sin(w * PI);
-        c.B.b.set(
-          mix(x, st.p.x, w),
-          mix(y, st.p.y, w) + 0.1 * str,
-          mix(zc, st.p.z, w) + 0.12 * str,
-        );
+        /* they come to the table from outside, never out of the pearl */
+        c.B.b.set(st.p.x * mix(1.25, 1, w), st.p.y - 0.35 * (1 - w) + 0.06 * str, st.p.z);
         c.B.r = st.r * w;
         c.B.free = w;
         L.push(c.B);
@@ -582,13 +580,12 @@ function later(t, f, n, m, tall) {
     mate.m.update(
       t,
       smooth(on3 * 3 - 1),
-      SIZE3[1] * (n == 3 && m == 5 ? 1 : max(0.001, smooth(on3 * 1.6))),
+      SIZE3[1] * max(0.001, smooth(on3 * 1.6)),
       -mix(0.58, 0.82, c) * (1 - 0.2 * b[1]),
       d,
     );
     mate.yaw = -mix(0.58, 0.82, c) * (1 - 0.2 * b[1]);
     mate.pitch = d;
-    if (n == 3 && m == 5 && f > 0.1) mate.m.visible = false;
   } else {
     mate.m.visible = false;
     if (n == 3 || m == 3) meetingOff();
@@ -623,7 +620,7 @@ function later(t, f, n, m, tall) {
     if (on3 < 0.004) lens.visible = false;
   }
   if (n != 3 && m != 3) meetingOff();
-  crew.forEach(({ m: g, j, seat, B: cb }, i) => {
+  crew.forEach(({ m: g, j, seat, body, B: cb }, i) => {
     const st = SEAT[seat],
       e = clamp(part5 * 1.25 - 0.06 * i),
       w = smooth(e),
@@ -642,21 +639,15 @@ function later(t, f, n, m, tall) {
       back + glance(seat, t) * 0.42,
       -0.3,
     );
-    if (n == 3 && m == 5 && !i && f > 0.1) {
-      const h = smooth((f - 0.26) / 0.48);
-      g.position.set(
-        mix(HX3, st.p.x, h),
-        mix(mateB.out.y, st.p.y, h) + 0.3 * sin(h * PI),
-        mix(0, st.p.z, h) + 0.5 * sin(h * PI),
-      );
-      g.update(
-        t,
-        1,
-        mix(HR3, st.r, h),
-        mix(mate.yaw ?? 0, back + glance(seat, t) * 0.42, h),
-        mix(mate.pitch ?? 0, -0.3, h),
-      );
-    }
+    /* the clothes keep upright under the head */
+    body.visible = g.visible;
+    body.position.copy(g.position);
+    body.rotation.y = back;
+    body.scale.set(
+      g.scale.x,
+      max(0.001, (g.scale.x * (g.position.y + 0.84)) / (4.6 * st.r)),
+      g.scale.x,
+    );
   });
   /* pieces passed round the table */
   for (let i = 0; i < CHIPS; i++) {

@@ -21,7 +21,7 @@ import {
 } from "./helpers";
 import { add, build, part, torus, STUDIO, ext, ball } from "./material";
 import { TW, TH } from "./tiles";
-import { jellyOf, makeCore, bodyOf } from "./orb";
+import { jellyOf, makeCore, plainOf } from "./orb";
 import { mass, H9, ptr } from "./physics";
 import { onRings, N, basis, Y, tG, ramp, tP, tL, tB, tA, tD, root, ORDER } from "./sculpture";
 import { QI } from "./together";
@@ -31,12 +31,15 @@ import { acts } from "./projects";
 const RT = 1.12,
   table = [],
   SEAT = [
-    [-1.98, 0.36],
-    [-0.86, 0.45],
+    [-1.98, 0.3],
+    [-0.88, 0.3],
     [0, 0.53],
-    [0.84, 0.39],
-    [1.95, 0.42],
-  ].map(([a, r]) => ({ r, p: V(sin(a) * 1.46, r * 0.86, -cos(a) * 1.14) }));
+    [0.88, 0.3],
+    [1.98, 0.3],
+  ].map(([a, r], i) => ({
+    r,
+    p: i == 2 ? V(0, 0.62, -1.14) : V(sin(a) * 1.66, 0.56 - 0.02 * (i % 3), -cos(a) * 1.3),
+  }));
 {
   const nr = 3,
     st = (RT - 0.2) / nr,
@@ -115,16 +118,47 @@ const RT = 1.12,
     },
   };
 }
+/* the team: painted wooden figures, each in their own clothes, so nobody takes them for another pearl */
 const crew = [
-  [0, ["#3f8a5a", "#86c79a", "#e6f6e6", "#cfe0a0", "#fbe6b4", "#cfead6", "#f3e7c0", 0.12, 0.3]],
-  [1, ["#c98a1c", "#f7c95c", "#fff3d0", "#f4a76a", "#fbd0c2", "#fbe6b4", "#f9d9b0", 0.12, 0.3]],
-  [3, ["#cf5f78", "#f0a0ae", "#fde6ea", "#f4a08a", "#fbe0b8", "#f9ced5", "#fbdccb", 0.1, 0.3]],
-  [4, ["#d65a3a", "#f4896b", "#fde0d4", "#f7b05c", "#fbe6c0", "#fbcdbd", "#fbdcb4", 0.1, 0.3]],
-].map(([seat, c], i) => {
+  [0, ["#4f8a63", "#9fcfa6"], "seatA"],
+  [1, ["#c08a34", "#f3cf86"], "suit"],
+  [3, ["#b8606f", "#efb0b8"], "board"],
+  [4, ["#b9583c", "#f0a083"], "seatB"],
+].map(([seat, c, wear], i) => {
   const j = jellyOf(),
-    m = makeCore(root, bodyOf(...c), j, 3.3 * i + 1.7);
-  m.visible = false;
-  return { m, j, seat, B: mass(0.35, 1.3) };
+    m = makeCore(root, plainOf(...c), j, 3.3 * i + 1.7),
+    /* from the collar down to the floor, in the size of the head */
+    line = [
+      [0.42, -0.78],
+      [0.66, -0.98],
+      [0.86, -1.4],
+      [0.98, -2.2],
+      [1.08, -3.3],
+      [1.1, -4.3],
+      [1.04, -4.52],
+      [0.9, -4.6],
+    ].map((q) => new THREE.Vector2(...q)),
+    body = add(
+      build([
+        part(
+          new THREE.LatheGeometry(
+            [...new THREE.SplineCurve(line).getPoints(36), new THREE.Vector2(0, -4.6)].reverse(),
+            48,
+          ),
+          wear,
+        ),
+        part(
+          torus(0.5, 0.13, 48, 14)
+            .rotateX(PI / 2)
+            .translate(0, -0.86, 0),
+          "linen",
+        ),
+      ]),
+      STUDIO,
+      root,
+    );
+  m.visible = body.visible = false;
+  return { m, j, seat, body, B: mass(0.35, 1.3) };
 });
 /* seven: a speech bubble beside the jelly */
 const bubble7 = [],

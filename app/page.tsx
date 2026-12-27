@@ -73,6 +73,8 @@ export default function Home() {
             </p>
           </div>
         </section>
+        {/* on phones the opening ends just below these words: now their height is known */}
+        <script dangerouslySetInnerHTML={{ __html: 'dispatchEvent(new Event("words"))' }} />
         <section id="work">
           <div>
             <p className="who">Selected work</p>
@@ -183,7 +185,7 @@ export default function Home() {
             </ul>
           </div>
         </section>
-        <section>
+        <section className="zoom">
           <div>
             <h2>Your tools should work as one</h2>
             <p>
@@ -206,7 +208,9 @@ export default function Home() {
               and can connect to AI, so people don’t have to click through the same screens all day.
             </p>
             <p>
-              <PlainLink href="/browser-automation">More on intelligent browser automation</PlainLink>
+              <PlainLink href="/browser-automation">
+                More on intelligent browser automation
+              </PlainLink>
             </p>
           </div>
         </section>

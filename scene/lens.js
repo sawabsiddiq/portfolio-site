@@ -107,7 +107,9 @@ const lens = (() => {
       due = renderer.shadowMap.needsUpdate;
     renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = false;
     renderer.setRenderTarget(rt);
+    renderer.setClearAlpha(1);
     renderer.render(scene, cam);
+    renderer.setClearAlpha(0);
     renderer.setRenderTarget(null);
     renderer.shadowMap.autoUpdate = auto;
     renderer.shadowMap.needsUpdate = due;
