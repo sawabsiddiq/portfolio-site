@@ -6,7 +6,8 @@ import { calm, abs, round, PI, max, hash, floor, clamp, min } from "./helpers";
 import { camera, DIST } from "./studio";
 import { W0, stage, ORDER, root } from "./sculpture";
 import { slots, CARD } from "./connected-tools";
-import { w4, JOBS, agent, bits } from "./projects";
+import { w4 } from "./projects";
+import { JOBS, agent, bits } from "./assistant";
 import { v2 } from "./morph";
 import { note, BOX, from } from "./stage";
 import { draw, frame, prepare } from "./frame";
@@ -36,22 +37,13 @@ live.acting = acting;
 const doing = document.getElementById("doing"),
   jobBox = doing.parentElement;
 let jobT = 0,
-  jobHold = false,
-  jobFade = 0;
+  jobHold = false;
 function setJob(i) {
-  const J = JOBS[i];
   agent.job = i;
-  agent.tools = [...J.tools];
-  agent.reach = J.reach;
   live.dirty = 40;
-  clearTimeout(jobFade);
-  const put = () => {
-    doing.innerHTML = `<b>${J.n}</b> ${J.line}`;
-    doing.classList.remove("swap");
-  };
-  if (calm || !doing.textContent) return put();
-  doing.classList.add("swap");
-  jobFade = setTimeout(put, 260);
+  if (!doing.children.length)
+    doing.innerHTML = JOBS.map((j) => `<span><b>${j.n}</b> ${j.line}</span>`).join("");
+  [...doing.children].forEach((q, k) => q.classList.toggle("on", k == i));
 }
 const jobsPlay = (dt) => {
   if (calm || jobHold || document.hidden || abs(live.p - 5) > 0.3) return;
@@ -91,31 +83,28 @@ const SETUPS = [
       [0, "Email"],
       [3, "Chat"],
     ],
-    reach: 0,
     via: "WhatsApp",
   },
   {
     n: "Max",
     wear: 2,
-    look: "A headset",
+    look: "Glasses and a headset",
     skills: ["Checks the calendar", "Prepares a short brief"],
     apps: [
       [1, "Calendar"],
       [4, "Files"],
     ],
-    reach: 1,
     via: "Telegram",
   },
   {
     n: "Iris",
     wear: 1,
-    look: "A bow tie",
+    look: "Glasses and a bow tie",
     skills: ["Reads the sources", "Writes up what it finds"],
     apps: [
       [6, "Browser"],
       [5, "Reports"],
     ],
-    reach: 0,
     via: "WhatsApp",
   },
 ];
@@ -137,11 +126,13 @@ function buildTo(k) {
     box = story.querySelector(".built");
   if (k >= 1) bits.nameIt(q.n);
   agent.name = k >= 1 ? q.n : "";
+  agent.glasses = k >= 2;
   agent.wear = k >= 2 ? q.wear : -1;
   agent.job = k >= 2 ? builtI : agent.job;
-  agent.ask = [0, 1].filter((i) => k >= 3 + i);
-  agent.tools = q.apps.filter((_, i) => k >= 5 + i).map((a) => a[0]);
-  agent.reach = k >= 7 ? q.reach : -1;
+  agent.arms = k >= 4 ? 10 : k >= 3 ? 5 : 0;
+  agent.props = k >= 6 ? 10 : k >= 5 ? 5 : 0;
+  agent.tiles = k >= 7;
+  agent.asks = k >= 8;
   live.dirty = 40;
   if (!box) return;
   const say = [
@@ -177,9 +168,15 @@ function buildStart() {
 function buildStop() {
   if (builtK < 0) return;
   builtK = -1;
-  agent.wear = -1;
-  agent.name = "";
-  agent.ask = [0, 1, 2];
+  Object.assign(agent, {
+    wear: -1,
+    name: "",
+    arms: 10,
+    props: 10,
+    tiles: true,
+    asks: true,
+    glasses: true,
+  });
   jobT = 0;
   setJob(agent.job);
 }

@@ -8,6 +8,15 @@ import { accent, lite, tok, PAL, V, C, PI } from "./helpers";
    Each vertex says what it is made of (colour, metal, roughness, brand colour, shade), so a tile or a
    whole gate with gold, steel, enamel and jewels is a single draw call. */
 const U = { uAccent: { value: accent } };
+/* edges are blended from several samples per pixel. Without this, colours and normals are read just outside a shape's edge there,
+   which left dark specks */
+for (const lib of [THREE.ShaderChunk, ...Object.values(THREE.ShaderLib)])
+  for (const k in lib)
+    if (typeof lib[k] == "string")
+      lib[k] = lib[k].replace(/^([ \t]*)varying /gm, "$1centroid varying ");
+/* right at an outline a surface may point a little away from the viewer and mirror the dark side of the room: turn it back */
+const faceViewer = (n) =>
+  `{ vec3 v9=normalize(vViewPosition); ${n}=normalize(${n}+v9*max(0.,.22-dot(${n},v9))); }`;
 function studio(loose = false) {
   const m = new THREE.MeshPhysicalMaterial({
     color: "#fff",
@@ -22,7 +31,7 @@ function studio(loose = false) {
       .replace(
         "#include <common>",
         `#include <common>
-        attribute vec4 aPart; attribute vec4 aSurf; varying vec4 vPart,vSurf,vTint; varying vec3 vGrain;
+        attribute vec4 aPart; attribute vec4 aSurf; centroid varying vec4 vPart,vSurf,vTint; centroid varying vec3 vGrain;
         #ifdef USE_INSTANCING
         attribute vec4 iTint;
         #endif`,
@@ -45,7 +54,7 @@ function studio(loose = false) {
       .replace(
         "#include <common>",
         `#include <common>
-        varying vec4 vPart,vSurf,vTint; varying vec3 vGrain; uniform vec3 uAccent; float heat;
+        centroid varying vec4 vPart,vSurf,vTint; centroid varying vec3 vGrain; uniform vec3 uAccent; float heat;
         float grain(vec3 p){ return fract(sin(dot(floor(p*300.),vec3(12.99,78.23,37.72)))*43758.5453); }`,
       )
       .replace(
@@ -59,6 +68,14 @@ function studio(loose = false) {
         "#include <metalnessmap_fragment>",
         "float metalnessFactor=vSurf.x*(1.-.85*vTint.w*vPart.a);",
       )
+      .replace(
+        "#include <normal_fragment_maps>",
+        "#include <normal_fragment_maps>\n" + faceViewer("normal"),
+      )
+      .replace(
+        "#include <clearcoat_normal_fragment_maps>",
+        `#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n${faceViewer("clearcoatNormal")}\n#endif`,
+      )
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=uAccent*heat*.1;")
       .replace("#include <lights_physical_fragment>", lights);
   };
@@ -70,6 +87,7 @@ const STUDIO = studio(),
 
 /* What parts can be made of: [colour, metalness, roughness, takes the tile's tint, takes the brand colour] */
 const F = {
+  frame: ["#d79a62", 0.9, 0.34, 0, 0],
   board: ["#bcdac3", 0, 0.6, 0, 0],
   plate: [tok("coral"), 0, 0.55, 0, 0],
   rug: ["#f8efe1", 0, 0.85, 0, 0],
@@ -189,6 +207,7 @@ const add = (geo, mat, parent) => {
 };
 
 export {
+  U,
   studio,
   STUDIO,
   GRAINS,

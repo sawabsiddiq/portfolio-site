@@ -1,14 +1,13 @@
 // The project shapes: phone, steps, map, processor and agent.
 import * as THREE from "three";
 import { live } from "./live";
-import { LOGOS } from "./logos";
+
 import {
   floor,
   blend,
   clamp,
   C,
   tok,
-  PAL,
   lite,
   max,
   abs,
@@ -39,32 +38,11 @@ import {
   ball,
   cyl,
   torus,
-  poly,
 } from "./material";
 import { TW, TH } from "./tiles";
-import { appGeos } from "./apps";
-import { JM } from "./orb";
-import { mass, solve, arrive, H9, poke } from "./physics";
-import {
-  N,
-  root,
-  basis,
-  X,
-  Y,
-  Z,
-  tP,
-  tG,
-  M,
-  P,
-  Q,
-  S,
-  instanced,
-  col,
-  E,
-  core,
-  BR,
-  OPEN,
-} from "./sculpture";
+
+import { mass, solve, arrive } from "./physics";
+import { N, root, basis, X, Y, Z, tP, tG, M, P, Q, S, instanced, col, E } from "./sculpture";
 import { QI0, FLAT0 } from "./together";
 
 /* the four projects. Tiles, ribs and rings make the body; a few moving parts make it act. `w[k]` is how far the reader is
@@ -364,7 +342,7 @@ const setI = (o, i, c, heat = 0) => {
 const acts = {};
 /* a small part of the old object becomes a part of the new one: a message a candidate card, a card a place on the map, and so on.
    Both travel the same line and change places halfway. */
-const HANDS = { 8: 6, 9: 5, 10: 9, 11: 12, 1: 6 },
+const HANDS = { 8: 6, 9: 5, 10: 9, 11: 12, 1: 10 },
   hands = {},
   xf = { n: 0, m: 8, f: 0 };
 function carry(id, k) {
@@ -1296,363 +1274,6 @@ function carry(id, k) {
     },
   };
 }
-/* the personal agent: tools dock to its shell, and every job gives it another build */
-const JOBS = [
-  {
-    n: "Inbox",
-    tools: [0, 3],
-    reach: 0,
-    line: "Sorts new messages and email, drafts the replies and asks before anything is sent.",
-    k: [1, 1, 1],
-    lob: 0,
-    m: 0,
-  },
-  {
-    n: "Meetings",
-    tools: [1],
-    reach: -1,
-    line: "Checks tomorrow’s calendar and puts together a short brief for every meeting.",
-    k: [1.1, 0.94, 1],
-    lob: 0.05,
-    m: 4,
-  },
-  {
-    n: "Research",
-    tools: [6, 4],
-    reach: -1,
-    line: "Reads sources in its own browser and writes up what it finds.",
-    k: [0.96, 1.08, 1],
-    lob: 0.075,
-    m: 3,
-  },
-];
-live.JOBS = JOBS;
-const agent = { job: 0, tools: [...JOBS[0].tools], reach: 0, ask: [0, 1, 2], wear: -1, name: "" },
-  shell = { k: [1, 1, 1], lob: 0, m: 0 },
-  dock = [],
-  bits = (() => {
-    const g = new THREE.Group();
-    root.add(g);
-    const win = build([
-      part(box(0.86, 0.62, 0.06, 0.035, 4), "ink"),
-      part(box(0.8, 0.44, 0.02, 0.01, 2).translate(0, -0.05, 0.03), "pearl"),
-      ...[0, 1, 2].map((i) =>
-        part(
-          cyl(0.022, 0.012, 14).translate(-0.36 + i * 0.07, 0.24, 0.034),
-          ["brand", "sand", "sage"][i],
-        ),
-      ),
-      part(box(0.5, 0.05, 0.02, 0.01, 2).translate(0.1, 0.24, 0.034), "pearl"),
-      part(box(0.42, 0.05, 0.02, 0.01, 2).translate(-0.14, 0.06, 0.046), "blue"),
-      part(box(0.6, 0.03, 0.02, 0.008, 2).translate(-0.05, -0.04, 0.046), "groove"),
-      part(box(0.5, 0.03, 0.02, 0.008, 2).translate(-0.1, -0.11, 0.046), "groove"),
-      part(cyl(0.205, 0.012, 48).translate(0, 0, -0.1), "ivory"),
-    ]);
-    const mods = [...appGeos, win].map((q) => {
-      const o = new THREE.Group();
-      add(q, STUDIO, o);
-      add(
-        build([
-          part(cyl(0.6, 0.05, 64).translate(0, 0, -0.13), "pearl"),
-          part(torus(0.6, 0.022, 72, 8).translate(0, 0, -0.12), "steel"),
-        ]),
-        STUDIO,
-        o,
-      );
-      g.add(o);
-      dock.push({ ...mass(0.3), on: 0, vo: 0, a: 0, o });
-      return o;
-    });
-    const badge = ["WhatsApp", "Telegram"].map((nm) => {
-      const l = LOGOS.find((q) => q[0] == nm),
-        o = new THREE.Group();
-      add(build([part(box(0.42, 0.42, 0.05, 0.09, 5), "pearl")]), STUDIO, o);
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.3, 0.3),
-        new THREE.MeshBasicMaterial({
-          transparent: true,
-          toneMapped: false,
-          map: canvasTexture(192, 192, (c) => {
-            c.save();
-            c.scale(8, 8);
-            c.fillStyle = "#" + l[2];
-            c.fill(new Path2D(l[3]));
-            c.restore();
-          }),
-        }),
-      );
-      m.position.z = 0.028;
-      o.add(m);
-      g.add(o);
-      o.on = 0;
-      return o;
-    });
-    const seals = [0, 1, 2].map(() => {
-      const o = add(
-        build([
-          part(cyl(0.105, 0.05, 36), "brand"),
-          part(torus(0.105, 0.014, 40, 8).translate(0, 0, 0.02), "pearl"),
-          part(
-            box(0.028, 0.07, 0.02, 0.008, 1).rotateZ(0.8).translate(-0.028, -0.012, 0.034),
-            "pearl",
-          ),
-          part(
-            box(0.028, 0.12, 0.02, 0.008, 1).rotateZ(-0.7).translate(0.02, 0.004, 0.034),
-            "pearl",
-          ),
-        ]),
-        STUDIO,
-        g,
-      );
-      o.on = 0;
-      return o;
-    });
-    const work = instanced(build(docGeo()), 6);
-    g.add(work);
-    /* what it can wear, and a plate with its name */
-    const wear = [
-      build([
-        ...[-1, 1].map((e) =>
-          part(torus(0.2, 0.024, 48, 10).translate(e * 0.272, 0.07, 0.99), "ink"),
-        ),
-        part(box(0.15, 0.034, 0.03, 0.014, 2).translate(0, 0.1, 1.02), "ink"),
-      ]),
-      build([
-        ...[-1, 1].map((e) =>
-          part(
-            ext(
-              poly([
-                [0, -0.03],
-                [e * 0.23, -0.13],
-                [e * 0.23, 0.13],
-                [0, 0.03],
-              ]),
-              0.05,
-              0.02,
-              4,
-            ).translate(0, -0.6, 0.82),
-            "brand",
-          ),
-        ),
-        part(ball(0.065, 24, 16).translate(0, -0.6, 0.88), "deep"),
-      ]),
-      build([
-        part(new THREE.TorusGeometry(0.93, 0.04, 12, 64, PI).translate(0, 0.05, 0.42), "ink"),
-        ...[-1, 1].map((e) =>
-          part(
-            new THREE.CapsuleGeometry(0.1, 0.14, 8, 24).translate(e * 0.93, -0.02, 0.46),
-            "brand",
-          ),
-        ),
-        part(
-          new THREE.TubeGeometry(
-            new THREE.CatmullRomCurve3([
-              V(-0.93, -0.12, 0.5),
-              V(-0.74, -0.46, 0.76),
-              V(-0.36, -0.56, 0.94),
-            ]),
-            24,
-            0.022,
-            10,
-          ),
-          "ink",
-        ),
-        part(ball(0.055, 20, 14).translate(-0.34, -0.56, 0.95), "brand"),
-      ]),
-    ].map((q) => {
-      const o = add(q, STUDIO, core);
-      o.on = 0;
-      o.visible = false;
-      return o;
-    });
-    const plateTex = canvasTexture(768, 224, () => {}),
-      pc = plateTex.image.getContext("2d"),
-      plate = new THREE.Group();
-    add(build([part(ext(roundRect(1.02, 0.3, 0.15), 0.05, 0.014, 5, 20), "linen")]), STUDIO, plate);
-    const plateM = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.96, 0.28),
-      new THREE.MeshBasicMaterial({ map: plateTex, transparent: true, toneMapped: false }),
-    );
-    plateM.position.z = 0.068;
-    plate.add(plateM);
-    plate.on = 0;
-    g.add(plate);
-    const bowl = (() => {
-      const R1 = BR,
-        R0 = BR - 0.075,
-        A0 = OPEN + 0.02,
-        pr = [];
-      for (let i = 0; i <= 30; i++) {
-        const a = mix(PI, A0, i / 30);
-        pr.push(new THREE.Vector2(max(0.0001, sin(a) * R1), cos(a) * R1));
-      }
-      for (let i = 1; i <= 8; i++) {
-        const a = A0,
-          m = (R1 + R0) / 2,
-          h = (R1 - R0) / 2,
-          q = (i / 8) * PI,
-          rr = m + h * cos(q),
-          up = h * sin(q);
-        pr.push(new THREE.Vector2(sin(a) * rr - cos(a) * up, cos(a) * rr + sin(a) * up));
-      }
-      for (let i = 0; i <= 24; i++) {
-        const a = mix(A0, PI, i / 24);
-        pr.push(new THREE.Vector2(max(0.0001, sin(a) * R0), cos(a) * R0));
-      }
-      const o = add(
-          build([
-            part(new THREE.LatheGeometry(pr, lite ? 72 : 112).rotateX(PI / 2), "butter"),
-            part(
-              torus(((R1 + R0) / 2) * sin(A0), 0.052, lite ? 80 : 120, 14).translate(
-                0,
-                0,
-                ((R1 + R0) / 2) * cos(A0) + 0.03,
-              ),
-              "brand",
-            ),
-          ]),
-          STUDIO,
-          g,
-        ),
-        A = o.geometry.attributes.position,
-        B = A.array.slice();
-      let was = "";
-      o.fit = (v) => {
-        o.visible = v > 0.01;
-        {
-          const z = 0.96 + 0.04 * v;
-          o.scale.set(shell.k[0] * z, shell.k[1] * z, max(0.001, v));
-        }
-        const key = shell.lob.toFixed(4) + shell.m;
-        if (key === was) return;
-        was = key;
-        for (let i = 0; i < A.count; i++) {
-          const x = B[i * 3],
-            y = B[i * 3 + 1],
-            z = 1 + shell.lob * cos(shell.m * Math.atan2(y, x));
-          A.setXY(i, x * z, y * z);
-        }
-        A.needsUpdate = true;
-      };
-      return o;
-    })();
-    g.nameIt = (n) => {
-      pc.clearRect(0, 0, 768, 224);
-      pc.fillStyle = PAL.ink;
-      pc.font = "800 132px Nunito, sans-serif";
-      pc.textAlign = "center";
-      pc.textBaseline = "middle";
-      pc.fillText(n, 384, 118);
-      plateTex.needsUpdate = true;
-    };
-    g.dress = (on, e) => {
-      wear.forEach((o, i) => {
-        o.on += ((agent.wear === i ? 1 : 0) - o.on) * e;
-        const v = smooth(o.on) * on;
-        o.visible = v > 0.01;
-        o.scale.setScalar(max(0.001, v));
-      });
-      plate.on += ((agent.name ? 1 : 0) - plate.on) * e;
-      const v = smooth(plate.on) * on;
-      plate.visible = v > 0.01;
-      plate.position.set(0, -1.34 - 0.3 * (1 - v), 0.86);
-      plate.rotation.x = -0.12;
-      plate.scale.setScalar(max(0.001, v));
-    };
-    g.update = (t, on) => {
-      const J = JOBS[agent.job],
-        e = calm ? 1 : min(1, live.step * 4.2),
-        near = (a, b) => a + (b - a) * e;
-      for (let i = 0; i < 3; i++) shell.k[i] = near(shell.k[i], J.k[i]);
-      if (shell.m != J.m) {
-        shell.lob = near(shell.lob, 0);
-        if (shell.lob < 0.004) shell.m = J.m;
-      } else shell.lob = near(shell.lob, J.lob);
-      bowl.fit(smooth(on));
-      g.dress(on, e);
-      const L = agent.tools,
-        span = min(4.1, 0.95 * L.length),
-        here = [];
-      mods.forEach((o, i) => {
-        const q = dock[i],
-          k = L.indexOf(i);
-        if (calm) q.on = k < 0 ? 0 : 1;
-        else {
-          const old = q.on,
-            goal = k < 0 ? 0 : 1;
-          for (let s = 0; s < live.ticks; s++) {
-            const x = goal - q.on,
-              pullIn = goal ? 26 + 150 * exp(-x * x * 22) : 46;
-            q.vo += (pullIn * x - (goal ? 13 + 9 * q.on : 12) * q.vo) * H9;
-            q.on = clamp(q.on + q.vo * H9, 0, 1.06);
-          }
-          if (on > 0.9 && goal && old < 0.95 && q.on >= 0.95) {
-            poke(JM, live.v1.set(cos(q.a) * 0.8, sin(q.a) * 0.8, 0.6).normalize(), 0.45);
-            dock.forEach((z) => {
-              if (z !== q && z.on > 0.5)
-                z.v.add(live.v2.set(cos(z.a), sin(z.a), 0).multiplyScalar(0.5));
-            });
-          }
-        }
-        if (k >= 0) {
-          const a =
-            PI / 2 +
-            0.12 * (agent.job - 1) -
-            (L.length > 1 ? (k / (L.length - 1) - 0.5) * span : 0);
-          q.a = q.on < 0.03 ? a : near(q.a, a);
-          here.push(i);
-        }
-        const v = q.on < 1 ? smooth(q.on) : q.on,
-          R = 1.5 + 0.3 * (1 - v) + 0.02 * sin(t * 1.1 + i);
-        q.b.set(cos(q.a) * R, sin(q.a) * R, 0.62 + 0.5 * (1 - v));
-        q.free = q.on;
-        solve([q], 1, { K: 95, C: 8, lim: 0.3 });
-        o.position.copy(q.out);
-        o.scale.setScalar(max(0.001, 0.47 * v * on));
-        o.rotation.set(-0.12 * sin(q.a), 0.16 * cos(q.a), (1 - v) * 1.2);
-        o.visible = v * on > 0.004;
-      });
-      badge.forEach((o, i) => {
-        o.on = near(o.on, agent.reach == i ? 1 : 0);
-        const v = smooth(o.on);
-        o.position.set(1.26 + 0.7 * (1 - v), -1.06, 0.75);
-        o.rotation.set(0.08, -0.2 + 0.06 * sin(t * 0.9), 1 - v);
-        o.scale.setScalar(max(0.001, v * on * 1.1));
-        o.visible = v * on > 0.004;
-      });
-      seals.forEach((o, i) => {
-        o.on = near(o.on, agent.ask.includes(i) ? 1 : 0);
-        const v = smooth(o.on),
-          a = -PI / 2 + (i - 1) * 0.27;
-        o.position.set(cos(a) * 0.98, sin(a) * 0.98, 1.02 + 0.6 * (1 - v));
-        o.scale.setScalar(max(0.001, v * on));
-        o.visible = v * on > 0.004;
-      });
-      /* work on its way: from one tool to the jelly, on to the next */
-      for (let i = 0; i < 6; i++) {
-        const m = here.length,
-          u = fract(i / 6 + t * 0.05),
-          k = m ? i % m : 0,
-          a = m ? dock[here[k]].a : 0,
-          b = m ? dock[here[(k + 1) % m]].a : 0,
-          v = u < 0.5 ? u * 2 : 2 - u * 2,
-          an = u < 0.5 ? a : b;
-        P.set(cos(an) * mix(1.25, 0.7, v), sin(an) * mix(1.25, 0.7, v), 1.0 + 0.12 * v);
-        Q.setFromEuler(E.set(0, 0.25 * sin(t + i), 0.2 * sin(t * 0.7 + i)));
-        S.setScalar(max(0.001, m ? carry(1, i) * 0.62 * smooth(v * 7) * smooth((1 - v) * 5) : 0));
-        setI(work, i, cB, u < 0.5 ? 0.95 : 0);
-      }
-      done4(work);
-    };
-    return g;
-  })();
-acts[1] = {
-  g: bits,
-  update: (t, on) => bits.update(t, on),
-  off() {
-    bits.dress(0, 1);
-  },
-};
 const coreB = mass(0.4, 1.4),
   mateB = mass(0.4, 1.4),
   CORELIM = [0.03, 0.05, 0.05, 0.16, 0, 0.2, 0.16, 0.16, 0.2, 0.2, 0.16, 0.07, 0.12];
@@ -1683,10 +1304,9 @@ export {
   acts,
   HANDS,
   xf,
-  JOBS,
-  agent,
-  shell,
-  bits,
+  carry,
+  setI,
+  done4,
   coreB,
   mateB,
   CORELIM,

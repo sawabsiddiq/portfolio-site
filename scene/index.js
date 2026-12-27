@@ -13,6 +13,7 @@ import "./together";
 import "./connected-tools";
 import "./browser";
 import "./projects";
+import "./assistant";
 import "./team";
 import "./history";
 import "./morph";

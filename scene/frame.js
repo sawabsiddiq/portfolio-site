@@ -75,7 +75,10 @@ function draw() {
   live.label();
 }
 
-let slow = 0,
+const LOWEST = 1.5;
+let roomT = 0,
+  drops = 0,
+  slow = 0,
   frames = 0;
 const aim = { x: 0, y: 0 };
 addEventListener("pointermove", (e) => {
@@ -210,14 +213,25 @@ function frame(now) {
   }
   if (chores.length && !queue.length && live.spots.length && !live.op) warm(4);
   draw();
-  /* ease the resolution down on devices that can't keep up */
-  if (!live.op && ++frames > 40 && raw < 0.5) {
-    slow = slow * 0.95 + raw * 0.05;
-    if (slow > 0.024 && live.quality > 1 && now - moved > 500) {
-      live.quality = max(1, live.quality - 0.25);
-      slow = 0;
-      frames = 0;
-      live.fit = true;
+  /* ease the resolution down on devices that can't keep up, never below the point where edges turn blocky, and back up once there
+     is room */
+  if (live.op || chores.length || queue.length || raw > 0.12) slow = frames = 0;
+  else if (++frames > 60) {
+    slow = slow ? slow * 0.96 + raw * 0.04 : raw;
+    if (now - moved > 500) {
+      if (slow > 0.024 && live.quality > LOWEST) {
+        live.quality = max(LOWEST, live.quality - 0.25);
+        drops++;
+        slow = frames = roomT = 0;
+        live.fit = true;
+      } else if (slow < 0.0185 && live.quality < 2 && drops < 4) {
+        roomT += raw;
+        if (roomT > 4) {
+          live.quality += 0.25;
+          slow = frames = roomT = 0;
+          live.fit = true;
+        }
+      } else roomT = 0;
     }
   }
 }

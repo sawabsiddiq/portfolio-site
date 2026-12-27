@@ -27,7 +27,6 @@ import {
   Z,
   HOME,
   CORE,
-  BR,
   root,
   Y,
   loose,
@@ -97,6 +96,7 @@ import {
   cV,
   cB,
 } from "./projects";
+import { bits, FLOOR1, SEAT1, PEARL1 } from "./assistant";
 import { STEP12 } from "./history";
 import { table, bubble7, SEAT, RT, BX, BY, BW, BH, BRR, crew } from "./team";
 Object.assign(BODIES, {
@@ -116,7 +116,7 @@ live.v2 = v2;
 /* where the jelly is, how big, and where it looks: [x,y,z,size,yaw,pitch] */
 const CORE_AT = [
   [HOME.x, HOME.y, HOME.z, CORE, -0.12, -0.2],
-  [0, 0, 0, 0.88, 0, 0],
+  [0, SEAT1, 0, PEARL1, 0, 0],
   [0, 0, 0, 0.43, 0, 0],
   [-HX3, HY3, 0, HR3, 0.5, -0.08],
   0,
@@ -131,7 +131,7 @@ const CORE_AT = [
 ];
 const TILT = [
   [0, 0],
-  [0, 0],
+  [0.09, 0],
   [0, 0],
   [0.2, 0.04],
   [0, 0],
@@ -161,7 +161,7 @@ const BODY9 = {
   9: [0, SBOT - 0.045, 0, 1, STEP * 5 + 0.28, SDEP + 0.34, 0.05, 0.2, "#fffdf9"],
   10: [0, -0.1, 0, 1, 3.24, 2.05, 0.03, 0.05, "#fbf4e6"],
   11: [0, -0.035, 0, 1, CS, CS, 0.08, 0.16, "#bcdac3"],
-  1: [0, 0, -0.02, 0, BR * 1.94, BR * 1.94, 0.12, BR * 0.97, "#fae3ab"],
+  1: [0, FLOOR1 + 0.05, 0, 1, 1.24, 1.24, 0.09, 0.62, "#fbf7f1"],
   2: [0, 0, 0, 0, 0.5, 0.5, 0.3, 0.25, "#fae3ab"],
   7: [0, 0, -0.05, 0, WW + 0.04, WH + 0.04, 0.05, 0.14, "#f3ead9"],
   3: [0, GY - 0.035, 0, 1, (lite ? 1.6 : 1.78) * 2, 1.5, 0.05, 0.75, "#f8efe1"],
@@ -257,7 +257,10 @@ for (const k in BODY9) BODY9[k][8] = C(BODY9[k][8]);
 function pour(n, m, f) {
   const A = n == 0 && m != 8 ? BODY9[2] : BODY9[n],
     B = BODY9[m],
-    v = A && B ? smooth((f - 0.16) / 0.14) * (1 - smooth((f - 0.74) / 0.16)) : 0;
+    v =
+      A && B && !(n == 1 && m == 2)
+        ? smooth((f - 0.16) / 0.14) * (1 - smooth((f - 0.74) / 0.16))
+        : 0;
   slab9.visible = v > 0.01;
   if (!slab9.visible) return;
   const q = smooth((f - 0.3) / 0.4),
@@ -273,6 +276,7 @@ function pour(n, m, f) {
   slab9.fit(at(4) * z, at(5) * z, max(0.004, at(6) * v), min(at(7), at(4) / 2, at(5) / 2) * z);
   slab9.material.color.lerpColors(A[8], B[8], q);
 }
+let paired = false;
 function later(t, f, n, m, tall) {
   const k = smooth(f);
   const turn = [
@@ -303,7 +307,14 @@ function later(t, f, n, m, tall) {
   chain.bead.visible = chain.hand.visible = n == 0;
   if (n == 0) deal(f);
   const two = n == 2 ? 1 : m == 2 ? 1 : 0,
-    in2 = n == 2 ? 1 - smooth(f * 2.2 - 0.2) : m == 2 ? smooth(f * 3 - 1.9) : 0;
+    in2 =
+      n == 2
+        ? 1 - smooth(f * 2.2 - 0.2)
+        : m == 2
+          ? n == 1
+            ? smooth((f - 0.1) / 0.12)
+            : smooth(f * 3 - 1.9)
+          : 0;
   if (two) orbits(t);
   if (!two) live.picked = -1;
   cards.visible = faces.visible = in2 > 0.004;
@@ -343,11 +354,39 @@ function later(t, f, n, m, tall) {
     else if (a.off && a.was9) a.off();
     a.was9 = part9;
   }
+  /* from the assistant, every logo leaves from the arm that points its way, and they are shared out between the arms */
+  if (n == 1 && m == 2 && f > 0) {
+    if (!paired) {
+      paired = true;
+      const used = Array(10).fill(0);
+      slots.forEach((o) => {
+        let best = 0,
+          d0 = 1e9;
+        bits.pads.forEach((q, k) => {
+          const d = Math.hypot(q.x * 1.25 - o.p.x, q.y * 1.25 - o.p.y) + used[k] * 0.45;
+          if (d < d0) {
+            d0 = d;
+            best = k;
+          }
+        });
+        used[best]++;
+        o.pad = best;
+      });
+    }
+  } else paired = false;
   if (cards.visible) {
     slots.forEach((o, i) => {
-      let e = n == 2 ? 1 : smooth((f - 0.52) / 0.07);
+      const pad = paired ? bits.pads[o.pad] : null;
+      let e =
+        n == 2
+          ? 1
+          : pad
+            ? smooth((f - 0.16 - 0.012 * (o.pad % 5)) / 0.12) * mix(0.4, 1, smooth((f - 0.3) / 0.4))
+            : smooth((f - 0.52) / 0.07);
       P.copy(o.p);
-      if (n != 2) P.multiplyScalar(mix(0.08, 1, smooth((f - 0.55 - 0.03 * o.k) / 0.27)));
+      if (pad)
+        P.lerp(v2.set(pad.x, pad.y, pad.z + 0.1), 1 - smooth((f - 0.24 - 0.025 * o.k) / 0.56));
+      else if (n != 2) P.multiplyScalar(mix(0.08, 1, smooth((f - 0.55 - 0.03 * o.k) / 0.27)));
       Q.identity();
       let z = 1;
       if (n == 2 && f > 0 && m != 7) {
@@ -530,6 +569,15 @@ function later(t, f, n, m, tall) {
   pitch += 0.2 * look.y;
   core.position.copy(coreB.out);
   if (on3 <= 0.004) core.calmFace();
+  if (n == 1 || m == 1) {
+    const o = { yaw, pitch },
+      w = n == 1 ? 1 - smooth(f * 2.2) : smooth(f * 2.2 - 1.2);
+    core.scale.setScalar(size);
+    bits.face(t, w, o);
+    yaw = o.yaw;
+    pitch = o.pitch;
+    bits.hold();
+  }
   core.update(t, 1, size, yaw, pitch);
   JM.uSort.value = 0;
   if (n == 0) {
