@@ -288,7 +288,7 @@ addEventListener("click", (e) => {
       z = stage.scale.x * u;
     if (
       abs(((c.x + 1) / 2) * live.vw - e.clientX) < b.w * z &&
-      abs(((1 - c.y) / 2) * live.vh - e.clientY) < max(b.u, b.d) * z
+      abs(((1 - c.y) / 2) * live.vh - (e.clientY - live.top)) < max(b.u, b.d) * z
     )
       return openCase(near - 1);
   }
@@ -306,6 +306,8 @@ function showName(dt) {
     z0 = -9;
   slots.forEach((o, i) => {
     if (i === live.picked || o.flip) return;
+    /* phones: no room under the lowest tile, its name would cover the logo */
+    if (live.tall && o.b.y < -0.8) return;
     W0.copy(o.p).applyMatrix4(root.matrixWorld);
     const q = W0.clone().project(camera);
     if (abs(q.x) > 0.9 || abs(q.y) > 0.86) return;
@@ -325,12 +327,14 @@ function label() {
   if (live.picked >= 0 && !on) live.picked = -1;
   tag.style.opacity = on ? o.up : 0;
   if (!on) return;
-  const q = W0.copy(o.p)
-      .add(v2.set(0, -CARD * o.s * 0.53, 0))
+  /* phones: the top tile has its name above it, so that it never lies over the pearl's face */
+  const over = live.tall && o.b.y > 0.5,
+    q = W0.copy(o.p)
+      .add(v2.set(0, CARD * o.s * (over ? 0.53 : -0.53), 0))
       .applyMatrix4(root.matrixWorld)
       .project(camera),
     w = tag.offsetWidth;
-  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${min(live.vh - 44, ((1 - q.y) / 2) * live.vh - 14)}px)`;
+  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${live.top + min(live.vh - 44, ((1 - q.y) / 2) * live.vh - (over ? 24 : 14))}px)`;
 }
 live.label = label;
 let noted = true;

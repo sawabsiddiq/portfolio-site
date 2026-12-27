@@ -27,7 +27,9 @@ import { layTools } from "./connected-tools";
 const sections = [...document.querySelectorAll("section")],
   note = document.getElementById("note");
 
-const LAST = ORDER.length - 1;
+const LAST = ORDER.length - 1,
+  fadeB = document.getElementById("fade");
+live.edge = "";
 live.openK = 0;
 live.caseOn = -1;
 /* for each section: the scroll positions between which its words stand in the middle of their space */
@@ -51,14 +53,36 @@ live.quality = 2;
 live.drag = null;
 live.dirty = 3;
 const wash = scene.background;
-renderer.setClearColor("#ffffff");
-/* the object has its own fixed place: the right half, or the top of a phone. The words never come there. */
+renderer.setClearColor("#ffffff", 0);
+const upright = matchMedia("(max-aspect-ratio: 1/1)"); // phones, the same line as in home.css
+/* phones: the object stands at the bottom of the screen, below the words. How much of the height it has in each shape: more in
+   the opening, less in the long lists. The canvas reaches higher than that, for whatever is in flight */
+const REACH = 0.44, // of the screen, as in home.css
+  SHARE = ORDER.map((id, n) => (n == 0 ? 0.34 : id > 11 ? 0.19 : 0.27)),
+  OPEN = 0.26,
+  /* it moves a little from side to side as it goes along with the reader: -1 left, 1 right */
+  SIDE = { 8: 0.5, 9: -0.4, 11: 0.4, 7: 0.3, 12: -0.5, 14: 0.4, 6: -0.4 };
+live.base = 1; // the height of the screen with the browser's bars showing: it never changes while scrolling
+const strip = (share) => ({
+  l: 10,
+  r: live.vw - 10,
+  t: live.base * (REACH - share) + 12,
+  b: live.base * REACH - 14 - live.safe,
+});
+live.safe = 0;
+const zoneOf = (id) => (live.tall ? strip(SHARE[ORDER.indexOf(id)]) : zone);
+/* the object has its own fixed place: the right half, or the bottom of a phone. The words never come there. */
 function size() {
   if (!live.fit || live.big) return;
   live.fit = false;
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
-  live.tall = innerWidth / innerHeight < 1.05;
+  live.tall = upright.matches;
+  live.top = live.tall ? canvas.offsetTop : 0;
+  if (live.tall) {
+    live.base = live.top / (1 - REACH);
+    live.safe = parseFloat(getComputedStyle(canvas).paddingBottom) || 0;
+  }
   measure();
   if (w === live.vw && h === live.vh && sharp === live.quality) return;
   live.vw = w;
@@ -72,28 +96,31 @@ function size() {
   scene.background = live.tall ? null : wash;
   live.spots = [];
   zone = live.tall
-    ? { l: 8, r: w - 8, t: 52, b: h - 22 }
+    ? strip(SHARE[0])
     : { l: max(0.06 * w, 20) + min(720, 0.44 * w) + 36, r: w - 20, t: 58, b: h - 36 };
   live.zone = zone;
-  BOX[2] = layTools(live.tall, zone.r - zone.l, zone.b - zone.t);
+  const z = zoneOf(2);
+  BOX[2] = layTools(live.tall, z.r - z.l, z.b - z.t);
 }
 function measure() {
   const y = scrollY,
     H = innerHeight,
-    C = live.tall ? canvas.clientHeight : 0,
     end = document.documentElement.scrollHeight - H,
+    /* the space for the words: below the menu, above the object */
+    C = live.tall ? 60 : 0,
     pad = live.tall ? 16 : 70;
   sections.forEach((s, i) => {
     const b = s.getBoundingClientRect(),
-      d = s.firstElementChild.getBoundingClientRect();
+      d = s.firstElementChild.getBoundingClientRect(),
+      F = live.tall ? live.base * (1 - SHARE[i]) : H;
     let a, z;
     if (getComputedStyle(s.firstElementChild).position == "sticky") {
       a = b.top + y - C;
-      z = b.bottom + y - H;
-    } else if (d.height <= H - C - 2 * pad) a = z = d.top + y + d.height / 2 - (H + C) / 2;
+      z = b.bottom + y - F;
+    } else if (d.height <= F - C - 2 * pad) a = z = d.top + y + d.height / 2 - (F + C) / 2;
     else {
       a = d.top + y - C - pad;
-      z = d.bottom + y + pad - H;
+      z = d.bottom + y + pad - F;
     }
     from[i] = clamp(a, 0, end);
     to[i] = clamp(z, 0, end);
@@ -171,7 +198,7 @@ const BOX = [
   0, // the tools fit themselves to the space, see layTools
   lite ? { w: 1.87, u: 1.21, d: 1.62 } : { w: 2.17, u: 1.15, d: 1.69 },
   { w: 1, u: 1, d: 1 },
-  { w: 1.99, u: 1.4, d: 1.5 },
+  { w: 2.12, u: 1.6, d: 1.42 },
   { w: 2, u: 1.36, d: 1.62 },
   { w: 2.24, u: 1.18, d: 1.48 },
   { w: 1.5, u: 1.57, d: 1.87 },
@@ -186,7 +213,7 @@ function spot(n) {
   const H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
     W = H * camera.aspect,
     px = H / live.vh,
-    Zn = zone,
+    Zn = zoneOf(n),
     X = (x) => (x - live.vw / 2) * px,
     Y9 = (y) => (live.vh / 2 - y) * px;
   if (n == 0) {
@@ -206,6 +233,7 @@ function spot(n) {
   }
   const b = BOX[n],
     c = boxFit(b, Zn, px);
+  if (live.tall) c.x += (SIDE[n] || 0) * max(0, ((Zn.r - Zn.l) * px) / 2 - b.w * c.s);
   return { ...c, d: b.d + 0.02, w: b.w * 2.5, air: n == 2 ? 1 : 0 };
 }
 const boxFit = (b, z, px) => {
@@ -298,7 +326,7 @@ function chart() {
     zo =
       e &&
       (live.tall
-        ? { l: 10, r: live.vw - 10, t: 58, b: live.vh - 14 }
+        ? strip(OPEN)
         : { l: live.vw * 0.5 + 24, r: live.vw - 28, t: 72, b: live.vh - 36 }),
     show9 = 0.001 + live.show;
   [
@@ -315,11 +343,14 @@ function chart() {
       o.y = mix(o.y, z.y, e);
     }
   });
-  /* on a phone the opening is large: it reaches the size of the next shape a little sooner, so that shape never touches the menu */
-  const j = live.tall && n == 0 ? 1 - Math.pow(1 - k, 4.5) : k;
-  geo.s = mix(geo.a.s, geo.b.s, j) * show9;
-  geo.x = mix(geo.a.x, geo.b.x, j);
-  geo.y = mix(geo.a.y, geo.b.y, j);
+  geo.s = mix(geo.a.s, geo.b.s, k) * show9;
+  geo.x = mix(geo.a.x, geo.b.x, k);
+  geo.y = mix(geo.a.y, geo.b.y, k);
+  /* the words fade out just above the object, wherever its upper edge is now */
+  if (live.tall) {
+    const edge = round(live.base * (1 - mix(mix(SHARE[n], SHARE[m], k), OPEN, e)));
+    if (edge !== live.edge) fadeB.style.transform = `translateY(${(live.edge = edge)}px)`;
+  } else if (live.edge) fadeB.style.transform = live.edge = "";
 }
 /* the sphere has its own steady line on the page, whatever the shape around it does */
 const ballAt = (A, B, o) => {

@@ -182,7 +182,8 @@ function frame(now) {
     talkTo(1);
     if (round(goal) === live.p && !live.dirty && abs(live.spinV) < 1e-5 && live.drag === null)
       return;
-    live.dirty = max(0, live.dirty - 1);
+    /* some parts take their measure from the frame before: a new shape is drawn twice */
+    live.dirty = round(goal) === live.p ? max(0, live.dirty - 1) : 2;
     live.p = round(goal);
   } else {
     live.time += dt;
@@ -244,7 +245,7 @@ function frame(now) {
 const point = (e) => {
   if (e.type == "pointerdown" || ptr.on <= 0) ptr.fresh = true;
   ptr.x = e.clientX;
-  ptr.y = e.clientY;
+  ptr.y = e.clientY - live.top;
 };
 /* what is under the finger: something loose is picked up, a jelly gets a dent just there */
 function grab(e) {

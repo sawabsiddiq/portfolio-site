@@ -59,11 +59,10 @@ function opEnd() {
   if (!live.op) return;
   live.op = null;
   stillOff();
-  canvas.style.mask = canvas.style.webkitMask = "";
   camera.position.set(0, 0, DIST);
   html.classList.remove("opening");
   topBits.forEach((o) => (o.style.cssText = ""));
-  fadeB.style.cssText = menuB.style.cssText = "";
+  fadeB.style.opacity = fadeB.style.transition = menuB.style.cssText = "";
   lens.face.material.uniforms.uBlur.value = 0;
   glass9(false);
   bigSet(false);
@@ -113,7 +112,7 @@ function opCam() {
   camera.position.set(cam0.x * h, cam0.y * h, cam0.z + d);
   camera.updateMatrixWorld(true);
 }
-/* phones: the close-up fills the whole screen, then draws back into the object area with a soft lower edge */
+/* phones: the close-up fills the whole screen, then draws back to the object's place at the bottom */
 const ratio9 = () => min(max(1.5, devicePixelRatio || 1), live.quality);
 function bigSet(on) {
   if (!!live.big === on) return;
@@ -121,25 +120,15 @@ function bigSet(on) {
   renderer.setPixelRatio(ratio9() * (on ? 0.8 : 1));
   renderer.setSize(live.vw, live.big || live.vh, false);
   canvas.style.height = on ? live.big + "px" : "";
+  canvas.style.top = on ? "0px" : "";
 }
-const mask9 = (edge, soft) =>
-  (canvas.style.mask = canvas.style.webkitMask =
-    soft > 0.01
-      ? `linear-gradient(#000 ${(edge - 110 * soft).toFixed(1)}px,#0000 ${edge.toFixed(1)}px)`
-      : "");
 function bigView() {
   if (!live.op || !live.tall) return;
-  const T = live.op.T,
-    soft = ease7(0.3, 0.8) * (1 - ease7(1.3, 1.7));
+  const T = live.op.T;
   bigSet(T < 1.3);
   if (live.big) {
-    const down = (live.big - live.vh) * 0.42 * (1 - ease7(0.22, 1.28));
+    const down = mix((live.big - live.vh) * 0.42, live.top, ease7(0.22, 1.28));
     camera.setViewOffset(live.vw, live.vh, 0, -down, live.vw, live.big);
-    mask9(mix(live.big, live.vh, ease7(0.3, 1.26)) + 0.5, max(0.011, soft));
-    fadeB.style.opacity = 0;
-  } else {
-    fadeB.style.opacity = ease7(1.3, 1.6);
-    mask9(live.vh, soft);
   }
 }
 const bigDone = () => {

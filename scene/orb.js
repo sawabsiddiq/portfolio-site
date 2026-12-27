@@ -44,7 +44,12 @@ const WOBBLE = `uniform float uTime; uniform vec3 uJig; uniform vec4 uPk; unifor
 /* a body is pearl on the lit side with colour gathering towards the shadow and the rim. MIX is the one setting between the two: 0 is all pearl, 1 all colour */
 const MIX = 0.75,
   bodyOf = (deep, mid, bright, alt, edge, airA, airB, iri = 0.42, pink = 0.95) => {
-    const o = { uMix: { value: MIX }, uIri: { value: iri }, uPink: { value: pink } };
+    const o = {
+      uMix: { value: MIX },
+      uIri: { value: iri },
+      uPink: { value: pink },
+      uPlain: { value: 0 },
+    };
     Object.entries({
       uDeep: deep,
       uMid: mid,
@@ -56,14 +61,21 @@ const MIX = 0.75,
     }).forEach(([k, c]) => (o[k] = { value: C(c) }));
     return o;
   };
+/* everybody else: one plain matte colour, like painted wood. Only the pearl has the glow, the changing colours and the aura */
+const plainOf = (shade, base) => {
+  const o = bodyOf(shade, base, base, base, base, base, base, 0, 0);
+  o.uPlain.value = 1;
+  return o;
+};
 /* tones are mixed in OKLab so nothing turns muddy between them */
 const LAB = `vec3 toLab(vec3 c){ return pow(max(vec3(dot(c,vec3(.4122,.5363,.0515)),dot(c,vec3(.2119,.6807,.1074)),dot(c,vec3(.0883,.2817,.63))),vec3(0.)),vec3(1./3.)); }
   vec3 fromLab(vec3 q){ q=q*q*q; return max(vec3(dot(q,vec3(4.0767,-3.3077,.231)),dot(q,vec3(-1.2685,2.6098,-.3413)),dot(q,vec3(-.0042,-.7034,1.7076))),vec3(0.)); }`;
 const SOUL =
   LAB +
   `
-  uniform vec3 uDeep,uMid,uBright,uAlt,uEdge; uniform float uMix,uIri,uPink;
+  uniform vec3 uDeep,uMid,uBright,uAlt,uEdge; uniform float uMix,uIri,uPink,uPlain;
   vec3 soul(vec3 N,vec3 V,float t,float more){ vec3 L=normalize(vec3(-.5,.74,.5)); float nv=clamp(dot(N,V),0.,1.);
+    if(uPlain>.5){ float w=.5+.5*dot(N,normalize(vec3(-.45,.8,.5))); return fromLab(mix(toLab(uDeep),toLab(uMid),smoothstep(.02,.72,w)))+.05*smoothstep(.8,1.,w); }
     /* the look follows the ray as it bends into the body and passes the light inside */
     vec3 R=refract(-V,N,1./1.32), c=vec3(-.1+.05*sin(t*.31),.05+.05*sin(t*.23+1.),.12); float far=max(0.,-2.*dot(N,R)), glow=0., st=far/12.;
     for(int i=0;i<12;i++){ float x=(float(i)+.5)*st; vec3 q=N+R*x-c; glow+=exp(-dot(q,q)*2.6)*exp(-x*.42); } glow*=st;
@@ -193,4 +205,4 @@ function makeCore(parent, body = BODY, J = JM, late = 0) {
   return g;
 }
 
-export { jellyOf, jellies, JM, bodyOf, LAB, SOUL, BODY, makeCore };
+export { jellyOf, jellies, JM, bodyOf, plainOf, LAB, SOUL, BODY, makeCore };

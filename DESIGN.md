@@ -51,6 +51,9 @@ Letter spacing -0.02em on display and h1 only. Lines up to 62 characters. Headli
 
 4, 8, 12, 16, 24, 32, 48, 64, 96. Content 1200 wide. Side margin 20 on phones, 6% above 900px. Text and 3D zones never overlap, at least 16 apart. Headline to text 12, text to buttons 24.
 
+- Phones: text on top, one object at the bottom that never leaves the screen: 34% of the height in the opening, 27% beside text, 19% beside long lists, 26% in an opened project (`SHARE` and `OPEN` in `scene/stage.js`). The words fade out just above it; no band, line or box.
+- One pearl: only one sphere on a page has the pearl's colours, glow and aura. Everybody else is matte, in one plain colour, and wears clothes (`plainOf` in `scene/orb.js`).
+
 ## Shape
 
 Radius 12 controls, 20 panels and tiles, full for choice pills. One shadow: `0 10px 30px rgb(92 62 40 / .12)`; 3D contact shadows in the same tint. 3D material: satin pearl, soft highlight, fine lit rim, no mirror reflections, no visible insides.

@@ -566,34 +566,41 @@
     pointer-events: none;
     transition: opacity 0.4s;
   }
+  /* phones: the words above, the one object at the bottom, always there. Its place is measured from the top with small viewport
+     units, so nothing moves when the browser's bars come and go; the canvas reaches below them */
   @media (max-aspect-ratio: 1/1) {
     #view {
-      height: 44svh;
-      bottom: auto;
+      inset: calc(100svh - 44svh) 0 auto;
+      height: calc(44svh + 100lvh - 100svh);
       z-index: 1;
+      pointer-events: none;
+      box-sizing: border-box;
+      padding-bottom: env(safe-area-inset-bottom);
     }
+    /* the words fade into the page just above the object: the scene moves this with its upper edge */
     #fade {
-      top: 44svh;
+      top: -44px;
+      z-index: 0; /* over the words, under the object */
       width: 100%;
-      height: 28px;
-      background: linear-gradient(var(--white), transparent);
+      height: calc(100lvh + 44px);
+      background: linear-gradient(transparent, var(--white) 52px);
       mask: none;
+      transform: translateY(66svh);
     }
     main {
       z-index: 0;
-      padding-top: 44svh;
+      padding: 60px 0 26svh;
     }
     section {
-      min-height: 56svh;
-      padding: 11svh 20px;
+      min-height: calc(74svh - 60px);
+      padding: 9svh 20px;
     }
     section:first-child {
-      min-height: 56svh;
-      padding-top: 20px;
-      align-items: flex-start;
+      min-height: calc(66svh - 60px);
+      padding-block: 4px 12px;
     }
     section:last-child {
-      min-height: 56svh;
+      min-height: calc(74svh - 60px);
     }
     section > div,
     section:first-child > div {
@@ -605,10 +612,20 @@
       padding-block: 0;
     }
     .talk > div {
-      top: 44svh;
-      min-height: 56svh;
+      top: 60px;
+      min-height: calc(73svh - 60px);
+    }
+    /* and before they reach the menu */
+    .menu::before {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      inset: 0 0 auto;
+      height: 68px;
+      background: linear-gradient(var(--white) 74%, transparent);
     }
     .menu {
+      left: 20px;
       right: 20px;
       gap: 0 min(var(--s5), 5vw);
     }
@@ -651,12 +668,12 @@
       margin-top: var(--s2);
     }
     #story {
-      inset: 44svh 0 0 0;
+      inset: 0 0 calc(100% - 74svh) 0;
       padding: 0 20px;
-      background: var(--white);
+      mask: linear-gradient(transparent 12px, #000 72px calc(100% - 44px), transparent);
     }
     #story header {
-      padding-top: var(--s5);
+      padding-top: 72px;
     }
     #story article {
       min-height: 40svh;
@@ -764,6 +781,19 @@
   .opening .ready & #view {
     transition: opacity 0.28s linear;
   }
+  /* phones: it hides the next section from the first moment on */
+  @media (max-aspect-ratio: 1/1) {
+    .opening & #still {
+      z-index: 1;
+    }
+    .still:not(.gone, .opening) & section:not(:first-child) {
+      visibility: hidden;
+    }
+    .opening & #fade {
+      opacity: 1;
+      transition: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     #view,
     #fade {
@@ -834,9 +864,9 @@
     visibility: visible;
   }
 }
-/* on a phone the object covers the top, so a link to a section must stop below it */
+/* a link to a section stops below the menu */
 @media (max-aspect-ratio: 1/1) {
   html:has(.home:not(.flat)) {
-    scroll-padding-top: 44svh;
+    scroll-padding-top: 60px;
   }
 }

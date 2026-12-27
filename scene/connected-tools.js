@@ -37,12 +37,15 @@ let WIDE = 1, // the ring of large tiles is wider than it is tall
   SL = 0, // tiles on show
   CARD = 0,
   GROW = 0.6, // how much the named tile grows
+  PULL = 0.72, // how far the named tile comes in towards the middle
   GRID = 8, // how they line up when they become the old form
   FRONT = 0; // just clear of the tile's front, at any size
 const slots = [];
 function placeTiles(few, short) {
-  const rings = few ? [[short ? 6 : 7, 1.36]] : RINGS;
-  WIDE = few ? 1.47 : 1;
+  const rings = few ? [[short ? 6 : 7, short ? 1.2 : 1.36]] : RINGS;
+  WIDE = few ? (short ? 1.85 : 1.47) : 1;
+  live.hub = short ? 0.54 : 0.43; // the pearl in the middle
+  PULL = short ? 0.98 : 0.72;
   HOLD = few ? 5.2 : 9;
   CARD = few ? (short ? 1.08 : 0.95) : 0.47;
   GROW = few ? 0.15 : 0.6;
@@ -217,6 +220,7 @@ function layTools(tall, w, h) {
     live.picked = -1;
     last9 = -9;
   }
+  if (short) return { w: 2.8, u: 1.72, d: 1.72 };
   return few ? { w: 2.55, u: 1.83, d: 1.83 } : { w: 2.58, u: 2.55, d: 2.55 };
 }
 const turnOf = (t) => -t * 0.026;
@@ -240,7 +244,7 @@ function orbits(t) {
     o.turn = (smooth(o.flip) - (o.flip >= 0.5 ? 1 : 0)) * PI;
     o.up += ((live.picked == i ? 1 : 0) - o.up) * min(1, live.step * 7 + (calm ? 1 : 0));
     o.b.set(cos(a) * o.r * WIDE, sin(a) * o.r, o.z + 0.03 * sin(t * 0.6 + i));
-    o.v9 = [o.b.x * 0.72, o.b.y * 0.72];
+    o.v9 = [o.b.x * PULL, o.b.y * PULL];
     o.free = 1 - o.up;
     o.s = 1 + o.up * GROW;
   });
