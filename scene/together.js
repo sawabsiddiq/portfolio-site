@@ -525,7 +525,8 @@ function together(t, on) {
     b = [0, 1, 2, 3].map((i) => smooth(1 - abs(live.talk - i))),
     runs = smooth((live.talk - 2.25) / 0.7),
     up = smooth((live.talk - 1.2) / 0.75),
-    grow = smooth(on * 1.4);
+    grow = smooth(on * 1.4),
+    here = smooth(on * 3); // small things are there at once, never as specks
   G.show(true);
   G.step9.forEach((o) => (o.visible = false));
   G.bead.visible = G.hand.visible = false;
@@ -563,7 +564,7 @@ function together(t, on) {
       0.01 * sin(t * 1.2 + i * 1.7) * up +
       (stuck ? 0.012 * sin(t * 9) * (1 - up) * max(0, sin(t * 1.3)) : 0);
     o.seq = runs > 0.5 ? q : k / 8 + 0.06;
-    o.z9 = ((grow * T3) / TILE9) * mix(1, smooth(min(q, 1 - q) * 14), runs);
+    o.z9 = ((here * T3) / TILE9) * mix(1, smooth(min(q, 1 - q) * 14), runs);
     o.h.set((TILE9 / 2) * max(o.z9, 0.001), 0, 0).applyQuaternion(o.q);
     o.d = o.seq;
     o.k9 = stuck * (1 - up);
