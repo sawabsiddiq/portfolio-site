@@ -12,7 +12,6 @@ export type Topic = {
   lead: string;
   /** What the picture shows. The files are in public/topics. */
   picture: string;
-  note?: string;
   sections: { heading: string; text?: string[]; list?: string[] }[];
   /** Case studies to read next. */
   studies: { slug: string; line: string }[];
@@ -29,7 +28,6 @@ export const topics: Topic[] = [
     title: "Workflow automation with n8n and AI",
     lead: "Work often slows down between systems: copying, checking, chasing. I sit down with the people doing the work, find where it gets stuck, and we redesign it together.",
     picture: "Logos of everyday work tools, connected to one small blue character in the middle",
-    note: "A selection. Logos belong to their owners.",
     sections: [
       {
         heading: "Where work gets stuck",
@@ -110,7 +108,7 @@ export const topics: Topic[] = [
       {
         heading: "How it’s built",
         text: [
-          "It runs on Nod, n8n’s open-source agent, on your own computer or server and with the AI model you choose. App connections go through a service that n8n hosts, unless they’re set up another way. Nod is still a research preview, so I’m open about what’s ready and what isn’t.",
+          "It runs on Nod, n8n’s open-source agent, on your own computer or server and with the AI model you choose. By default, the connections to your apps run through a service hosted by n8n. Nod is still a research preview, so I’m open about what’s ready and what isn’t.",
           "It works with Gmail, Google Calendar, Google Drive, Slack, Notion and more, and you can reach it over WhatsApp or Telegram.",
         ],
       },
@@ -168,19 +166,19 @@ export const topics: Topic[] = [
         heading: "Two ways to do it",
         text: [
           "A browser plugin sits inside the page people already use. It can fill in a form, move information across or take care of a run of clicks, while the person stays in front of the screen and in control.",
-          "A script does the same kind of work with nobody watching, which suits larger, regular jobs. I use Playwright and Python for these. One example is a two-stage tool I built to collect authorised auto parts data.",
+          "A script does the same kind of work with nobody watching, which suits larger, regular jobs. I use Playwright and Python for these. One example is a tool I built to collect auto parts data from websites.",
         ],
       },
       {
         heading: "What to know first",
         text: [
-          "When a system does have a good API, connecting to it is usually sturdier, and I’ll say so. Browser automation depends on the screens it works with, so it needs looking after when they change. With AI, we also decide together what information may be sent to the model, and a person checks what matters. It should also only do what the platform and its owner allow.",
+          "When a system does have a good API, connecting to it is usually more reliable, and I’ll say so. Browser automation depends on the screens it works with, so it needs looking after when they change. With AI, we also decide together what information may be sent to the model, and a person checks what matters. It should also only do what the platform and its owner allow.",
         ],
       },
       {
         heading: "Part of a bigger workflow",
         text: [
-          "Once the old system can take part, it can join everything else: a message comes in, the details are checked, the form gets filled and the team sees that it’s done.",
+          "Once the old system is automated, it can be one step in a longer workflow: a message comes in, the details are checked, the form gets filled and the team sees that it’s done.",
         ],
       },
     ],

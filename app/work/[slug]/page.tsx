@@ -91,7 +91,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     ["Role", fm.role],
     ["Domain", fm.domain],
     ["Status during my work", fm.status === "poc" ? "Proof of concept" : sentence(fm.statusLabel)],
-    ["My contribution", String(fm.timeline)],
+    ["When", String(fm.timeline)],
     ["Built with", fm.stack.join(", ")],
   ];
 

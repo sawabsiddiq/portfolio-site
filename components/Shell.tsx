@@ -40,8 +40,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           LinkedIn
         </a>
         <a href={site.repo} className="link">
-          View source
+          This site’s code
         </a>
+        <p className="basis-full pt-3">Product names and logos are trademarks of their owners.</p>
       </footer>
     </div>
   );
