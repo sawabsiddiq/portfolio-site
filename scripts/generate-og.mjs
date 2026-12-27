@@ -1,117 +1,99 @@
-// Generates OG cards (1200×630) in the site's visual language by
-// screenshotting an HTML template with headless Chrome. Run locally:
+// Makes the sharing images (1200×630) by photographing the built site in headless Chrome.
+//   npm run build && node scripts/preview-server.mjs   (leave it running)
 //   node scripts/generate-og.mjs
 // Outputs public/og/*.png (committed — the deploy doesn't need Chrome).
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
-import matter from "gray-matter";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const homepage = JSON.parse(readFileSync(join(ROOT, "data/homepage.json"), "utf8"));
+const SITE = process.env.SITE ?? "http://127.0.0.1:4173";
 const CHROME =
-  process.env.CHROME_BIN ??
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  process.env.CHROME_BIN ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const fontB64 = readFileSync(join(ROOT, "public/fonts/MonaSans.var.woff2")).toString("base64");
+// file name → section on the home page
+const cards = {
+  home: 0,
+  "insurance-ai-support-agent": 1,
+  "wizhire-ai": 2,
+  "healthcare-network-finder-ai": 3,
+  "claimcpu-claims-rule-engine": 4,
+};
 
-const card = ({ eyebrow, title, meta, nodes, status }) => `<!doctype html>
-<meta charset="utf-8">
-<style>
-  @font-face {
-    font-family: Mona;
-    src: url(data:font/woff2;base64,${fontB64}) format("woff2");
-    font-weight: 400 600;
-  }
-  * { margin: 0; box-sizing: border-box; }
-  body {
-    width: 1200px; height: 630px; background: #0B0E14; color: #E6EAF2;
-    font-family: Mona, sans-serif; padding: 72px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    background-image: radial-gradient(#1E2530 1px, transparent 1.5px);
-    background-size: 32px 32px;
-  }
-  .mono { font-family: ui-monospace, Menlo, monospace; }
-  .eyebrow { font-size: 20px; letter-spacing: 2.5px; color: #5C6677; }
-  .title {
-    font-size: 62px; font-weight: 600; line-height: 1.06;
-    letter-spacing: -1.5px; font-variation-settings: "wdth" 105;
-    max-width: 1000px; margin-top: 28px;
-  }
-  .pipe { display: flex; align-items: center; margin-top: 12px; }
-  .node {
-    border: 1.5px solid #1E2530; background: #11151D; border-radius: 8px;
-    padding: 14px 22px; font-size: 19px; letter-spacing: 1.5px; color: #9AA4B5;
-  }
-  .edge { width: 54px; height: 1.5px; background: #2C3542; position: relative; }
-  .edge.lit::after {
-    content: ""; position: absolute; top: -3.25px; left: 22px;
-    width: 8px; height: 8px; border-radius: 99px; background: #5FB4D9;
-  }
-  .foot { display: flex; justify-content: space-between; align-items: baseline; }
-  .meta { font-size: 19px; color: #5C6677; letter-spacing: 1px; }
-  .meta .dot {
-    display: inline-block; width: 9px; height: 9px; border-radius: 99px;
-    background: #4ADE80; margin-right: 10px;
-  }
-  .meta .dot.amber { background: #E8B45A; }
-</style>
-<body>
-  <div>
-    <div class="mono eyebrow">${eyebrow}</div>
-    <div class="title">${title}</div>
-  </div>
-  <div class="pipe">
-    ${nodes
-      .flatMap((n, i) => [
-        ...(i > 0 ? [`<div class="edge${i === 2 ? " lit" : ""}"></div>`] : []),
-        `<div class="mono node">${n}</div>`,
-      ])
-      .join("")}
-  </div>
-  <div class="foot">
-    <div class="mono meta">${status ? `<span class="dot${status === "POC" ? " amber" : ""}"></span>` : ""}${meta}</div>
-    <div class="mono meta">SAWAB P SIDDIQ · DUBAI</div>
-  </div>
-</body>`;
+// Only the name and the headline, large enough to read in a small preview.
+const css = `
+  #note, #tag, .home .cta, #again svg { display: none !important }
+  .home section > div { top: 150px !important; width: 600px !important }
+  .home section p:not(.who, #role) { display: none }
+  .home #role { font-size: 28px; line-height: 1.4 }
+  .home h1 { font-size: 54px !important }
+  .home h2 { font-size: 60px !important }
+  .home .who { font-size: 24px !important; margin-bottom: 12px !important }
+`;
 
-const cards = [
-  {
-    slug: "home",
-    eyebrow: homepage.eyebrow,
-    title: homepage.headline.join(" "),
-    meta: homepage.proofRow.slice(0, 3).join(" · "),
-    nodes: ["PROCESS", "AI WORKFLOW", "INTEGRATION", "OUTCOME"],
-    status: null,
-  },
-  ...readdirSync(join(ROOT, "content/work"))
-    .filter((f) => f.endsWith(".mdx"))
-    .map((f) => {
-      const fm = matter(readFileSync(join(ROOT, "content/work", f), "utf8")).data;
-      return {
-        slug: f.replace(/\.mdx$/, ""),
-        eyebrow: "CASE STUDY",
-        title: fm.title,
-        meta: `${fm.statusLabel} · ${fm.stack.slice(0, 4).join(" · ").toUpperCase()}`,
-        nodes: [...fm.diagram.stages.slice(0, 3), fm.diagram.branches?.[0]].filter(Boolean),
-        status: fm.status === "production" ? "PRODUCTION" : "POC",
-      };
-    }),
-];
-
-mkdirSync(join(ROOT, "public/og"), { recursive: true });
-for (const c of cards) {
-  const html = join("/tmp", `og-${c.slug}.html`);
-  writeFileSync(html, card(c));
-  execFileSync(CHROME, [
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const profile = mkdtempSync(join(tmpdir(), "og-"));
+const chrome = spawn(
+  CHROME,
+  [
     "--headless=new",
-    "--disable-gpu",
-    "--hide-scrollbars",
-    "--force-device-scale-factor=1",
-    `--screenshot=${join(ROOT, "public/og", `${c.slug}.png`)}`,
-    "--window-size=1200,630",
-    "--virtual-time-budget=4000",
-    `file://${html}`,
-  ]);
-  console.log(`og: ${c.slug}.png`);
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "--host-resolver-rules=MAP *.googletagmanager.com 127.0.0.1:9",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+
+try {
+  let port;
+  for (let i = 0; i < 40 && !port; i++) {
+    await wait(250);
+    try {
+      port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0];
+    } catch {}
+  }
+  const pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+  const socket = new WebSocket(pages.find((p) => p.type === "page").webSocketDebuggerUrl);
+  await new Promise((r) => (socket.onopen = r));
+  const waiting = new Map();
+  socket.onmessage = ({ data }) => {
+    const { id, result } = JSON.parse(data);
+    waiting.get(id)?.(result);
+    waiting.delete(id);
+  };
+  let last = 0;
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      waiting.set(++last, resolve);
+      socket.send(JSON.stringify({ id: last, method, params }));
+    });
+  const run = (expression) => send("Runtime.evaluate", { expression, awaitPromise: true });
+
+  await send("Emulation.setDeviceMetricsOverride", {
+    width: 1200,
+    height: 630,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send("Page.navigate", { url: `${SITE}/?hello=off` });
+  await wait(4000);
+  await run(`document.head.append(Object.assign(document.createElement("style"), { textContent: ${JSON.stringify(css)} }));
+    document.querySelectorAll(".who").forEach((e, i) => { e.textContent = i ? "Case study by Sawab P Siddiq" : "Sawab P Siddiq"; });
+    document.querySelector("h1").insertAdjacentHTML("afterend", '<p id="role">Applied AI Engineer in Dubai</p>');
+    dispatchEvent(new Event("resize"))`);
+  for (const [name, section] of Object.entries(cards)) {
+    await run(
+      `scrollTo({ top: document.querySelectorAll("section")[${section}].offsetTop, behavior: "instant" })`,
+    );
+    await wait(section === 3 ? 2400 : 4500); // the pin on the map needs to be in sight
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(join(ROOT, "public/og", `${name}.png`), Buffer.from(data, "base64"));
+    console.log(`og: ${name}.png`);
+  }
+} finally {
+  chrome.kill();
+  await wait(500);
+  rmSync(profile, { recursive: true, force: true });
 }

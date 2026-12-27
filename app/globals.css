@@ -1,480 +1,145 @@
 @import "tailwindcss";
 
-@theme {
-  /* Core palette — design plan §2.1 */
-  --color-base: #0b0e14;
-  --color-raised: #11151d;
-  --color-overlay: #161b26;
-  --color-line: #1e2530;
-  --color-line-strong: #2c3542;
-  --color-fg: #e6eaf2;
-  --color-fg2: #9aa4b5;
-  --color-fg3: #5c6677;
-  --color-signal: #5fb4d9;
-  --color-live: #4ade80;
-  --color-warn: #e8b45a;
-  --color-codebg: #0d1117;
+/* The tokens of DESIGN.md */
+:root {
+  color-scheme: light;
+  --white: #fff;
+  --pearl: #faf7f2;
+  --sand: #ece4d9;
+  --line: #8c8074;
+  --ink: #2b2522;
+  --ink-soft: #655b54;
+  --action: #b94a2c;
+  --action-hover: #97391f;
+  --coral: #f4896b;
+  --butter: #f7cf6b;
+  --sage: #8dbf9a;
+  --rose: #f0a9b4;
+  --sky: #bfe0ea;
+  --error: #a32035;
+  --coral-glyph: #d9603f;
+  --butter-glyph: #b07a12;
+  --sage-glyph: #4c8a5e;
+  --rose-glyph: #cb5c74;
+  --font: var(--font-nunito), Nunito, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --display: 800 clamp(28px, 1.06rem + 4.05vw, min(68px, 12.5vw))/1.05 var(--font);
+  --h1: 800 clamp(28px, 1.44rem + 2.15vw, min(52px, 12.5vw))/1.1 var(--font);
+  --h2: 700 clamp(24px, 1.32rem + 0.8vw, 32px)/1.2 var(--font);
+  --h3: 700 clamp(19px, 1.12rem + 0.3vw, 22px)/1.3 var(--font);
+  --lead: 500 clamp(18px, 1.06rem + 0.28vw, 21px)/1.5 var(--font);
+  --body: 500 clamp(16px, 0.97rem + 0.1vw, 17px)/1.6 var(--font);
+  --small: 600 clamp(14px, 0.86rem + 0.08vw, 15px)/1.45 var(--font);
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --side: max(6vw, 20px);
+  --r-control: 12px;
+  --r-panel: 20px;
+  --r-full: 999px;
+  --shadow: 0 10px 30px rgb(92 62 40 / 0.12);
+}
+@media (min-aspect-ratio: 1/1) {
+  :root {
+    --display: 800 clamp(34px, 4vw, 68px) / 1.05 var(--font);
+  }
+}
 
-  --font-sans: var(--font-mona), system-ui, sans-serif;
-  --font-mono: var(--font-plex), ui-monospace, monospace;
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-
-  /* Motion — design plan §6.1 */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
-  --dur-fast: 180ms;
-  --dur-base: 450ms;
-  --dur-slow: 800ms;
+@theme inline {
+  --color-base: var(--white);
+  --color-raised: var(--pearl);
+  --color-hair: var(--sand);
+  --color-fg: var(--ink);
+  --color-fg2: var(--ink-soft);
+  --color-signal: var(--action);
+  --font-sans: var(--font);
 }
 
 ::selection {
-  background: color-mix(in srgb, #5fb4d9 25%, transparent);
+  background: color-mix(in srgb, var(--butter) 45%, transparent);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 96px;
+* {
+  box-sizing: border-box;
+  min-width: 0;
 }
-
 body {
-  background: var(--color-base);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
-  font-variation-settings: "wdth" 100;
-  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: var(--body);
+  overflow-x: clip;
+}
+:is(a, button):focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
-:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-signal) 60%, transparent);
-  outline-offset: 2px;
-}
-
-/* ---- Type voices ---- */
-.display-xl {
-  font-size: clamp(40px, 6vw, 72px);
-  font-weight: 600;
-  font-variation-settings: "wdth" 110;
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-}
-.display-lg {
-  font-size: clamp(32px, 4vw, 48px);
-  font-weight: 600;
-  font-variation-settings: "wdth" 105;
-  line-height: 1.08;
+.type-h1 {
+  font: var(--h1);
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
-.heading {
-  font-size: clamp(22px, 2.2vw, 28px);
+.type-h2 {
+  font: var(--h2);
+  text-wrap: balance;
+}
+.type-h3 {
+  font: var(--h3);
+}
+.type-lead {
+  font: var(--lead);
+  text-wrap: pretty;
+}
+.type-small {
+  font: var(--small);
+}
+.wash {
+  background:
+    radial-gradient(
+      60vw 480px at 12% -80px,
+      color-mix(in srgb, var(--butter) 16%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60vw 480px at 92% 0,
+      color-mix(in srgb, var(--rose) 14%, transparent),
+      transparent 70%
+    );
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  text-decoration: underline 2px var(--action);
+  text-underline-offset: 6px;
 }
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.mono-body {
-  font-family: var(--font-mono);
-  font-size: clamp(13px, 1vw, 14px);
-  font-weight: 400;
-  line-height: 1.6;
-}
-.mono-metric {
-  font-family: var(--font-mono);
-  /* capped at 50px so a 5-digit value fits a 6-column strip cell */
-  font-size: clamp(32px, 3.5vw, 50px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ---- Scroll reveal (one pattern, design plan §6.3) ---- */
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity var(--dur-base) var(--ease-out-expo),
-    transform var(--dur-base) var(--ease-out-expo);
-  transition-delay: var(--reveal-delay, 0ms);
-}
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
-
-/* ---- Hero load choreography (§6.2) ---- */
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hero-seq {
-  animation: hero-rise var(--dur-slow) var(--ease-out-expo) both;
-  animation-delay: var(--seq, 0ms);
-}
-
-/* ---- Pipeline ---- */
-@keyframes edge-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.pipeline-edge {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: edge-draw var(--dur-slow) var(--ease-out-expo) forwards;
-  animation-delay: var(--edge-delay, 500ms);
-}
-@keyframes node-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.pipeline-node {
-  opacity: 0;
-  animation: node-fade var(--dur-base) var(--ease-out-expo) forwards;
-  animation-delay: 1100ms;
-}
-.pipeline-node rect {
-  transition: stroke var(--dur-fast) var(--ease-out-expo);
-}
-.pipeline-node.is-pulsing rect {
-  stroke: var(--color-line-strong);
-}
-.pipeline-static .pipeline-edge {
-  animation: none;
-  stroke-dasharray: none;
-  stroke-dashoffset: 0;
-}
-.pipeline-static .pipeline-node {
-  animation: none;
-  opacity: 1;
-}
-
-/* Mini pipeline packet: straight-line traversal, runs while hovered */
-@keyframes mini-packet {
-  0% {
-    offset-distance: 0%;
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 1;
-  }
-  100% {
-    offset-distance: 100%;
-    opacity: 0;
-  }
-}
-.mini-packet {
-  opacity: 0;
-}
-.group\/row:hover .mini-packet,
-.group\/row:focus-within .mini-packet {
-  animation: mini-packet 2.4s var(--ease-inout) infinite;
-}
-
-/* ---- Status dot pulse (§6.4) ---- */
-@keyframes dot-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
-}
-.dot-pulse {
-  animation: dot-pulse 2s ease-in-out infinite;
-}
-@keyframes dot-blink {
-  0%,
-  100% {
-    fill: var(--color-fg3);
-  }
-  50% {
-    fill: var(--color-warn);
-  }
-}
-.dot-blink {
-  animation: dot-blink 600ms ease-in-out 1;
-}
-
-/* ---- Link underline: draws left→right (§6.4) ---- */
-.link-underline {
-  background-image: linear-gradient(currentColor, currentColor);
-  background-repeat: no-repeat;
-  background-position: left bottom;
-  background-size: 0% 1px;
-  transition: background-size var(--dur-fast) var(--ease-out-expo);
-}
-.link-underline:hover,
-.link-underline:focus-visible {
-  background-size: 100% 1px;
-}
-
-/* ---- Brand icons: monochrome at rest, brand-tinted on row hover ---- */
-.chip-icon {
-  fill: var(--color-fg3);
-  transition: fill var(--dur-fast) var(--ease-out-expo);
-}
-.group\/row:hover .chip-icon,
-.group\/row:focus-within .chip-icon {
-  fill: var(--brand, var(--color-fg3));
-}
-
-/* packet pass: the node's brand mark flashes to full brand color */
-.node-icon {
-  transition: fill var(--dur-fast) var(--ease-out-expo);
-}
-.pipeline-node.is-pulsing .node-icon {
-  fill: var(--brand-full);
-}
-.pipeline-node[role="link"]:focus-visible rect {
-  stroke: var(--color-signal);
-}
-
-/* ---- Hero workflow canvas: n8n-style dot grid + cursor lamp ---- */
-.hero-canvas::before,
-.hero-canvas::after {
-  content: "";
-  position: absolute;
-  inset: -24px 0;
-  background-image: radial-gradient(var(--color-line) 1px, transparent 1.5px);
-  background-size: 24px 24px;
-  pointer-events: none;
-}
-.hero-canvas::before {
-  opacity: 0.55;
-}
-.hero-canvas::after {
-  background-image: radial-gradient(var(--color-line-strong) 1.5px, transparent 2px);
-  opacity: calc(var(--canvas-on, 0) * 1);
-  transition: opacity var(--dur-base) var(--ease-out-expo);
-  -webkit-mask-image: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    black 30%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    black 30%,
-    transparent 100%
-  );
-}
-
-/* ---- Cursor sheen: the flashlight over the instrument panel ---- */
-.glow-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--glow-o, 0);
-  transition: opacity var(--dur-base) var(--ease-out-expo);
-  background: radial-gradient(
-    420px circle at var(--gx, -300px) var(--gy, -300px),
-    color-mix(in srgb, var(--color-fg) 4.5%, transparent),
-    transparent 70%
-  );
-}
-
-/* ---- Divider packet: one pass when the divider enters view ---- */
-.divider-packet {
-  position: absolute;
-  top: -1.5px;
-  left: 0;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: var(--color-signal);
-  opacity: 0;
-}
-.reveal.is-in .divider-packet {
-  animation: divider-run 900ms var(--ease-inout) 250ms 1 both;
-}
-@keyframes divider-run {
-  0% {
-    left: 0;
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.9;
-  }
-  85% {
-    opacity: 0.9;
-  }
-  100% {
-    left: calc(100% - 4px);
-    opacity: 0;
-  }
-}
-
-/* touch devices: no cursor-driven layers; their reveals carry the color instead */
-@media (hover: none) {
-  .hero-canvas::after,
-  .glow-overlay {
-    display: none;
-  }
-  /* no hover to reveal the brand tint — show it at rest */
-  .chip-icon {
-    fill: var(--brand, var(--color-fg3));
-  }
-  /* mini-diagram packet runs once when the row scrolls into view */
-  .reveal.is-in .mini-packet {
-    animation: mini-packet 2.4s var(--ease-inout) 600ms 1 both;
-  }
-}
-
-/* ---- Boot sequence: sci-fi cold-boot overlay (first visit, skippable) ---- */
-.boot-overlay {
-  display: none;
+.skip {
   position: fixed;
-  inset: 0;
-  z-index: 100;
-  align-items: flex-start; /* top-anchored to match the hero, not centered */
-  justify-content: center;
-  background: var(--color-base);
+  left: 20px;
+  top: 12px;
+  z-index: 50;
+  padding: 12px 16px;
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--white);
+  font: var(--small);
 }
-/* shown pre-paint by the inline gate; never flashes on non-boot loads */
-html[data-boot] .boot-overlay {
-  display: flex;
-}
-.boot-overlay.boot-done {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 460ms var(--ease-out-expo);
-}
-.boot-frame {
-  font-family: var(--font-mono);
-  font-size: clamp(11px, 2.6vw, 15px);
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  color: var(--color-fg2);
-}
-.boot-border {
-  display: block;
-  white-space: pre;
-  color: var(--color-fg3);
-}
-.boot-line {
-  display: block;
-  white-space: nowrap;
-  /* clipped from the right by default; revealed by the typing animation.
-     clip-path is composited — no per-frame reflow (vs animating width) */
-  clip-path: inset(0 100% 0 0);
-}
-/* typing only on a real boot load; longhands so the inline steps() survives */
-html[data-boot] .boot-line {
-  animation-name: boot-type;
-  animation-duration: var(--dur, 300ms);
-  animation-delay: var(--delay, 0ms);
-  animation-fill-mode: both;
-}
-@keyframes boot-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-.boot-pre {
-  color: var(--color-fg2);
-}
-.boot-dots {
-  color: var(--color-fg3);
-}
-.boot-val {
-  color: var(--color-fg);
-}
-/* green only beside the availability signal — same rule as the nav pill */
-.boot-live {
-  color: var(--color-live);
-}
-.boot-cursor {
-  display: block;
-  width: 1ch;
-  color: var(--color-signal);
-  opacity: 0;
-}
-html[data-boot] .boot-cursor {
-  animation:
-    boot-cursor-in 1ms linear 2000ms forwards,
-    dot-pulse 1s steps(1, end) 2000ms infinite;
-}
-@keyframes boot-cursor-in {
-  to {
-    opacity: 1;
-  }
-}
-/* the hero waits behind the boot, then draws in when the gate is released */
-html.boot-pause .hero-seq,
-html.boot-pause .pipeline-edge,
-html.boot-pause .pipeline-node {
-  animation-play-state: paused !important;
+.skip:not(:focus) {
+  clip-path: inset(50%);
 }
 
-/* ---- Hero radial glow: the single permitted gradient (§2.1) ---- */
-.hero-glow {
-  background: radial-gradient(
-    ellipse 70% 55% at 50% 60%,
-    color-mix(in srgb, var(--color-signal) 5%, transparent),
-    transparent 70%
-  );
-}
-
-/* ---- Reduced motion: final states everywhere (§6.5) ---- */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .reveal,
-  .hero-seq,
-  .pipeline-node {
-    animation: none;
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
-  .pipeline-edge {
-    animation: none;
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-  }
-  .dot-pulse,
-  .dot-blink,
-  .mini-packet,
-  .group\/row:hover .mini-packet,
-  .reveal.is-in .mini-packet,
-  .reveal.is-in .divider-packet {
-    animation: none;
-  }
-  .pipeline-packet,
-  .divider-packet,
-  .hero-canvas::after,
-  .glow-overlay,
-  .boot-overlay {
-    display: none;
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }

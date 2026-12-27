@@ -1,0 +1,842 @@
+/* The home page. Tokens are in globals.css; the rules are explained in DESIGN.md. */
+.home {
+  #view {
+    touch-action: pan-y;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  main {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.45s;
+  }
+  .menu {
+    position: fixed;
+    z-index: 2;
+    left: var(--side);
+    top: max(8px, env(safe-area-inset-top));
+    display: flex;
+    gap: var(--s5);
+    transition: opacity 0.4s;
+  }
+  .menu a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: var(--small);
+    color: var(--ink);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.2s;
+  }
+  .menu a:hover,
+  .menu a:active {
+    text-decoration-color: var(--action);
+  }
+  /* out of the way while a project is open */
+  &:has(main.away) .menu {
+    opacity: 0;
+    visibility: hidden;
+  }
+  main.away {
+    opacity: 0;
+  }
+  /* the words are ordinary page flow; only the object stays in place */
+  section {
+    position: relative;
+    min-height: 112svh;
+    display: flex;
+    align-items: center;
+  }
+  section:first-child,
+  section:last-child {
+    min-height: 100svh;
+  }
+  section > div {
+    margin-left: var(--side);
+    width: min(560px, 42vw);
+  }
+  section:first-child > div {
+    width: min(720px, 44vw);
+  }
+  .talk {
+    display: block;
+    height: 210svh;
+  }
+  .talk > div {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* words fade out before they reach the menu, or the object on a phone */
+  #fade {
+    position: fixed;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: calc(50vw + 30px);
+    height: 92px;
+    pointer-events: none;
+    background: #fffdfb;
+    mask:
+      linear-gradient(#000 55%, transparent) intersect,
+      linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  ol,
+  ul,
+  legend {
+    margin: 0;
+    padding: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+  }
+  h1 {
+    font: var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h1 span {
+    display: block;
+    text-wrap: balance;
+  }
+  h2 {
+    font: var(--h1);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h3 {
+    font: var(--h2);
+    text-wrap: balance;
+  }
+  p {
+    margin-top: var(--s3);
+    max-width: min(62ch, 560px);
+    color: var(--ink-soft);
+    text-wrap: pretty;
+  }
+  h1 + p {
+    font: var(--lead);
+  }
+  .who {
+    margin: 0 0 var(--s2);
+    color: var(--ink);
+    font: var(--small);
+  }
+  .fine {
+    font: var(--small);
+  }
+  button {
+    font: inherit;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  main .go {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    margin-top: var(--s5);
+    padding: 0 var(--s5);
+    min-height: 52px;
+    border: 0;
+    border-radius: var(--r-control);
+    background: var(--action);
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  main .go:hover,
+  main .go:active {
+    background: var(--action-hover);
+  }
+  main a:not(.go) {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline 2px var(--action);
+    text-underline-offset: 6px;
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s5);
+    margin-top: var(--s5);
+  }
+  main .cta a,
+  main .cta .go {
+    margin-top: 0;
+  }
+  .more {
+    margin-top: var(--s2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s5);
+  }
+  h2[data-open] {
+    pointer-events: auto;
+    cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
+  }
+  #steps {
+    margin-top: var(--s4);
+    list-style: none;
+  }
+  #steps li {
+    position: relative;
+    padding: var(--s2) 0 var(--s2) 28px;
+    color: var(--ink-soft);
+    transition: color 0.35s;
+  }
+  #steps li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: calc(var(--s2) + 0.8em - 6px);
+    width: 12px;
+    height: 12px;
+    color: var(--sand);
+    /* a gradient: a rounded box here made Chrome skip frames at the very first scroll */
+    background: radial-gradient(circle, currentColor 5.5px, transparent 6px);
+    transition:
+      color 0.35s,
+      transform 0.35s;
+  }
+  #steps li.on {
+    -webkit-text-stroke: 0.5px var(--ink);
+    color: var(--ink);
+  }
+  #steps li.on::before {
+    color: var(--action);
+    transform: scale(1.2);
+  }
+  #steps li.done::before {
+    color: var(--sage);
+  }
+  .doing {
+    display: grid;
+    pointer-events: auto;
+  }
+  .doing span {
+    grid-area: 1/1;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .doing .on {
+    opacity: 1;
+    transition-delay: 0.2s;
+  }
+  .doing b,
+  .alljobs b {
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doing {
+      display: none;
+    }
+    .alljobs {
+      list-style: none;
+      margin-top: var(--s3);
+      color: var(--ink-soft);
+    }
+    .alljobs li {
+      padding: var(--s1) 0;
+    }
+  }
+  /* longer sections: short lists that are easy to scan */
+  .cards,
+  .jobs,
+  .facts {
+    list-style: none;
+    margin-top: var(--s4);
+    color: var(--ink-soft);
+  }
+  .cards li,
+  .jobs > li {
+    position: relative;
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-control);
+    background: var(--pearl);
+    line-height: 1.45;
+  }
+  .cards li + li,
+  .jobs > li + li {
+    margin-top: var(--s2);
+  }
+  .cards p,
+  .jobs p {
+    margin-top: 0;
+    line-height: inherit;
+  }
+  .cards b,
+  .jobs b {
+    color: var(--ink);
+  }
+  .cards small {
+    font: var(--small);
+  }
+  .jobs b,
+  .jobs span {
+    display: block;
+  }
+  .jobs span {
+    font: var(--small);
+    color: var(--ink);
+  }
+  /* the one the object is showing right now */
+  .cards li::before,
+  .jobs > li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--line);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .cards li.on::before,
+  .jobs > li.on::before {
+    opacity: 1;
+  }
+  .jobs ul {
+    margin-top: var(--s1);
+    list-style: none;
+  }
+  .jobs ul li {
+    position: relative;
+    padding-left: var(--s4);
+  }
+  .jobs ul li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: calc(0.725em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+  .long h3 {
+    margin-top: var(--s5);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s4);
+    margin-top: var(--s3);
+    font: var(--small);
+  }
+  .facts b {
+    display: block;
+    white-space: nowrap;
+    color: var(--ink);
+    font: var(--h2);
+  }
+  .skills {
+    margin: var(--s4) 0 0;
+  }
+  .skills div {
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--sand);
+  }
+  .skills div:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  .skills dt {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .skills dd {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  /* taller than the screen: leave room for the object to change between two of them */
+  @media (min-aspect-ratio: 1/1) {
+    .long {
+      padding-block: 28svh;
+    }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-width: 1100px) {
+    .facts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  /* where the whole list fits on the screen it stays put while the object goes through it */
+  @media (min-aspect-ratio: 1/1) and (min-height: 820px) {
+    #small {
+      display: block;
+      height: 190svh;
+      padding-block: 0;
+    }
+    #small > div {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    margin: 0;
+    padding: 0;
+  }
+  #tag {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    top: 0;
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-control);
+    background: var(--ink);
+    color: var(--white);
+    font: var(--small);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  #case {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s 0.1s,
+      visibility 0s 0.5s;
+  }
+  #case.open {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.5s 0.35s,
+      visibility 0s;
+  }
+  #story {
+    position: absolute;
+    inset: 0 50vw 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    padding: 0 var(--s5) 0 var(--side);
+    outline: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  #story > * {
+    max-width: 520px;
+  }
+  #story header {
+    padding-top: 15vh;
+  }
+  #story article {
+    min-height: 64vh;
+    padding-top: 9vh;
+  }
+  #story ul {
+    margin-top: var(--s3);
+    list-style: none;
+    color: var(--ink-soft);
+  }
+  #story li {
+    padding: var(--s2) 0;
+    border-top: 1px solid var(--sand);
+  }
+  #story li:first-child {
+    border: 0;
+  }
+  #story .built {
+    margin-top: var(--s4);
+    border-radius: var(--r-panel);
+    background: var(--pearl);
+    padding: var(--s2) var(--s5);
+  }
+  #story .built div {
+    display: grid;
+    grid-template-columns: var(--dt, 9.5em) 1fr;
+    align-items: start;
+    min-height: 52px;
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--sand);
+  }
+  #story .built div:first-child {
+    border: 0;
+  }
+  #story .built div:nth-child(3) {
+    min-height: 78px;
+  }
+  #story .built dt {
+    color: var(--ink-soft);
+  }
+  #story .built dd {
+    margin: 0;
+    font-weight: 700;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  #story .built .in dd,
+  #story .built div:last-child dd {
+    opacity: 1;
+    transform: none;
+  }
+  #story .built div:last-child dd {
+    color: var(--ink-soft);
+  }
+  #story .built div:last-child.in dd {
+    color: var(--ink);
+  }
+  #story a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline 2px var(--action);
+    text-underline-offset: 6px;
+  }
+  #story .tools {
+    font: var(--small);
+  }
+  #story nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    padding: var(--s8) 0 var(--s9);
+  }
+  #story nav button,
+  #shut {
+    min-height: 52px;
+    padding: 0 var(--s5);
+    border-radius: var(--r-control);
+    border: 1.5px solid var(--line);
+    background: var(--white);
+    font-weight: 700;
+  }
+  #shut {
+    position: absolute;
+    right: max(24px, 2vw);
+    top: var(--s5);
+    z-index: 2;
+    pointer-events: auto;
+  }
+  :is(a, button):focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  #note {
+    position: fixed;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    text-align: center;
+    font: var(--small);
+    color: var(--ink-soft);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #view {
+      height: 44svh;
+      bottom: auto;
+      z-index: 1;
+    }
+    #fade {
+      top: 44svh;
+      width: 100%;
+      height: 28px;
+      background: linear-gradient(var(--white), transparent);
+      mask: none;
+    }
+    main {
+      z-index: 0;
+      padding-top: 44svh;
+    }
+    section {
+      min-height: 56svh;
+      padding: 11svh 20px;
+    }
+    section:first-child {
+      min-height: 56svh;
+      padding-top: 20px;
+      align-items: flex-start;
+    }
+    section:last-child {
+      min-height: 56svh;
+    }
+    section > div,
+    section:first-child > div {
+      margin: 0;
+      width: 100%;
+    }
+    .talk {
+      height: 170svh;
+      padding-block: 0;
+    }
+    .talk > div {
+      top: 44svh;
+      min-height: 56svh;
+    }
+    .menu {
+      right: 20px;
+      gap: 0 min(var(--s5), 5vw);
+    }
+    .menu a {
+      font-size: clamp(14px, 0.86rem + 0.08vw, 4.4vw);
+    }
+    h1 + p {
+      font: var(--body);
+    }
+    .who {
+      margin-bottom: var(--s1);
+    }
+    .cta,
+    main .go {
+      margin-top: var(--s4);
+    }
+    #steps {
+      margin-top: var(--s2);
+    }
+    #steps li {
+      padding: var(--s1) 0 var(--s1) 26px;
+    }
+    #steps li::before {
+      top: calc(var(--s1) + 0.8em - 6px);
+    }
+    .cards,
+    .jobs,
+    .skills {
+      margin-top: var(--s3);
+    }
+    .cards li,
+    .jobs > li {
+      padding: var(--s2) var(--s3);
+    }
+    .facts {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--s3);
+    }
+    .doing {
+      margin-top: var(--s2);
+    }
+    #story {
+      inset: 44svh 0 0 0;
+      padding: 0 20px;
+      background: var(--white);
+    }
+    #story header {
+      padding-top: var(--s5);
+    }
+    #story article {
+      min-height: 40svh;
+      padding-top: var(--s6);
+    }
+    #story .built {
+      --dt: 8em;
+    }
+    #story .built div:nth-child(4) {
+      min-height: 78px;
+    }
+    #shut {
+      right: 12px;
+      top: 12px;
+      min-height: 44px;
+      padding: 0 var(--s4);
+    }
+    #story nav {
+      padding: var(--s6) 0 var(--s8);
+    }
+    .ready & #note {
+      opacity: 0 !important;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    p,
+    li {
+      line-height: 1.45;
+    }
+    .cta,
+    main .go {
+      margin-top: var(--s3);
+    }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
+    h1,
+    h2 {
+      font-size: clamp(24px, 8vh, 40px);
+    }
+    p {
+      margin-top: var(--s2);
+    }
+  }
+  main {
+    overflow-x: clip;
+  }
+  /* the still (still.css): the first moment of the opening, at the size and place the script in page.tsx works out. It slowly
+     draws back; if the 3D isn't there after 2.5 s it goes to its place and the words come. All of it runs without the main
+     thread, so a busy phone can't hold it up */
+  #still {
+    --back: #fffdfc;
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--back);
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .still & #still {
+    display: block;
+  }
+  .still.gone & #still {
+    opacity: 0;
+  }
+  #still i {
+    position: absolute;
+    left: calc(var(--x) - 4.6 * var(--r));
+    top: calc(var(--y) - 2.4 * var(--r));
+    width: calc(8 * var(--r));
+    height: calc(6.1 * var(--r));
+    background-color: var(--back);
+    background-size: 100% 100%;
+    background-blend-mode: multiply;
+    transform-origin: 57.5% 39.344%;
+    animation: still 3.4s linear both;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    #still {
+      --back: #fff;
+    }
+  }
+  .wait & #top > div,
+  .wait & .menu {
+    animation: words 0.5s ease-out 3s both;
+  }
+  .wait.now & #top > div,
+  .wait.now & .menu {
+    animation: words-now 0.35s ease-out 0.2s both;
+  }
+  .wait & #note,
+  .opening & #note {
+    opacity: 0 !important;
+  }
+  #view,
+  #fade {
+    opacity: 0;
+    transition: opacity 0.7s ease-out;
+  }
+  .ready & #view,
+  .ready & #fade {
+    opacity: 1;
+  }
+  .opening .ready & #view {
+    transition: opacity 0.28s linear;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #view,
+    #fade {
+      transition: none;
+    }
+  }
+  /* no 3D here (an old browser, or scripts turned off): the same words as a plain page */
+  &.flat #view,
+  &.flat #still,
+  &.flat #fade,
+  &.flat #note,
+  &.flat button[data-open],
+  &.flat .doing {
+    display: none;
+  }
+  &.flat .menu {
+    position: static;
+    justify-content: center;
+    padding-top: var(--s4);
+  }
+  &.flat main {
+    padding-top: 0;
+  }
+  &.flat section {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+  &.flat section > div,
+  &.flat section:first-child > div {
+    display: block;
+    position: static;
+    min-height: 0;
+    width: auto;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--s7) 20px;
+  }
+}
+@keyframes still {
+  0% {
+    transform: translate(0px, 0px) scale(1.045);
+  }
+  73.5% {
+    transform: translate(0px, 0px) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  100% {
+    transform: var(--end);
+  }
+}
+@keyframes words {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes words-now {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+/* on a phone the object covers the top, so a link to a section must stop below it */
+@media (max-aspect-ratio: 1/1) {
+  html:has(.home:not(.flat)) {
+    scroll-padding-top: 44svh;
+  }
+}

@@ -1,27 +1,18 @@
-import Link from "next/link";
-import { FlowDiagram } from "@/components/pipeline/FlowDiagram";
+import { PlainLink } from "@/components/PlainLink";
+import { Shell } from "@/components/Shell";
 
-/** The pipeline with a broken route (§3.2). */
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70vh] flex-col justify-center pt-32 pb-24">
-      <div className="mx-auto w-full max-w-6xl px-6 lg:px-12">
-        <p className="mono-label text-fg3">404</p>
-        <h1 className="display-lg mt-4 text-fg">
-          ROUTE NOT FOUND <span className="text-fg3">→</span> ESCALATING
-        </h1>
-        <div className="mt-12 max-w-xl opacity-70">
-          <FlowDiagram
-            spec={{ stages: ["REQUEST", "ROUTER", "???"], branches: ["HUMAN ESCALATION", "VOID"] }}
-          />
-        </div>
-        <Link
-          href="/"
-          className="mono-label link-underline mt-12 inline-block text-fg2 hover:text-fg"
-        >
-          ← RETURN HOME
-        </Link>
-      </div>
-    </section>
+    <Shell>
+      <section className="mx-auto min-h-[60vh] max-w-[1200px] px-5 pt-24 pb-24 lg:px-12">
+        <h1 className="type-h1">This page isn’t here</h1>
+        <p className="type-lead mt-4 text-fg2">
+          The link may be old. The work and my contact details are on the home page.
+        </p>
+        <PlainLink href="/" className="link mt-6">
+          Back to the home page
+        </PlainLink>
+      </section>
+    </Shell>
   );
 }
