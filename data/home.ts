@@ -3,18 +3,18 @@
 export const smallProjects = [
   {
     name: "AIVA Dashboard",
-    line: "Shows what the AIVA chatbot is doing: conversations, intent trends, escalations and key figures.",
+    line: "Shows what people ask the AIVA chatbot, how it’s doing and when it hands over to a person.",
     status: "Production",
   },
   {
     name: "FNOL Automation Workflows",
-    line: "Takes in the first notice of loss over WhatsApp.",
+    line: "Lets people report a new insurance claim over WhatsApp.",
     status: "Production",
   },
   {
     name: "FlowFox",
     line: "Invoice management with AI, role-based approvals and an audit log.",
-    status: "Product build",
+    status: "Early version",
   },
   {
     name: "LinkedIn Lead Generation Automation",
@@ -28,12 +28,12 @@ export const smallProjects = [
   },
   {
     name: "Auto Parts Scraper",
-    line: "Collects authorised auto parts data in two stages.",
-    status: "Utility",
+    line: "Collects auto parts data from websites automatically.",
+    status: "Small tool",
   },
   {
     name: "Internal HR Agent",
-    line: "Takes care of internal HR email and sheets in a 38-node workflow.",
+    line: "Handles internal HR emails and spreadsheets automatically.",
     status: "Internal",
   },
 ];
@@ -51,7 +51,7 @@ export const jobNotes = [
   {
     line: "I built workflow and AI automations across automotive, real estate and HR tech.",
     points: [
-      "Connected Odoo CRM, which improved lead visibility and follow-up discipline by 30%",
+      "Connected Odoo CRM, which improved lead tracking and follow-up by 30%",
       "Built an AI call-review system that analyses transcripts and scores agents",
       "Built a GPT-powered inventory chatbot for internal support",
     ],
@@ -184,5 +184,5 @@ export const certificates = [
   "Agile with Atlassian Jira",
   "IBM Product Management: An Introduction, Coursera",
   "Google Automation with Python",
-  "AWS Cloud Solutions Architect, ongoing",
+  "AWS Cloud Solutions Architect, in progress",
 ];
