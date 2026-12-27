@@ -2,6 +2,7 @@ import { PlainLink } from "@/components/PlainLink";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SceneLoader } from "@/components/SceneLoader";
+import { certificates, jobLines, languages, skills, smallProjects } from "@/data/home";
 import { experience, metrics, site } from "@/data/site";
 import { openingStart } from "@/lib/opening-start";
 import { personSchema, websiteSchema } from "@/lib/schema";
@@ -14,13 +15,17 @@ export const metadata: Metadata = {
 
 const flat = `.home main{padding-top:0!important}.home section{display:block!important;height:auto!important;min-height:0!important;padding:0!important}#fade{display:none!important}.home section>div{display:block!important;position:static!important;min-height:0!important;width:auto!important;max-width:720px;margin:0 auto;padding:48px 20px}.home .menu{position:static!important}.home #view,.home #note,.home button[data-open]{display:none!important}`;
 
-const history = experience.map(({ company, role, period }) => ({
+const history = experience.map(({ company, role, period }, i) => ({
   company,
+  line: jobLines[i],
   role: role.replace("—", "–"),
   // "MAR 2025 — AUG 2026" in the data
   period: period.replace(/[A-Z]{3}/g, (m) => m[0] + m.slice(1).toLowerCase()).replace("—", "to"),
 }));
-const results = metrics.slice(0, 3).map((m) => ({ value: m.value + m.suffix, label: m.label }));
+const results = metrics.map((m) => ({
+  value: m.value.toLocaleString("en-US") + m.suffix,
+  label: m.label,
+}));
 
 /**
  * The words are ordinary HTML and come first. The 3D scene in /scene loads after them
@@ -44,6 +49,7 @@ export default function Home() {
       <script dangerouslySetInnerHTML={{ __html: openingStart }} />
       <nav className="menu" aria-label="Main">
         <a href="#work">Work</a>
+        <a href="#experience">Experience</a>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
         <a href={site.resume}>Résumé</a>
@@ -161,6 +167,19 @@ export default function Home() {
             </button>
           </div>
         </section>
+        <section id="small" className="long">
+          <div>
+            <h2>Smaller things I’ve built</h2>
+            <ul className="cards">
+              {smallProjects.map((q) => (
+                <li key={q.name}>
+                  <b>{q.name}</b> <small>{q.status}</small>
+                  <p>{q.line}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
         <section>
           <div>
             <h2>Your tools should work as one</h2>
@@ -193,19 +212,24 @@ export default function Home() {
             </ol>
           </div>
         </section>
-        <section id="history">
+        <section id="experience" className="long">
           <div>
             <h2>Where I’ve worked</h2>
             <ul className="jobs">
               {history.map((job) => (
-                <li key={job.company}>
-                  <b>{job.role}</b> {job.company}, {job.period}
+                <li key={job.company} data-read>
+                  <b>{job.company}</b>
+                  <span>
+                    {job.role}, {job.period}
+                  </span>
+                  <p>{job.line}</p>
                 </li>
               ))}
             </ul>
-            <ul className="facts" aria-label="Results">
+            <h3>Results so far</h3>
+            <ul className="facts">
               {results.map((r) => (
-                <li key={r.label}>
+                <li key={r.label} data-read>
                   <b>{r.value}</b> {r.label}
                 </li>
               ))}
@@ -213,6 +237,29 @@ export default function Home() {
             <p>
               <a href={site.resume}>Read my résumé</a>
             </p>
+          </div>
+        </section>
+        <section id="skills" className="long">
+          <div>
+            <h2>What I work with</h2>
+            <dl className="skills">
+              {skills.map((q) => (
+                <div key={q.group} data-read={q.items.length}>
+                  <dt>{q.group}</dt>
+                  <dd>{q.items.join(", ")}</dd>
+                </div>
+              ))}
+              <div data-read={0}>
+                <dt>Languages</dt>
+                <dd>{languages.map(([n, level]) => `${n} (${level})`).join(", ")}</dd>
+              </div>
+              <div data-read={0}>
+                <dt>Certificates</dt>
+                {certificates.map((q) => (
+                  <dd key={q}>{q}</dd>
+                ))}
+              </div>
+            </dl>
           </div>
         </section>
         <section id="about">

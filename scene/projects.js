@@ -354,7 +354,7 @@ function carry(id, k) {
     o = hands[lead ? m : n]?.[k];
   if (!HANDS[n] || !HANDS[m] || k >= min(HANDS[n], HANDS[m]) || !o)
     return lead ? 1 - smooth(f * 2.8) : smooth(f * 2.8 - 1.8);
-  const q = smooth((f - 0.22 - 0.025 * k) / 0.42),
+  const q = smooth((f - 0.22 - 0.025 * (n == 1 ? k % 5 : k)) / 0.42),
     w = sin(q * PI);
   if (lead) P.lerp(o, q);
   else P.lerpVectors(o, P, q);
@@ -1276,7 +1276,7 @@ function carry(id, k) {
 }
 const coreB = mass(0.4, 1.4),
   mateB = mass(0.4, 1.4),
-  CORELIM = [0.03, 0.05, 0.05, 0.16, 0, 0.2, 0.16, 0.16, 0.2, 0.2, 0.16, 0.07, 0.12];
+  CORELIM = [0.03, 0.05, 0.05, 0.16, 0, 0.2, 0.16, 0.16, 0.2, 0.2, 0.16, 0.07, 0.12, 0.03, 0.05];
 
 export {
   w4,

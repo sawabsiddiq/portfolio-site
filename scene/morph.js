@@ -97,7 +97,9 @@ import {
   cB,
 } from "./projects";
 import { bits, FLOOR1, SEAT1, PEARL1 } from "./assistant";
-import { STEP12 } from "./history";
+import { STEP12, BALL12 } from "./history";
+import { stands, FLOOR13 } from "./shelf";
+import { TOP14 } from "./skills";
 import { table, bubble7, SEAT, RT, BX, BY, BW, BH, BRR, crew } from "./team";
 Object.assign(BODIES, {
   3: ground3,
@@ -127,7 +129,9 @@ const CORE_AT = [
   [-1.12, 0.86, 0.2, 0.42, 0.5, 0.2],
   [1.3, 0.62, 0.6, 0.34, -0.55, -0.4],
   [0, 0.5, 0, 0.5, 0, -0.5],
-  [STEP12.x, STEP12.y + 0.42, 0, 0.44, -0.3, -0.12],
+  [0, 0, 0, BALL12, 0, -0.05],
+  [0, FLOOR13 + 0.98, 0, 0.56, 0, 0.06],
+  [0, TOP14, 0, 0.36, 0, 0.12],
 ];
 const TILT = [
   [0, 0],
@@ -142,7 +146,9 @@ const TILT = [
   [0.2, -0.42],
   [0.62, 0.16],
   [0.66, 0.5],
-  [0.2, -0.34],
+  [0.2, -0.3],
+  [0.3, 0],
+  [0.24, 0],
 ];
 const glance = (k, t) => {
   const u = t / 2.8 + k * 0.37,
@@ -166,6 +172,8 @@ const BODY9 = {
   7: [0, 0, -0.05, 0, WW + 0.04, WH + 0.04, 0.05, 0.14, "#f3ead9"],
   3: [0, GY - 0.035, 0, 1, (lite ? 1.6 : 1.78) * 2, 1.5, 0.05, 0.75, "#f8efe1"],
   5: [0, -0.015, 0, 1, RT * 2.04, RT * 2.04, 0.08, RT * 1.02, "#ead7bb"],
+  13: [0, FLOOR13 - 0.035, 0, 1, 3.2, 3.2, 0.05, 1.6, "#fffdf9"],
+  14: [0, STEP12.floor - 0.035, 0, 1, 3.3, 1.5, 0.05, 0.3, "#fffdf9"],
   12: [0, STEP12.floor - 0.035, 0, 1, 3.1, 1.36, 0.05, 0.3, "#fffdf9"],
   6: [BX, BY, -0.03, 0, BW * 2 - 0.04, BH * 2 - 0.04, 0.12, BRR - 0.02, "#fbd3c6"],
 };
@@ -279,6 +287,13 @@ function pour(n, m, f) {
 let paired = false;
 function later(t, f, n, m, tall) {
   const k = smooth(f);
+  /* in the work history and the skills the sphere moves along as the reader does */
+  for (const id of [12, 14]) {
+    if (id != n && id != m) continue;
+    acts[id].lead();
+    if (id == 14) CORE_AT[14][0] = acts[14].at();
+    else [CORE_AT[12][0], CORE_AT[12][1], CORE_AT[12][4]] = [STEP12.x, STEP12.y, STEP12.yaw];
+  }
   const turn = [
     0.1 * sin(t * 0.23),
     0.06 * sin(t * 0.4),
@@ -293,6 +308,8 @@ function later(t, f, n, m, tall) {
     0.07 * sin(t * 0.21),
     0.09 * sin(t * 0.2),
     0.07 * sin(t * 0.23),
+    0.06 * sin(t * 0.22),
+    0.05 * sin(t * 0.21),
   ]; // one quiet idle movement each
   root.rotation.set(
     mix(TILT[n][0], TILT[m][0], k),
@@ -311,7 +328,7 @@ function later(t, f, n, m, tall) {
       n == 2
         ? 1 - smooth(f * 2.2 - 0.2)
         : m == 2
-          ? n == 1
+          ? n == 1 || n == 13
             ? smooth((f - 0.1) / 0.12)
             : smooth(f * 3 - 1.9)
           : 0;
@@ -348,21 +365,22 @@ function later(t, f, n, m, tall) {
             : m == id
               ? smooth(f * 2.8 - 1.8)
               : 0;
-    const part9 = on > 0.004 || (!!HANDS[id] && (id == n || id == m) && f > 0);
+    const part9 = on > 0.004 || (!!(HANDS[id] || a.stay) && (id == n || id == m) && f > 0);
     a.g.visible = part9;
     if (part9) a.update(t, on);
     else if (a.off && a.was9) a.off();
     a.was9 = part9;
   }
   /* from the assistant, every logo leaves from the arm that points its way, and they are shared out between the arms */
-  if (n == 1 && m == 2 && f > 0) {
+  const pads = n == 1 ? bits.pads : stands;
+  if ((n == 1 || n == 13) && m == 2 && f > 0) {
     if (!paired) {
       paired = true;
       const used = Array(10).fill(0);
       slots.forEach((o) => {
         let best = 0,
           d0 = 1e9;
-        bits.pads.forEach((q, k) => {
+        pads.forEach((q, k) => {
           const d = Math.hypot(q.x * 1.25 - o.p.x, q.y * 1.25 - o.p.y) + used[k] * 0.45;
           if (d < d0) {
             d0 = d;
@@ -376,7 +394,7 @@ function later(t, f, n, m, tall) {
   } else paired = false;
   if (cards.visible) {
     slots.forEach((o, i) => {
-      const pad = paired ? bits.pads[o.pad] : null;
+      const pad = paired ? pads[o.pad] : null;
       let e =
         n == 2
           ? 1
@@ -467,7 +485,7 @@ function later(t, f, n, m, tall) {
     pitch = mix(A[5], B[5], k);
   if (n == 0) zc += 0.5 * sin(k * PI);
   if (n == 3) zc += 1.1 * sin(k * PI);
-  if (n == 2 || n >= 7) zc += 0.9 * sin(k * PI);
+  if (n == 2 || (n >= 7 && n != 13)) zc += 0.9 * sin(k * PI);
   if (n == 5) zc += 0.95 * sin(k * PI);
   if (tall) {
     const to = m == 6 ? k : 0;

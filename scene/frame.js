@@ -211,6 +211,9 @@ function frame(now) {
       build([o], null);
     }
   }
+  /* the parts that could wait, one per frame */
+  if (live.extra.length && !queue.length && !live.op && document.body.classList.contains("ready"))
+    for (const o of live.extra.shift()()) o.traverse((q) => q.isMesh && chores.push(q));
   if (chores.length && !queue.length && live.spots.length && !live.op) warm(4);
   draw();
   /* ease the resolution down on devices that can't keep up, never below the point where edges turn blocky, and back up once there

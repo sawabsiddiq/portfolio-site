@@ -261,29 +261,112 @@
       padding: var(--s1) 0;
     }
   }
+  /* longer sections: short lists that are easy to scan */
+  .cards,
   .jobs,
   .facts {
     list-style: none;
     margin-top: var(--s4);
     color: var(--ink-soft);
   }
-  .jobs li + li {
-    margin-top: var(--s3);
+  .cards li,
+  .jobs li {
+    position: relative;
+    padding: var(--s2) var(--s4);
+    border-radius: var(--r-control);
+    background: var(--pearl);
+    line-height: 1.45;
   }
+  .cards li + li,
+  .jobs li + li {
+    margin-top: var(--s2);
+  }
+  .cards p,
+  .jobs p {
+    margin-top: 0;
+    line-height: inherit;
+  }
+  .cards b,
   .jobs b {
-    display: block;
     color: var(--ink);
+  }
+  .cards small {
+    font: var(--small);
+  }
+  .jobs b,
+  .jobs span {
+    display: block;
+  }
+  .jobs span {
+    font: var(--small);
+    color: var(--ink);
+  }
+  /* the one the object is showing right now */
+  .cards li::before,
+  .jobs li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--line);
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .cards li.on::before,
+  .jobs li.on::before {
+    opacity: 1;
+  }
+  .long h3 {
+    margin-top: var(--s5);
   }
   .facts {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: var(--s4);
+    margin-top: var(--s3);
     font: var(--small);
   }
   .facts b {
     display: block;
     color: var(--ink);
     font: var(--h2);
+  }
+  .skills {
+    margin: var(--s4) 0 0;
+  }
+  .skills div {
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--sand);
+  }
+  .skills div:first-child {
+    border: 0;
+    padding-top: 0;
+  }
+  .skills dt {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .skills dd {
+    margin: 0;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  /* where the whole list fits on the screen it stays put while the object goes through it */
+  @media (min-aspect-ratio: 1/1) and (min-height: 820px) {
+    #small,
+    #experience {
+      display: block;
+      height: 190svh;
+    }
+    #small > div,
+    #experience > div {
+      position: sticky;
+      top: 0;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
   }
   .sr {
     position: absolute;
@@ -522,14 +605,17 @@
     #steps li::before {
       top: calc(var(--s1) + 0.8em - 6px);
     }
+    .cards,
     .jobs,
-    .facts {
+    .skills {
       margin-top: var(--s3);
     }
-    .jobs li + li {
-      margin-top: var(--s2);
+    .cards li,
+    .jobs li {
+      padding: var(--s2) var(--s3);
     }
     .facts {
+      grid-template-columns: repeat(2, 1fr);
       gap: var(--s3);
     }
     .doing {

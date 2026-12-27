@@ -33,6 +33,7 @@ function acting(e) {
   for (let k = 0; k < 4; k++) w4[k] += (([0, 3, 1, 2, 2][b] === k ? 1 : 0) - w4[k]) * e;
 }
 live.acting = acting;
+const TOOLS = ORDER.indexOf(2);
 /* the three jobs take turns, five seconds each, only while they can be seen; pointing at the label or tabbing into it holds the current one */
 const doing = document.getElementById("doing"),
   jobBox = doing.parentElement;
@@ -294,7 +295,7 @@ addEventListener("click", (e) => {
 });
 let nameT = 0;
 function showName(dt) {
-  if (abs(live.p - 6) > 0.05 || live.caseOn >= 0) {
+  if (abs(live.p - TOOLS) > 0.05 || live.caseOn >= 0) {
     nameT = 1.4;
     return;
   }
@@ -320,7 +321,7 @@ function showName(dt) {
 live.showName = showName;
 function label() {
   const o = slots[live.picked],
-    on = o && abs(live.p - 6) < 0.06;
+    on = o && abs(live.p - TOOLS) < 0.06;
   if (live.picked >= 0 && !on) live.picked = -1;
   tag.style.opacity = on ? o.up : 0;
   if (!on) return;

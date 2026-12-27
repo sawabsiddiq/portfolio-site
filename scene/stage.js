@@ -85,7 +85,7 @@ function measure() {
     const b = s.getBoundingClientRect(),
       d = s.firstElementChild.getBoundingClientRect();
     let a, z;
-    if (s.matches(".talk")) {
+    if (getComputedStyle(s.firstElementChild).position == "sticky") {
       a = b.top + y - C;
       z = b.bottom + y - H;
     } else if (d.height <= H - C - 2 * pad) a = z = d.top + y + d.height / 2 - (H + C) / 2;
@@ -138,11 +138,20 @@ function scrollTarget() {
   }
   return i + f;
 }
+/* how far the reader is through one section, 0 to 1, from the moment its shape stands until it starts to change again */
+live.reading = (id) => {
+  const k = ORDER.indexOf(id),
+    /* a long list starts with its first item; a short one has only the space around it to move in */
+    a = to[k] - from[k] > 100 ? from[k] : from[k] - REST * (from[k] - to[k - 1]),
+    b = to[k] + REST * (from[k + 1] - to[k]);
+  return clamp((1.12 * (scrollY - a)) / (b - a || 1)); // the last item is done a little before the end
+};
 /* the conversation: which of its four steps the reader is on */
 const steps = [...document.querySelectorAll("#steps li")];
 let stepOn = -1;
+const TALK = ORDER.indexOf(3);
 function talkTo(e) {
-  const x = clamp((scrollY - from[8]) / (to[8] - from[8] || 1)) * 3,
+  const x = clamp((scrollY - from[TALK]) / (to[TALK] - from[TALK] || 1)) * 3,
     j = floor(x),
     i = min(3, round(x));
   live.talk += ((calm ? i : mix(x, j + smooth(x - j), 0.5)) - live.talk) * e;
@@ -169,6 +178,8 @@ const O2 = lite ? 1.86 : 2.58,
     { w: 1.96, u: 1.6, d: 1.01 },
     { w: 2.17, u: 1.16, d: 1.66 },
     { w: 1.76, u: 1.22, d: 1.27 },
+    { w: 1.84, u: 0.86, d: 1.5 },
+    { w: 1.84, u: 1.0, d: 1.42 },
   ]; // measured from the shapes themselves
 function spot(n) {
   const H = 2 * DIST * Math.tan((camera.fov * PI) / 360),

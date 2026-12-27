@@ -27,7 +27,7 @@ Small symbols on pearl tiles use darker versions so they stay readable: `coral-g
 
 Accents go on objects only, never on text, with at most two leading in a section. No gradient text or gradient buttons.
 
-Section leads: opening pearl and coral, AIVA sage, WizHire AI butter and rose, Healthcare Network Finder AI a cream paper map with sage and a coral pin, ClaimCPU coral and sage, agent butter and coral, tools pearl, browser automation sage and butter, together rose and butter, about all, contact coral. Company logos keep their own colours.
+Section leads: opening pearl and coral, AIVA sage, WizHire AI butter and rose, Healthcare Network Finder AI a cream paper map with sage and a coral pin, ClaimCPU coral and sage, agent butter and coral, smaller projects pearl and butter, tools pearl, browser automation sage and butter, together rose and butter, work history butter and coral, skills one accent for each group, about all, contact coral. Company logos keep their own colours.
 
 The sphere keeps its own colours: 75% aurora, 25% pearl (`MIX` in the code). Lights and surroundings are warm and neutral.
 
