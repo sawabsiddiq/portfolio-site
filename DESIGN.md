@@ -80,4 +80,4 @@ Plain, short, the reader's problem first. "I" for Sawab, "we" with the reader, "
 
 ## Company logos
 
-A tile shows a company's logo only where its own rules let others show it, from its own files and in its own colours. All others show the plain name in Nunito 800, ink. Never redraw, recolour or stretch a logo. Checked on 27 December 2026.
+Each tile shows the company's current logo, from its own files and in its own colours, on pearl, with clear space around it. Never redraw, recolour or stretch a logo. If no current file can be had, show the plain name in Nunito 800, ink. Always keep the line "Logos belong to their owners." and never suggest a partnership. Checked on 27 December 2026.
