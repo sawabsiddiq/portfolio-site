@@ -202,11 +202,11 @@ export default function Home() {
             <h2>Old systems don’t have to hold you back</h2>
             <p>
               Some important work still lives in platforms that are hard to replace. That’s where
-              browser automation helps: I build extensions that work inside them, so people don’t
-              have to click through the same screens all day.
+              intelligent browser automation helps: I build browser plugins that work inside them
+              and can connect to AI, so people don’t have to click through the same screens all day.
             </p>
             <p>
-              <PlainLink href="/browser-automation">More on browser automation</PlainLink>
+              <PlainLink href="/browser-automation">More on intelligent browser automation</PlainLink>
             </p>
           </div>
         </section>

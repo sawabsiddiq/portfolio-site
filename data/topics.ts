@@ -135,12 +135,12 @@ export const topics: Topic[] = [
   },
   {
     slug: "browser-automation",
-    name: "Browser automation",
-    seoTitle: "Browser Automation and Extensions for Old Systems",
+    name: "Intelligent browser automation",
+    seoTitle: "Intelligent Browser Automation, AI Browser Plugins",
     seoDescription:
-      "Some important work still lives in platforms that are hard to replace. I build browser extensions and automation that do the repeated clicking inside them.",
-    title: "Browser automation for systems you can’t replace",
-    lead: "Some important work still lives in old platforms with no easy way to connect them. I build browser extensions that work inside them, so people don’t have to click through the same screens all day.",
+      "Some important work still lives in platforms that are hard to replace. I build browser plugins, connected to AI where it helps, that do the repeated work inside them.",
+    title: "Intelligent browser automation for systems you can’t replace",
+    lead: "Some important work still lives in old platforms with no easy way to connect them. I build browser plugins that work inside them and can connect to an AI model, so people don’t have to click through the same screens all day.",
     picture: "A form in a browser window filling itself in, with a small blue character beside it",
     sections: [
       {
@@ -153,16 +153,28 @@ export const topics: Topic[] = [
         ],
       },
       {
+        heading: "What makes it intelligent",
+        text: [
+          "Plain automation repeats fixed steps. A browser plugin can also be connected to an AI API, so it can work with what’s on the screen, not only click through it.",
+        ],
+        list: [
+          "Read a long record and sum it up.",
+          "Pick the right details out of an email or document and put them in the right fields.",
+          "Suggest a category or a reply for a person to check.",
+          "Point out what’s missing before a form is sent.",
+        ],
+      },
+      {
         heading: "Two ways to do it",
         text: [
-          "A browser extension sits inside the page people already use. It can fill in a form, move information across or take care of a run of clicks, while the person stays in front of the screen and in control.",
+          "A browser plugin sits inside the page people already use. It can fill in a form, move information across or take care of a run of clicks, while the person stays in front of the screen and in control.",
           "A script does the same kind of work with nobody watching, which suits larger, regular jobs. I use Playwright and Python for these. One example is a two-stage tool I built to collect authorised auto parts data.",
         ],
       },
       {
         heading: "What to know first",
         text: [
-          "When a system does have a good API, connecting to it is usually sturdier, and I’ll say so. Browser automation depends on the screens it works with, so it needs looking after when they change. It should also only do what the platform and its owner allow.",
+          "When a system does have a good API, connecting to it is usually sturdier, and I’ll say so. Browser automation depends on the screens it works with, so it needs looking after when they change. With AI, we also decide together what information may be sent to the model, and a person checks what matters. It should also only do what the platform and its owner allow.",
         ],
       },
       {
