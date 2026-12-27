@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { Nunito } from "next/font/google";
 import { site } from "@/data/site";
+import { modeScript } from "@/lib/mode";
 import homepage from "@/data/homepage.json";
 import "./globals.css";
 
@@ -68,6 +69,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={nunito.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: modeScript }} />
+        <noscript>
+          <style>{".mode{display:none!important}"}</style>
+        </noscript>
+      </head>
       <body>
         <a href="#main" className="skip">
           Skip to content

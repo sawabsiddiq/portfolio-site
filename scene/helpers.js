@@ -27,8 +27,23 @@ const blend = (a, b, k, o) => {
     THREE.LinearSRGBColorSpace,
   );
 };
-const css = getComputedStyle(document.documentElement),
-  tok = (n) => css.getPropertyValue("--" + n).trim(); // a token of the design system
+const css = getComputedStyle(document.documentElement);
+/* what the objects are made of: the light tokens of DESIGN.md. They stay the same in the dark, only the light on them changes */
+const COLOURS = {
+    pearl: "#faf7f2",
+    sand: "#ece4d9",
+    ink: "#2b2522",
+    "ink-soft": "#655b54",
+    coral: "#f4896b",
+    butter: "#f7cf6b",
+    sage: "#8dbf9a",
+    rose: "#f0a9b4",
+    "coral-glyph": "#d9603f",
+    "butter-glyph": "#b07a12",
+    "sage-glyph": "#4c8a5e",
+    "rose-glyph": "#cb5c74",
+  },
+  tok = (n) => COLOURS[n] ?? "";
 const PAL = {
   ivory: tok("pearl"),
   pearl: "#ffffff",
@@ -62,6 +77,7 @@ export {
   fract,
   hash,
   blend,
+  css,
   tok,
   PAL,
   accent,

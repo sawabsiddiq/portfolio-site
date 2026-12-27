@@ -174,11 +174,11 @@ const faces = (() => {
   g.setAttribute("iCell", cell);
   const m = new THREE.ShaderMaterial({
     transparent: true,
-    uniforms: { uMap: { value: sheet } },
+    uniforms: { uMap: { value: sheet }, uNight: live.night },
     vertexShader:
       "attribute float iCell; varying vec2 vU; void main(){ vU=(vec2(mod(iCell,9.),7.-floor(iCell/9.))+uv)/vec2(9.,8.); gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
     fragmentShader:
-      "uniform sampler2D uMap; varying vec2 vU; void main(){ vec4 c=texture2D(uMap,vU); if(c.a<.02) discard; gl_FragColor=c;\n#include <colorspace_fragment>\n}",
+      "uniform sampler2D uMap; uniform float uNight; varying vec2 vU; void main(){ vec4 c=texture2D(uMap,vU); if(c.a<.02) discard; c.rgb*=mix(vec3(1.),vec3(.66,.6,.55),uNight); gl_FragColor=c;\n#include <colorspace_fragment>\n}",
   });
   const o = new THREE.InstancedMesh(g, m, MOST);
   o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -254,11 +254,11 @@ const webLines = (() => {
     transparent: true,
     depthWrite: false,
     side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 0 }, uShow: { value: 0 } },
+    uniforms: { uTime: { value: 0 }, uShow: { value: 0 }, uNight: live.night },
     vertexShader:
       "attribute vec3 aSide,aRun,aCol; attribute float aShow; varying float vS; varying vec3 vR,vC; void main(){ vS=aShow; vR=aRun; vC=aCol; gl_Position=projectionMatrix*modelViewMatrix*vec4(position+aSide*.009,1.); }",
     fragmentShader:
-      "uniform float uTime,uShow; varying float vS; varying vec3 vR,vC; void main(){ float q=fract(vR.x*1.1-uTime*.16+vR.y), glow=smoothstep(.72,.9,q)*(1.-smoothstep(.9,1.,q)), x=1.-abs(vR.z), a=(smoothstep(0.,.9,x)*.6*smoothstep(0.,.6,x)+glow*smoothstep(0.,.5,x)*.75)*uShow*vS; if(a<.004) discard; gl_FragColor=vec4(mix(vC,vec3(1.,.36,.1),glow*.5),a);\n#include <colorspace_fragment>\n}",
+      "uniform float uTime,uShow,uNight; varying float vS; varying vec3 vR,vC; void main(){ float q=fract(vR.x*1.1-uTime*.16+vR.y), glow=smoothstep(.72,.9,q)*(1.-smoothstep(.9,1.,q)), x=1.-abs(vR.z), a=(smoothstep(0.,.9,x)*.6*smoothstep(0.,.6,x)+glow*smoothstep(0.,.5,x)*.75)*uShow*vS; if(a<.004) discard; gl_FragColor=vec4(mix(vC*mix(vec3(1.),vec3(.3,.235,.19),uNight),vec3(1.,.36,.1),glow*.5),a);\n#include <colorspace_fragment>\n}",
   });
   const o = new THREE.Mesh(new THREE.BufferGeometry(), m),
     ring = new THREE.Group();

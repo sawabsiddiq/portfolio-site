@@ -2,12 +2,13 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { joinParts, shareCorners } from "./merge";
+import { live } from "./live";
 import { accent, lite, tok, PAL, V, C, PI } from "./helpers";
 
 /* ---------- one material for every small part ----------
    Each vertex says what it is made of (colour, metal, roughness, brand colour, shade), so a tile or a
    whole gate with gold, steel, enamel and jewels is a single draw call. */
-const U = { uAccent: { value: accent } };
+const U = { uAccent: { value: accent }, uNight: live.night };
 /* edges are blended from several samples per pixel. Without this, colours and normals are read just outside a shape's edge there,
    which left dark specks */
 for (const lib of [THREE.ShaderChunk, ...Object.values(THREE.ShaderLib)])
@@ -54,7 +55,7 @@ function studio(loose = false) {
       .replace(
         "#include <common>",
         `#include <common>
-        centroid varying vec4 vPart,vSurf,vTint; centroid varying vec3 vGrain; uniform vec3 uAccent; float heat;
+        centroid varying vec4 vPart,vSurf,vTint; centroid varying vec3 vGrain; uniform vec3 uAccent; uniform float uNight; float heat;
         float grain(vec3 p){ return fract(sin(dot(floor(p*300.),vec3(12.99,78.23,37.72)))*43758.5453); }`,
       )
       .replace(
@@ -76,7 +77,9 @@ function studio(loose = false) {
         "#include <clearcoat_normal_fragment_maps>",
         `#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n${faceViewer("clearcoatNormal")}\n#endif`,
       )
-      .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=uAccent*heat*.1;")
+      .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=uAccent*heat*.1;
+        if(uNight>0.) { float dark9=1.-smoothstep(.015,.2,dot(diffuseColor.rgb,vec3(.3,.6,.1))), edge9=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+          totalEmissiveRadiance+=vec3(.36,.27,.2)*uNight*dark9*(.05+smoothstep(.25,.95,edge9)); }   // in the evening dark things keep a soft warm edge`)
       .replace("#include <lights_physical_fragment>", lights);
   };
   m.customProgramCacheKey = () => "studio" + loose;

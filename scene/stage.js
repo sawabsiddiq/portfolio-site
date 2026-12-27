@@ -21,6 +21,7 @@ import { canvas, renderer, camera, DIST, sun, scene, canvasTexture } from "./stu
 import { BODY, JM, LAB } from "./orb";
 import { ORDER, layPath, stage } from "./sculpture";
 import { floorShadow } from "./morph";
+import { lamp } from "./night";
 import { layTools } from "./connected-tools";
 
 /* ---------- stage: one object that follows the scroll ---------- */
@@ -53,7 +54,6 @@ live.quality = 2;
 live.drag = null;
 live.dirty = 3;
 const wash = scene.background;
-renderer.setClearColor("#ffffff", 0);
 const upright = matchMedia("(max-aspect-ratio: 1/1)"); // phones, the same line as in home.css
 /* phones: words and object are one group. The words start START below the top; the object stands GAP below their last line, at
    its own height in every section, and leaves LOW of the screen free under it. Long texts fade out above it instead.
@@ -470,7 +470,16 @@ function place() {
     -1.5,
   );
   floorShadow.scale.set(s * mix(A.w, B.w, k), s * 0.8, 1);
-  floorShadow.material.opacity = live.show * 0.72 * (1 - mix(A.air || 0, B.air || 0, k));
+  const ground = live.show * (1 - mix(A.air || 0, B.air || 0, k)),
+    dark = live.night.value;
+  floorShadow.material.opacity = ground * 0.72 * (1 - dark);
+  if (lamp.visible) {
+    /* the shadow gets deeper and lies in a wider pool of light: both are drawn by the lamp */
+    lamp.position.copy(floorShadow.position).z -= 0.02;
+    lamp.position.y -= s * 0.06;
+    lamp.scale.set(floorShadow.scale.x * 1.4, floorShadow.scale.y * 1.9, 1);
+    lamp.material.uniforms.uAmt.value = ground * dark;
+  }
 }
 /* the aura: three very soft layers of the jelly's own colours, drifting like warm air */
 const aura = new THREE.Mesh(
@@ -481,10 +490,10 @@ const aura = new THREE.Mesh(
     uniforms: { ...BODY, uTime: { value: 0 }, uAmt: { value: 1 }, uSort: JM.uSort },
     vertexShader:
       "varying vec2 vP; void main(){ vP=position.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-    fragmentShader: `varying vec2 vP; uniform vec3 uAirA,uAirB; uniform float uTime,uAmt,uSort; ${LAB}
+    fragmentShader: `varying vec2 vP; uniform vec3 uAirA,uAirB; uniform float uTime,uAmt,uSort,uNight; ${LAB}
     void main(){ vec2 p=vP*2.05; float r=length(p), an=atan(p.y,p.x), o=max((r-.98)*(1.+.1*sin(an*2.+uTime*.17)+.07*sin(an*3.-uTime*.13+1.3)),0.);
       vec3 c=fromLab(mix(toLab(uAirA),toLab(uAirB),smoothstep(-1.1,1.1,dot(p,vec2(.6,-.7)))));
-      float a=.3*exp(-o*o*42.)+.2*exp(-o*o*8.)+.12*exp(-o*o*2.6); a*=1.-smoothstep(.45,1.,o); a*=uAmt; a+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/170.*step(.004,a);
+      float a=.3*exp(-o*o*42.)+.2*exp(-o*o*8.)+.12*exp(-o*o*2.6); if(uNight>0.) a=mix(a,.13*exp(-o*o*20.)+.12*exp(-o*o*5.)+.05*exp(-o*o*2.6),uNight); a*=1.-smoothstep(.45,1.,o); a*=uAmt; a+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/170.*step(.004,a);
       gl_FragColor=vec4(c,clamp(a,0.,1.));
       #include <colorspace_fragment>
     }`,

@@ -13,7 +13,7 @@ const words = (s: string) => {
 
 /** How the work flows, as one connected chain of pearl tiles. */
 export function Flow({ spec }: { spec: DiagramSpec }) {
-  const tile = "rounded-[20px] bg-white px-5 py-4 type-small shadow-[var(--shadow)]";
+  const tile = "rounded-[20px] bg-card px-5 py-4 type-small shadow-[var(--shadow)]";
   return (
     <figure className="mt-16 rounded-[20px] bg-raised p-6 sm:p-8">
       <figcaption className="type-h3">How it flows</figcaption>

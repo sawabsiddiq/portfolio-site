@@ -367,12 +367,15 @@ const HUE9 = APP,
     /* satin pearl of its own, so every tile looks the same wherever it hangs; w of the tint is the light passing through */
     const satin = new THREE.ShaderMaterial({
       toneMapped: false,
+      uniforms: { uNight: live.night },
       vertexShader:
         "attribute vec4 aPart,iTint; varying vec4 vP,vT; varying vec3 vN,vV; void main(){ vP=aPart; vT=iTint; vN=normalMatrix*mat3(instanceMatrix)*normal; vec4 e=modelViewMatrix*instanceMatrix*vec4(position,1.); vV=-e.xyz; gl_Position=projectionMatrix*e; }",
-      fragmentShader: `varying vec4 vP,vT; varying vec3 vN,vV; void main(){ vec3 N=normalize(vN), V=normalize(vV), L=normalize(vec3(-.5,.74,.5)); float nv=clamp(dot(N,V),0.,1.), w=smoothstep(-.7,.8,dot(N,L)), g=vT.w;
+      fragmentShader: `varying vec4 vP,vT; varying vec3 vN,vV; uniform float uNight; void main(){ vec3 N=normalize(vN), V=normalize(vV), L=normalize(vec3(-.5,.74,.5)); float nv=clamp(dot(N,V),0.,1.), w=smoothstep(-.7,.8,dot(N,L)), g=vT.w;
       vec3 base=mix(vP.rgb,vT.rgb,vP.a), c=mix(base*mix(vec3(.8,.7,.6),vec3(.84,.76,.7),vP.a),base,w);
       c=mix(c,mix(c,vT.rgb,.2),g*(1.-vP.a)); c=mix(c,min(base*1.35+.1,vec3(1.)),g*vP.a*.75);
       c=mix(c,vec3(1.),.55*pow(1.-nv,2.6)*w); c+=(1.-c)*(pow(max(dot(N,normalize(L+V)),0.),46.)*.5);
+      c*=mix(vec3(1.),mix(vec3(.24,.19,.16),vec3(.64,.56,.49),w)*(1.+.2*clamp(dot(vV.xy,vec2(.35,-.6)),-1.,1.)),uNight);
+      c+=vec3(.2,.14,.1)*uNight*(1.-smoothstep(.05,.25,dot(base,vec3(.3,.6,.1))))*(.2+pow(1.-nv,1.6)*w);
       gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,
     });
     const icons = [0, 1, 2, 3, 4, 5].map((k) => glyph(k).map((g) => g.translate(0, 0, 0.0717)));
@@ -461,13 +464,14 @@ const HUE9 = APP,
     shade.castShadow = false;
     shade.renderOrder = 1;
     shade.material = new THREE.ShaderMaterial({
+      uniforms: { uNight: live.night },
       transparent: true,
       depthWrite: false,
       toneMapped: false,
       vertexShader:
         "varying vec2 vQ; void main(){ vQ=position.xy*2.; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
       fragmentShader:
-        "varying vec2 vQ; void main(){ vec2 q=abs(vQ); float d=pow(pow(q.x,3.4)+pow(q.y,3.4),1./3.4), k=1.-smoothstep(.34,1.,d); gl_FragColor=vec4(.3,.19,.1,.3*k*k); \n#include <colorspace_fragment>\n}",
+        "varying vec2 vQ; uniform float uNight; void main(){ vec2 q=abs(vQ); float d=pow(pow(q.x,3.4)+pow(q.y,3.4),1./3.4), k=1.-smoothstep(.34,1.,d); gl_FragColor=vec4(mix(vec3(.3,.19,.1),vec3(.002),uNight),.3*k*k*(1.+uNight)); \n#include <colorspace_fragment>\n}",
     });
     root.add(shade);
     /* the line itself: one tube, a fresh curve every frame, with light gliding along it */
@@ -498,11 +502,11 @@ const HUE9 = APP,
       new THREE.ShaderMaterial({
         side: THREE.DoubleSide,
         toneMapped: false,
-        uniforms: { uFlow: { value: 0 }, uEvery: { value: 2.4 } },
+        uniforms: { uFlow: { value: 0 }, uEvery: { value: 2.4 }, uNight: live.night },
         vertexShader:
           "attribute float aD; varying float vD; varying vec3 vN,vV; void main(){ vD=aD; vN=normalMatrix*normal; vec4 e=modelViewMatrix*vec4(position,1.); vV=-e.xyz; gl_Position=projectionMatrix*e; }",
-        fragmentShader: `varying float vD; varying vec3 vN,vV; uniform float uFlow,uEvery; void main(){ vec3 N=normalize(vN), V=normalize(vV); if(dot(N,V)<0.) N=-N; vec3 L=normalize(vec3(-.5,.74,.5)); float nv=dot(N,V), w=smoothstep(-.75,.8,dot(N,L));
-      vec3 c=mix(vec3(.62,.5,.42),vec3(.93,.88,.82),w); c=mix(c,vec3(1.),.45*pow(1.-nv,3.)); c+=(1.-c)*pow(max(dot(N,normalize(L+V)),0.),40.)*.8;
+        fragmentShader: `varying float vD; varying vec3 vN,vV; uniform float uFlow,uEvery,uNight; void main(){ vec3 N=normalize(vN), V=normalize(vV); if(dot(N,V)<0.) N=-N; vec3 L=normalize(vec3(-.5,.74,.5)); float nv=dot(N,V), w=smoothstep(-.75,.8,dot(N,L));
+      vec3 c=mix(vec3(.62,.5,.42),vec3(.93,.88,.82),w); c=mix(c,vec3(1.),.45*pow(1.-nv,3.)); c+=(1.-c)*pow(max(dot(N,normalize(L+V)),0.),40.)*.8; c*=mix(vec3(1.),mix(vec3(.24,.19,.16),vec3(.56,.47,.385),w),uNight);
       float x=(fract((vD-uFlow)/uEvery)-.5)*2.4, g=exp(-x*x*(x<0.?7.:26.)); c=mix(c,mix(vec3(.9,.3,.14),vec3(1.,.66,.34),g),g*.92);
       gl_FragColor=vec4(c,1.);\n#include <colorspace_fragment>\n}`,
       }),

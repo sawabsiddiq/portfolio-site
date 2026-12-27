@@ -1,5 +1,6 @@
 // The sphere: a milky jelly in one flowing gradient.
 import * as THREE from "three";
+import { live } from "./live";
 import { C, V, clamp, cos, exp, fract, max, min, mix, sin, tok } from "./helpers";
 import { add } from "./material";
 
@@ -49,6 +50,7 @@ const MIX = 0.75,
       uIri: { value: iri },
       uPink: { value: pink },
       uPlain: { value: 0 },
+      uNight: live.night,
     };
     Object.entries({
       uDeep: deep,
@@ -73,9 +75,9 @@ const LAB = `vec3 toLab(vec3 c){ return pow(max(vec3(dot(c,vec3(.4122,.5363,.051
 const SOUL =
   LAB +
   `
-  uniform vec3 uDeep,uMid,uBright,uAlt,uEdge; uniform float uMix,uIri,uPink,uPlain;
+  uniform vec3 uDeep,uMid,uBright,uAlt,uEdge; uniform float uMix,uIri,uPink,uPlain,uNight;
   vec3 soul(vec3 N,vec3 V,float t,float more){ vec3 L=normalize(vec3(-.5,.74,.5)); float nv=clamp(dot(N,V),0.,1.);
-    if(uPlain>.5){ float w=.5+.5*dot(N,normalize(vec3(-.45,.8,.5))); return fromLab(mix(toLab(uDeep),toLab(uMid),smoothstep(.02,.72,w)))+.05*smoothstep(.8,1.,w); }
+    if(uPlain>.5){ float w=.5+.5*dot(N,normalize(vec3(-.45,.8,.5))); return (fromLab(mix(toLab(uDeep),toLab(uMid),smoothstep(.02,.72,w)))+.05*smoothstep(.8,1.,w))*mix(vec3(1.),mix(vec3(.24,.19,.16),vec3(.7,.61,.53),w),uNight); }
     /* the look follows the ray as it bends into the body and passes the light inside */
     vec3 R=refract(-V,N,1./1.32), c=vec3(-.1+.05*sin(t*.31),.05+.05*sin(t*.23+1.),.12); float far=max(0.,-2.*dot(N,R)), glow=0., st=far/12.;
     for(int i=0;i<12;i++){ float x=(float(i)+.5)*st; vec3 q=N+R*x-c; glow+=exp(-dot(q,q)*2.6)*exp(-x*.42); } glow*=st;
@@ -88,7 +90,7 @@ const SOUL =
     lab=mix(pl,lab,smoothstep(.98-m*1.1,1.6-m*1.1,g+.28)*mix(.72,1.,m));
     /* mother-of-pearl: the tone turns gently with the angle */
     vec3 film=.5+.5*cos(6.2831*(vec3(.0,.33,.62)+1.25*(1.-nv)+.12*N.y+.02*sin(t*.3))); lab=mix(lab,toLab(mix(vec3(.62,.68,1.),film*vec3(.45,.35,.2)+vec3(.55,.62,.86),.75)),uIri*smoothstep(1.,.12,nv)*.62);
-    vec3 body=fromLab(lab); body=mix(body,vec3(.91,.87,1.),clamp(pow(1.-nv,3.2)*(.55+.6*smoothstep(-.6,.9,dot(N,-L))),0.,.92));      // a fine glowing rim, brighter away from the lamp
+    vec3 body=fromLab(lab); body=mix(body,vec3(.91,.87,1.),clamp(pow(1.-nv,3.2)*(.55+.6*smoothstep(-.6,.9,dot(N,-L))),0.,.92)*(1.-.8*uNight));      // a fine glowing rim, brighter away from the lamp
     float nh=clamp(dot(N,normalize(normalize(vec3(-.62,1.18,.4))+V)),0.,1.); return body+(vec3(1.)-body)*clamp(pow(nh,34.)*.3+pow(nh,220.)*.16,0.,.97); }`;
 const BODY = bodyOf("#1f46e6", "#3f86ff", "#a9e6ff", "#8a4dff", "#ff8fd6", "#8cc4ff", "#b48cff");
 function makeCore(parent, body = BODY, J = JM, late = 0) {

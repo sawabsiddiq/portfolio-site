@@ -1,3 +1,4 @@
+import { ModeSwitch } from "@/components/ModeSwitch";
 import { PlainLink } from "@/components/PlainLink";
 import { site } from "@/data/site";
 import { topics } from "@/data/topics";
@@ -10,7 +11,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <PlainLink href="/" className="type-h3 inline-flex min-h-11 items-center">
           {site.displayName}
         </PlainLink>
-        <nav aria-label="Main" className="flex flex-wrap gap-x-6">
+        <nav
+          aria-label="Main"
+          className="flex flex-wrap gap-x-6 max-[539px]:order-last max-[539px]:basis-full min-[540px]:ml-auto"
+        >
           <PlainLink href="/#work" className="link">
             Work
           </PlainLink>
@@ -24,6 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             Résumé
           </a>
         </nav>
+        <ModeSwitch className="-mr-3 min-[540px]:mr-0 min-[540px]:-ml-5" />
       </header>
       <main id="main">{children}</main>
       <footer className="type-small mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-8 border-t border-hair px-5 py-6 text-fg2 lg:px-12">

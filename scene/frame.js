@@ -27,6 +27,7 @@ import { coreB, mateB } from "./projects";
 import { crew, BX, BW, BY, BH, ring6 } from "./team";
 import { floorShadow, v1 } from "./morph";
 import { aura, size, spot, chart, place, pool, along, scrollTarget, talkTo, follow } from "./stage";
+import { lamp, nightfall } from "./night";
 import { opStep, opCam, bigView, bigDone } from "./opening";
 
 /* everything in its place for this moment */
@@ -40,6 +41,7 @@ let shadeTurn = 0;
 function draw() {
   accent.lerp(accentTo, calm ? 1 : 0.12);
   size();
+  nightfall();
   if (live.op) {
     camera.position.set(0, 0, DIST);
     camera.updateMatrixWorld(true);
@@ -58,6 +60,7 @@ function draw() {
     const here = smooth(along() * 1.6);
     floorShadow.material.opacity *= here;
     pool.material.opacity = floorShadow.material.opacity;
+    lamp.material.uniforms.uAmt.value *= here;
     core.getWorldPosition(aura.position);
     aura.position.z -= z * 0.7;
     aura.scale.setScalar(z * 2.05);

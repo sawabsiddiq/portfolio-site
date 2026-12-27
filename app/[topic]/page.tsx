@@ -95,7 +95,7 @@ export default async function TopicPage({ params }: Props) {
         <h2 className="type-h2 mt-16">{topic.studiesHeading}</h2>
         <ul className="mt-6 grid max-w-4xl gap-4 sm:grid-cols-2">
           {topic.studies.map((s) => (
-            <li key={s.slug} className="rounded-[20px] bg-white p-6 shadow-[var(--shadow)]">
+            <li key={s.slug} className="rounded-[20px] bg-card p-6 shadow-[var(--shadow)]">
               <PlainLink href={`/work/${s.slug}`} className="link">
                 {getWork(s.slug)?.frontmatter.title.split(" — ")[0]}
               </PlainLink>
@@ -111,7 +111,7 @@ export default async function TopicPage({ params }: Props) {
           </p>
           <a
             href={`mailto:${site.email}`}
-            className="mt-6 inline-flex min-h-[52px] items-center rounded-[12px] bg-signal px-6 font-bold text-white hover:bg-[var(--action-hover)]"
+            className="mt-6 inline-flex min-h-[52px] items-center rounded-[12px] bg-signal px-6 font-bold text-on-signal hover:bg-[var(--action-hover)]"
           >
             Email me
           </a>

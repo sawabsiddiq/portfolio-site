@@ -40,6 +40,7 @@ import {
 } from "./material";
 import { acts, cG, cV, cY, carry, done4, setI, xf } from "./projects";
 import { canvasTexture } from "./studio";
+import { dim } from "./night";
 import { elbow, makeLimb } from "./arms";
 import { mass, solve } from "./physics";
 
@@ -399,12 +400,14 @@ const dock = [],
           c.arc(w / 2, w / 2, w / 2 - 1, 0, TAU);
           c.fill();
         }),
-        gm = new THREE.MeshBasicMaterial({
-          map: glare,
-          transparent: true,
-          depthWrite: false,
-          toneMapped: false,
-        });
+        gm = dim(
+          new THREE.MeshBasicMaterial({
+            map: glare,
+            transparent: true,
+            depthWrite: false,
+            toneMapped: false,
+          }),
+        );
       for (const e of [-1, 1]) {
         const d = V(e * 0.298, 0.07, 0.95).normalize(),
           q = new THREE.Quaternion().setFromUnitVectors(Z, d);
@@ -547,7 +550,7 @@ const dock = [],
       });
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(0.265, 0.265),
-        new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map }),
+        dim(new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map })),
       );
       m.position.z = 0.028;
       o.add(m);
