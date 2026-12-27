@@ -22,7 +22,7 @@ import {
   smooth,
 } from "./helpers";
 import { D, P, Q, S, Z, core, instanced, root } from "./sculpture";
-import { LOGOS } from "./logos";
+import { drawMark, logosReady } from "./logos";
 import {
   STUDIO,
   U,
@@ -537,22 +537,17 @@ const dock = [],
         ln("groove", 0.15, -0.03, -0.06, 0.02),
       ];
     const appTile = (nm) => {
-      const l = LOGOS.find((q) => q[0] == nm),
-        o = new THREE.Group();
+      const o = new THREE.Group();
       add(build([part(bx(0.27, 0.27, 0.05, 0.024, 5), "pearl")]), STUDIO, o);
+      const map = canvasTexture(192, 192, (c) => drawMark(c, nm, 192));
+      logosReady.then(() => {
+        map.paint();
+        map.needsUpdate = true;
+        live.dirty = 3;
+      });
       const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.19, 0.19),
-        new THREE.MeshBasicMaterial({
-          transparent: true,
-          toneMapped: false,
-          map: canvasTexture(192, 192, (c) => {
-            c.save();
-            c.scale(8, 8);
-            c.fillStyle = "#" + l[2];
-            c.fill(new Path2D(l[3]));
-            c.restore();
-          }),
-        }),
+        new THREE.PlaneGeometry(0.265, 0.265),
+        new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map }),
       );
       m.position.z = 0.028;
       o.add(m);

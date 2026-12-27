@@ -305,7 +305,7 @@ function showName(dt) {
   let best = -1,
     z0 = -9;
   slots.forEach((o, i) => {
-    if (i === live.picked || o.s < 0.6) return;
+    if (i === live.picked || o.flip) return;
     W0.copy(o.p).applyMatrix4(root.matrixWorld);
     const q = W0.clone().project(camera);
     if (abs(q.x) > 0.9 || abs(q.y) > 0.86) return;
@@ -326,11 +326,11 @@ function label() {
   tag.style.opacity = on ? o.up : 0;
   if (!on) return;
   const q = W0.copy(o.p)
-      .add(v2.set(0, -CARD * o.s * 0.62, 0))
+      .add(v2.set(0, -CARD * o.s * 0.53, 0))
       .applyMatrix4(root.matrixWorld)
       .project(camera),
     w = tag.offsetWidth;
-  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${min(live.vh - 44, ((1 - q.y) / 2) * live.vh + 6)}px)`;
+  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${min(live.vh - 44, ((1 - q.y) / 2) * live.vh - 14)}px)`;
 }
 live.label = label;
 let noted = true;

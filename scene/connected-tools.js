@@ -1,7 +1,7 @@
 // Your tools should work as one: logos on slow orbits.
 import * as THREE from "three";
 import { live } from "./live";
-import { LOGOS } from "./logos";
+import { LOGOS, drawMark, logosReady } from "./logos";
 import {
   C,
   lite,
@@ -9,7 +9,6 @@ import {
   V,
   floor,
   PAL,
-  max,
   cos,
   sin,
   abs,
@@ -24,20 +23,19 @@ import { canvasTexture } from "./studio";
 import { mass, solve } from "./physics";
 import { instanced, chain, root } from "./sculpture";
 
-const KIND = ["#f6efe4", "#fbe9c4", "#fbdcd0", "#dcecdf", "#f9dce0", "#f3ebe0"].map(C),
-  ORB = lite
-    ? [
-        [7, 0.98],
-        [15, 1.62],
-      ]
+/* the rings: how many tiles, and how far out */
+const ORB = lite
+    ? [[innerHeight < 700 ? 6 : 7, 1.36]]
     : [
-        [8, 0.96],
-        [13, 1.44],
-        [19, 1.94],
-        [26, 2.42],
+        [8, 0.93],
+        [13, 1.6],
+        [19, 2.26],
       ],
+  WIDE = lite ? 1.47 : 1, // on phones the ring is wider than it is tall
+  HOLD = lite ? 5.2 : 9, // seconds before a tile turns over to the next tool
   SL = ORB.reduce((a, b) => a + b[0], 0),
-  CARD = lite ? 0.42 : 0.325;
+  CARD = lite ? (innerHeight < 700 ? 1.08 : 0.95) : 0.47,
+  THIN = 0.6; // flatter than the links of the chain, so a logo sits in the middle of its tile
 const slots = [];
 ORB.forEach(([n, r], k) => {
   for (let i = 0; i < n; i++)
@@ -49,52 +47,40 @@ ORB.forEach(([n, r], k) => {
       z: lite ? 0.1 - 0.25 * k : 0.35 - 0.26 * k,
       p: V(),
       s: 1,
-      x: 1,
       logo: 0,
+      flip: 0,
+      turn: 0,
       up: 0,
     });
 });
 slots.sort((a, b) => a.a - b.a);
+/* every place has a few tools of its own, and they take turns */
+slots.forEach((o, i) => {
+  o.deck = LOGOS.map((_, l) => l).slice(
+    floor((i * LOGOS.length) / SL),
+    floor(((i + 1) * LOGOS.length) / SL),
+  );
+  o.logo = o.deck[0];
+});
 const cards = instanced(chain.plain(CARD * 1.06), SL);
 cards.material = chain.satin;
 root.add(cards);
+cards.geometry.computeBoundingBox();
+const FRONT = cards.geometry.boundingBox.max.z * THIN + 0.006; // just clear of the tile's front, at any size
 document.getElementById("tools").innerHTML = LOGOS.map((l) => `<li>${l[0]}</li>`).join("");
-/* all logos on one sheet, drawn from their own outlines, in their own colour; very pale ones in ink */
+/* all logos on one sheet */
 const faces = (() => {
-  const CELL = lite ? 144 : 224,
+  const CELL = lite ? 192 : 224,
     A = 9,
     sheet = canvasTexture(CELL * A, CELL * 8, (g) => {
-      LOGOS.forEach(([name, , hex, d], i) => {
+      LOGOS.forEach(([name], i) => {
         g.save();
         g.translate((i % A) * CELL, floor(i / A) * CELL);
-        const lum = hex
-          ? 0.3 * parseInt(hex.slice(0, 2), 16) +
-            0.59 * parseInt(hex.slice(2, 4), 16) +
-            0.11 * parseInt(hex.slice(4), 16)
-          : 0;
-        g.fillStyle = hex && lum < 205 ? "#" + hex : PAL.ink;
-        if (d) {
-          const z = CELL * 0.62;
-          g.translate((CELL - z) / 2, (CELL - z) / 2);
-          g.scale(z / 24, z / 24);
-          g.fill(new Path2D(d));
-        } else {
-          const w = name.length > 9 && name.includes(" ") ? name.split(" ") : [name];
-          let z = CELL * 0.26;
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          do {
-            z -= 1;
-            g.font = `700 ${z}px 'Schibsted Grotesk',system-ui,sans-serif`;
-          } while (max(...w.map((x) => g.measureText(x).width)) > CELL * 0.84);
-          w.forEach((x, k) =>
-            g.fillText(x, CELL / 2, CELL / 2 + (k - (w.length - 1) / 2) * z * 1.1),
-          );
-        }
+        drawMark(g, name, CELL);
         g.restore();
       });
     });
-  document.fonts?.load("700 40px 'Schibsted Grotesk'").then(() => {
+  logosReady.then(() => {
     sheet.paint();
     sheet.needsUpdate = true;
     live.dirty = 3;
@@ -102,16 +88,16 @@ const faces = (() => {
   sheet.anisotropy = 8;
   sheet.generateMipmaps = true;
   const g = new THREE.PlaneGeometry(CARD * 0.985, CARD * 0.985);
-  const cell = new THREE.InstancedBufferAttribute(new Float32Array(SL * 3), 3);
+  const cell = new THREE.InstancedBufferAttribute(new Float32Array(SL), 1);
   cell.setUsage(THREE.DynamicDrawUsage);
   g.setAttribute("iCell", cell);
   const m = new THREE.ShaderMaterial({
     transparent: true,
     uniforms: { uMap: { value: sheet } },
     vertexShader:
-      "attribute vec3 iCell; varying vec2 vU; varying float vF; void main(){ vU=(vec2(mod(iCell.x,9.),7.-floor(iCell.x/9.))+uv)/vec2(9.,8.); vF=iCell.y; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
+      "attribute float iCell; varying vec2 vU; void main(){ vU=(vec2(mod(iCell,9.),7.-floor(iCell/9.))+uv)/vec2(9.,8.); gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.); }",
     fragmentShader:
-      "uniform sampler2D uMap; varying vec2 vU; varying float vF; void main(){ vec4 c=texture2D(uMap,vU); if(c.a<.02) discard; gl_FragColor=vec4(mix(c.rgb,vec3(1.),vF),c.a);\n#include <colorspace_fragment>\n}",
+      "uniform sampler2D uMap; varying vec2 vU; void main(){ vec4 c=texture2D(uMap,vU); if(c.a<.02) discard; gl_FragColor=c;\n#include <colorspace_fragment>\n}",
   });
   const o = new THREE.InstancedMesh(g, m, SL);
   o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -124,7 +110,8 @@ const faces = (() => {
 })();
 /* fine strands: each tool reaches in to its nearest neighbour, the innermost ones to the jelly */
 const webLines = (() => {
-  const pos = [],
+  const THREAD = C(PAL.gold),
+    pos = [],
     side = [],
     run = [],
     cc = [],
@@ -144,7 +131,7 @@ const webLines = (() => {
           }
         }
       });
-    const c = KIND[LOGOS[i % LOGOS.length][1]],
+    const c = THREAD,
       sd = V(-(B.y - A.y), B.x - A.x, 0).normalize(),
       base = pos.length / 3;
     for (let k = 0; k <= SG; k++)
@@ -183,39 +170,39 @@ const webLines = (() => {
     fragmentShader:
       "uniform float uTime,uShow; varying vec3 vR,vC; void main(){ float q=fract(vR.x*1.1-uTime*.16+vR.y), glow=smoothstep(.72,.9,q)*(1.-smoothstep(.9,1.,q)), x=1.-abs(vR.z), a=(smoothstep(0.,.9,x)*.6*smoothstep(0.,.6,x)+glow*smoothstep(0.,.5,x)*.75)*uShow; if(a<.004) discard; gl_FragColor=vec4(mix(vC,vec3(1.,.36,.1),glow*.5),a);\n#include <colorspace_fragment>\n}",
   });
-  const o = new THREE.Mesh(g, m);
+  const o = new THREE.Mesh(g, m),
+    ring = new THREE.Group();
   o.frustumCulled = false;
   o.renderOrder = 1;
-  root.add(o);
+  ring.scale.x = WIDE;
+  root.add(ring.add(o));
   return o;
 })();
 live.picked = -1;
 const turnOf = (t) => -t * 0.026;
-/* where every tool is right now; on phones a few at a time, turning over to the next */
+/* where every tool is right now; a tile keeps its face until it has turned edge-on, and comes round with the next one */
+let last9 = -9;
 function orbits(t) {
-  const w = turnOf(t);
+  const w = turnOf(t),
+    fresh = abs(t - last9) > 0.5; // nobody was looking: no need to turn
+  last9 = t;
   slots.forEach((o, i) => {
-    const a = o.a + w;
-    let logo = i % LOGOS.length,
-      x = 1;
-    if (SL < LOGOS.length) {
-      const sets = LOGOS.length / SL,
-        u = t / 5.2 + hash(i * 1.7),
-        n = floor(u),
-        e = u - n;
-      logo = (i * sets + (n % sets)) % LOGOS.length;
-      if (live.picked == i) {
-        logo = o.logo;
-      } else x = smooth(min(e, 1 - e) * 14);
+    const a = o.a + w,
+      due = o.deck[calm ? 0 : floor(t / HOLD + hash(i * 1.7)) % o.deck.length];
+    if (fresh) {
+      o.logo = due;
+      o.flip = 0;
+    } else if (o.flip || (due !== o.logo && live.picked != i && o.up < 0.02)) {
+      o.flip = min(1, o.flip + live.step / 0.7);
+      if (o.flip >= 0.5) o.logo = due;
+      if (o.flip >= 1) o.flip = 0;
     }
-    o.logo = logo;
-    o.x = 1;
-    const pop9 = x;
+    o.turn = (smooth(o.flip) - (o.flip >= 0.5 ? 1 : 0)) * PI;
     o.up += ((live.picked == i ? 1 : 0) - o.up) * min(1, live.step * 7 + (calm ? 1 : 0));
-    o.b.set(cos(a) * o.r, sin(a) * o.r, o.z + 0.03 * sin(t * 0.6 + i));
-    o.v9 = [cos(a) * o.r * 0.72, sin(a) * o.r * 0.72];
+    o.b.set(cos(a) * o.r * WIDE, sin(a) * o.r, o.z + 0.03 * sin(t * 0.6 + i));
+    o.v9 = [o.b.x * 0.72, o.b.y * 0.72];
     o.free = 1 - o.up;
-    o.s = (1 + o.up * (lite ? 0.9 : 1.15)) * pop9;
+    o.s = 1 + o.up * (lite ? 0.15 : 0.6);
   });
   solve(slots, SL, { K: 17, C: 4.2, hit: 0.01, lim: 0.34, sweep: 0.14 });
   slots.forEach((o) => {
@@ -223,4 +210,4 @@ function orbits(t) {
   });
 }
 
-export { KIND, ORB, SL, CARD, slots, cards, faces, webLines, turnOf, orbits };
+export { ORB, SL, CARD, THIN, FRONT, slots, cards, faces, webLines, turnOf, orbits };

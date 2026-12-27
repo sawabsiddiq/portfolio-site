@@ -67,7 +67,7 @@ import {
   meetingOff,
   look,
 } from "./together";
-import { slots, SL, CARD, orbits, cards, faces, webLines, turnOf } from "./connected-tools";
+import { slots, SL, THIN, FRONT, orbits, cards, faces, webLines, turnOf } from "./connected-tools";
 import { win8, WW, WH, oldForm } from "./browser";
 import {
   cG,
@@ -111,6 +111,8 @@ Object.assign(BODIES, {
   10: map10,
   11: chip11,
 });
+const COLS = lite ? 4 : 8, // how the tools line up when they become the old form
+  turn9 = new THREE.Quaternion();
 const v1 = V(),
   v2 = V();
 live.v1 = v1;
@@ -412,8 +414,8 @@ function later(t, f, n, m, tall) {
         e = smooth((0.48 - f) / 0.07);
       }
       if (n == 2 && f > 0 && m == 7) {
-        const cx = ((i % 11) + 0.5) / 11,
-          cy = (floor(i / 11) + 0.5) / (SL / 11),
+        const cx = ((i % COLS) + 0.5) / COLS,
+          cy = (floor(i / COLS) + 0.5) / Math.ceil(SL / COLS),
           q = smooth(f * 2 - 0.5 * cx - 0.5 * cy),
           w = sin(q * PI);
         P.lerp(v2.set((cx - 0.5) * WW, (0.5 - cy) * WH, 0.03), q);
@@ -422,13 +424,12 @@ function later(t, f, n, m, tall) {
         z = mix(1, 0.12, q);
         e = 1 - smooth((q - 0.72) / 0.28);
       }
+      if (o.turn) Q.multiply(turn9.setFromAxisAngle(Y, o.turn));
       const sc = max(0.0001, o.s * e);
-      cards.setMatrixAt(i, M.compose(P, Q, S.set(sc * max(0.001, o.x), sc, sc * z)));
-      cards.tint.array[i * 4 + 3] = 0;
-      P.addScaledVector(v2.set(0, 0, 1).applyQuaternion(Q), CARD * 0.172 * sc * z);
-      faces.setMatrixAt(i, M.compose(P, Q, S.set(sc * max(0.001, o.x), sc, sc)));
-      faces.cell.array[i * 3] = o.logo;
-      faces.cell.array[i * 3 + 1] = live.picked >= 0 && live.picked != i ? 0.45 * (1 - o.up) : 0;
+      cards.setMatrixAt(i, M.compose(P, Q, S.set(sc, sc, sc * z * THIN)));
+      P.addScaledVector(v2.set(0, 0, 1).applyQuaternion(Q), FRONT * sc * z);
+      faces.setMatrixAt(i, M.compose(P, Q, S.set(sc, sc, sc)));
+      faces.cell.array[i] = o.logo;
     });
     cards.instanceMatrix.needsUpdate =
       faces.instanceMatrix.needsUpdate =

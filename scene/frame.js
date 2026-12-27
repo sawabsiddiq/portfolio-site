@@ -71,6 +71,9 @@ function draw() {
   lens.look();
   bigView();
   renderer.render(scene, camera);
+  /* drawing shadows marks every moving part as already sent for the next frame too; when that frame has
+     no shadows, the tiles would stay one step behind their logos */
+  renderer.info.render.frame++;
   bigDone();
   live.label();
 }
