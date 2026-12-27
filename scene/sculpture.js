@@ -799,8 +799,8 @@ const air9 = [...Array(LOOSE)].map(() => ({ ...mass(0.36), p: V(), n: -1, a: 9 }
 function drift(f, tall) {
   const leave = smooth(f * 3);
   JM.uSort.value = 1 - leave;
-  loose.forEach((o) => (o.visible = leave < 0.86));
-  if (leave >= 0.86) return;
+  loose.forEach((o) => (o.visible = f < 0.62));
+  if (f >= 0.62) return;
   const X9 = cycle(),
     now = floor(X9),
     u = X9 - now;
@@ -877,11 +877,15 @@ function drift(f, tall) {
       a3 = hash(i + 0.87),
       g = o.a <= 0 ? smooth((u - GRAB) / 0.09) : 0;
     P.copy(o.out);
+    /* they fly along with the chain and end up in the phone's frame too */
+    const fly = smooth((f - 0.04 - 0.008 * i) / 0.42),
+      edge = live.rim((i + 0.5) / LOOSE);
     if (g > 0) P.lerp(held9, g);
     else {
       if (tall) P.y = min(P.y, live.inTop - 0.14);
       else P.x = max(P.x, -live.inLeft + 0.3);
     }
+    P.lerp(v3.set(edge.x, edge.y, 0.02), fly);
     Q.setFromEuler(
       E.set(
         0.35 * sin(live.heroT * 0.31 + a2 * 9),
@@ -902,7 +906,17 @@ function drift(f, tall) {
       M.compose(
         P,
         Q,
-        S.setScalar(max(0.0001, o.size * born * gone * (1 - leave) * mix(1, 0.92, g))),
+        S.setScalar(
+          max(
+            0.0001,
+            o.size *
+              born *
+              gone *
+              mix(1, 0.4, fly) *
+              (1 - smooth((f - 0.5) / 0.1)) *
+              mix(1, 0.92, g),
+          ),
+        ),
       ),
     );
     col.copy(APP[kd]).lerp(PAPER, soft * 0.45);

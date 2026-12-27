@@ -259,7 +259,7 @@ const bubble7 = [],
           }
           o.position.y = BY + 0.05 * v;
           o.position.z = 0.1 + 0.05 * v + z;
-          o.scale.setScalar(max(0.001, on * (1 + 0.07 * v)));
+          o.scale.setScalar(max(0.001, smooth((on - 0.1) * 2.6) * (1 + 0.07 * v)));
         });
       },
     };

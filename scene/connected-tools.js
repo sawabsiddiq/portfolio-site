@@ -39,7 +39,7 @@ let WIDE = 1, // the ring of large tiles is wider than it is tall
   CARD = 0,
   GROW = 0.6, // how much the named tile grows
   PULL = 0.72, // how far the named tile comes in towards the middle
-  GRID = 8, // how they line up when they become the old form
+  TILE = 1, // the full width of a tile
   FRONT = 0; // just clear of the tile's front, at any size
 const slots = [];
 /* phones: all tools in four rings, shaped like the space they have, in units of 100 pixels. Only the innermost six are in view at
@@ -57,7 +57,6 @@ function placeAll(w, h) {
   HOLD = 1e9;
   PULL = 1.04;
   GROW = 0.16;
-  GRID = 8;
   SL = LOGOS.length;
   slots.length = 0;
   const x0 = ball + CARD / 2 + 0.05,
@@ -106,7 +105,6 @@ function placeAll(w, h) {
   });
   live.six = { x: x0 + CARD / 2, y: y0 + CARD / 2 };
   live.all = { x: hw, y: hh };
-  slots.sort((a, b) => b.at[1] - a.at[1]); // row by row, as they line up in the old form
 }
 function placeTiles(few, short) {
   const rings = few ? [[short ? 6 : 7, short ? 1.2 : 1.36]] : RINGS;
@@ -116,7 +114,6 @@ function placeTiles(few, short) {
   HOLD = few ? 5.2 : 9;
   CARD = few ? (short ? 1.08 : 0.95) : 0.47;
   GROW = few ? 0.15 : 0.6;
-  GRID = few ? 4 : 8;
   SL = rings.reduce((a, b) => a + b[0], 0);
   slots.length = 0;
   rings.forEach(([n, r], k) => {
@@ -285,6 +282,7 @@ function layTools(tall, w, h) {
     tile.setAttribute("iTint", cards.tint);
     tile.computeBoundingBox();
     FRONT = tile.boundingBox.max.z * THIN + 0.006;
+    TILE = tile.boundingBox.max.x * 2;
     face.setAttribute("iCell", faces.cell);
     cards.geometry = tile;
     faces.geometry = face;
@@ -302,6 +300,29 @@ function layTools(tall, w, h) {
 }
 /* phones: they only sway a little, the scroll does the moving */
 const turnOf = (t) => (phone ? 0.022 * sin(t * 0.4) : -t * 0.026);
+/* the tools become the browser window: an even grid with its outline, where nobody has to cross anybody else's way.
+   `icons` are the places in the window where a logo stays; the tiles closest to them take them */
+function lineUp(w, h, icons) {
+  const rows = SL > 50 ? 6 : SL > 20 ? 5 : 2,
+    full = Math.ceil(SL / rows),
+    order = [...slots].sort((a, b) => b.p.y - a.p.y);
+  for (let r = 0; r < rows; r++) {
+    const row = order.slice(r * full, (r + 1) * full).sort((a, b) => a.p.x - b.p.x);
+    row.forEach((o, c) => {
+      const u = (c + 0.5) / row.length,
+        v = (r + 0.5) / rows;
+      o.cell = { u, v, x: (u - 0.5) * w, y: (0.5 - v) * h, w: w / row.length, h: h / rows };
+      o.icon = -1;
+    });
+  }
+  icons.forEach((q, k) => {
+    const free = slots.filter((o) => o.icon < 0);
+    if (!free.length) return;
+    const d = (o) => Math.hypot(o.cell.x - q.x, o.cell.y - q.y);
+    free.reduce((a, b) => (d(b) < d(a) ? b : a)).icon = k;
+  });
+}
+live.hold = false; // on their way into the window: no tile turns over
 /* where every tool is right now; a tile keeps its face until it has turned edge-on, and comes round with the next one */
 let last9 = -9;
 function orbits(t) {
@@ -317,7 +338,7 @@ function orbits(t) {
     if (fresh) {
       o.logo = due;
       o.flip = 0;
-    } else if (o.flip || (due !== o.logo && live.picked != i && o.up < 0.02)) {
+    } else if (o.flip || (due !== o.logo && live.picked != i && o.up < 0.02 && !live.hold)) {
       o.flip = min(1, o.flip + live.step / 0.7);
       if (o.flip >= 0.5) o.logo = due;
       if (o.flip >= 1) o.flip = 0;
@@ -351,4 +372,18 @@ function orbits(t) {
   });
 }
 
-export { SL, CARD, GRID, THIN, FRONT, layTools, slots, cards, faces, webLines, turnOf, orbits };
+export {
+  SL,
+  CARD,
+  TILE,
+  lineUp,
+  THIN,
+  FRONT,
+  layTools,
+  slots,
+  cards,
+  faces,
+  webLines,
+  turnOf,
+  orbits,
+};

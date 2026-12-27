@@ -46,6 +46,7 @@ const FLOOR14 = -0.98,
       pieces[id].late = 0.2 * (1 - (r + 0.5) / rows) + 0.004 * (j % 5);
     });
   }
+  const Q0 = V();
   let base, bricks, words, papers;
   const make = inSteps(g, [
     () => {
@@ -126,6 +127,18 @@ const FLOOR14 = -0.98,
           P.lerpVectors(q.from, P, e);
           P.z += 0.45 * sin(e * PI);
           s = smooth(u * 7);
+        } else if (leave && m == 5) {
+          /* the stacks go to the table and turn into the people round it */
+          const e = smooth((f - 0.06 - 0.018 * (9 - q.row)) / 0.4),
+            to = acts[14].seats[floor((q.k * 4) / COLS)];
+          Q0.set(
+            to.x + 0.3 * (((i * 0.37) % 1) - 0.5),
+            to.y - 0.3 + 0.5 * (((i * 0.61) % 1) - 0.5),
+            to.z + 0.1,
+          );
+          P.lerp(Q0, e);
+          P.y += 0.3 * sin(e * PI);
+          s = mix(1, 0.7, e) * (1 - smooth((e - 0.9) / 0.1));
         } else if (leave) s = 1 - smooth((f - 0.05 - 0.028 * (9 - q.row)) / 0.2);
         else if (f > 0) s = smooth((f - 0.62 - 0.02 * q.row) / 0.16);
         Q.identity();

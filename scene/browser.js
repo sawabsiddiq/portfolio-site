@@ -3,11 +3,14 @@ import * as THREE from "three";
 import { lite, floor, V, C, PI, tok, fract, max, smooth, hash, sin } from "./helpers";
 import { part, box, ext, roundRect, cyl, add, build, STUDIO, poly } from "./material";
 import { TW, TH } from "./tiles";
+import { LOGOS } from "./logos";
+import { faces } from "./connected-tools";
 import { N, root, instanced, Q, Z, P, M, S } from "./sculpture";
 
 /* eight: a tired old form in a browser window, and the extension that fills it in */
 const WW = 3.1,
   WH = 2.16,
+  ICON = 0.135,
   win8 = [],
   NCOL = lite ? 6 : 8;
 {
@@ -69,6 +72,16 @@ const oldForm = (() => {
     slabR("linen", 1.75, 0.13, -0.02, T - 0.17, 0.065, 0.034),
     slabR("groove", 0.62, 0.026, -0.5, T - 0.17, 0.013, 0.05, 0.006),
   );
+  /* eight tools stay in the window as small icons: at the start of the menu's items and of the table's rows */
+  const icons = [
+    ...[0, 1, 2, 3, 4].map((i) => ({ x: L + 0.145, y: T - 0.48 - i * 0.23 })),
+    ...[0, 1, 2].map((q) => ({ x: L + 0.645, y: T - 1.475 - q * 0.18 })),
+  ];
+  icons.forEach(({ x, y }) =>
+    fix.push(
+      part(ext(roundRect(ICON, ICON, 0.035), 0.01, 0.004, 2, 8).translate(x, y, 0.042), "linen"),
+    ),
+  );
   /* the side menu: five items, one of them open */
   fix.push(slabR("back", 0.52, WH - 0.42, L + 0.32, -0.15, 0.07));
   for (let i = 0; i < 5; i++)
@@ -78,7 +91,7 @@ const oldForm = (() => {
         i == 1 ? "ink" : "groove",
         [0.26, 0.3, 0.22, 0.28, 0.24][i],
         0.032,
-        L + 0.15 + [0.26, 0.3, 0.22, 0.28, 0.24][i] / 2,
+        L + 0.24 + [0.26, 0.3, 0.22, 0.28, 0.24][i] / 2,
         T - 0.48 - i * 0.23,
         0.016,
         0.05,
@@ -130,6 +143,19 @@ const oldForm = (() => {
   const slab = instanced(build([part(box(1, 1, 1, 0.02, 1), "tint")]), fields.length * 2);
   slab.castShadow = false;
   g.add(slab);
+  const face = new THREE.PlaneGeometry(1, 1),
+    cell = new THREE.InstancedBufferAttribute(new Float32Array(icons.length), 1),
+    marks = new THREE.InstancedMesh(face, faces.material, icons.length);
+  face.setAttribute("iCell", cell);
+  marks.frustumCulled = false;
+  marks.renderOrder = 4;
+  g.add(marks);
+  g.icons = icons;
+  icons.forEach((q, k) => {
+    q.z = 0.062; // the front of its small plate
+    q.logo = (k * 9 + 2) % LOGOS.length;
+    q.on = 1;
+  });
   /* the extension: a small block with a tab, pushed into the toolbar */
   const sh = new THREE.Shape();
   sh.moveTo(-0.075, -0.075);
@@ -188,7 +214,16 @@ const oldForm = (() => {
     G0 = C("#efe6d8"),
     at0 = V();
   g.visible = false;
-  g.update = (t, on) => {
+  /* on: how far the cursor and the extension are in; from: where the extension comes from */
+  g.update = (t, on, from) => {
+    icons.forEach((q, k) => {
+      cell.array[k] = q.logo;
+      marks.setMatrixAt(
+        k,
+        M.compose(P.set(q.x, q.y, q.z), Q.identity(), S.setScalar(q.on ? ICON * 1.12 : 1e-4)),
+      );
+    });
+    marks.instanceMatrix.needsUpdate = cell.needsUpdate = true;
     const u = fract(t * 0.052 + 0.62);
     curve.getPointAt(u, at0);
     cursor.position.copy(at0);
@@ -211,12 +246,16 @@ const oldForm = (() => {
       A.set([c.r, c.g, c.b, hot * 0.97], i * 8 + 4);
     });
     slab.instanceMatrix.needsUpdate = slab.tint.needsUpdate = true;
-    const drop = smooth(on * 2.2 - 1.2);
-    plug.position.set(WW / 2 - 0.26, T - 0.175 + (1 - drop) * 0.7, 0.045 + (1 - drop) * 0.5);
+    /* the pearl hands it over: it comes out from behind it and clicks into the toolbar */
+    const drop = from ? smooth(on * 1.4) : 1;
+    plug.visible = drop > 0.01;
+    plug.position.set(WW / 2 - 0.26, T - 0.175, 0.045);
+    if (from) plug.position.lerp(at0.copy(from), 1 - drop);
+    plug.position.z += 0.35 * sin(drop * PI);
     plug.rotation.z = (1 - drop) * -1.2;
-    plug.scale.setScalar(0.8 + 0.06 * sin(t * 1.3) * 0);
+    plug.scale.setScalar(0.8);
   };
   return g;
 })();
 
-export { WW, WH, win8, oldForm };
+export { WW, WH, ICON, win8, oldForm };
