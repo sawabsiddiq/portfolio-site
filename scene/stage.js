@@ -61,11 +61,12 @@ const upright = matchMedia("(max-aspect-ratio: 1/1)"); // phones, the same line 
 const REACH = 0.8, // of the screen, as in home.css
   LOW = 0.08,
   MOST = 0.42, // the object's largest share of the screen
-  LEAST = ORDER.map((id, n) => (n == 0 ? 0.26 : id > 11 ? 0.19 : 0.22)), // and its smallest, before the words have to scroll
+  LEAST = ORDER.map((id, n) => (n == 0 ? 0.26 : id == 6 ? 0.18 : id > 11 ? 0.19 : 0.22)), // and its smallest, before the words have to scroll
   OPEN = 0.26,
   /* it moves a little from side to side as it goes along with the reader: -1 left, 1 right */
   SIDE = { 8: 0.5, 9: -0.4, 11: 0.4, 7: 0.3, 12: -0.5, 14: 0.4, 6: -0.4 },
   TOOLS = ORDER.indexOf(2),
+  TURN = 0.2, // of the screen: the tools start to change this long before the end of their section
   places = []; // the object's place in each section, in pixels of the screen
 live.base = 1; // the height of the screen with the browser's bars showing: it never changes while scrolling
 live.safe = 0;
@@ -170,9 +171,16 @@ function measureTall(y, end) {
     gap = live.base < 700 ? 32 : 40;
   sections.forEach((s, i) => {
     const top = s.getBoundingClientRect().top + y,
-      d = s.firstElementChild.offsetHeight,
+      box = s.firstElementChild,
+      /* the tools' words stand in a longer box, so that their heading can stay until the next one is there */
+      more = i == TOOLS ? parseFloat(getComputedStyle(box, "::after").height) || 0 : 0,
+      d = box.offsetHeight - more,
       /* some sections stay longer than their words: there is something to watch */
-      stay = s.clientHeight - parseFloat(getComputedStyle(s).paddingBottom) - d,
+      stay =
+        s.clientHeight -
+        parseFloat(getComputedStyle(s).paddingBottom) -
+        d -
+        (more ? TURN * live.base : 0),
       t = min(start + d + gap, low() - LEAST[i] * live.base);
     places[i] = { l: 10, r: live.vw - 10, t, b: min(low(), t + MOST * live.base) };
     from[i] = clamp(top - start, 0, end);

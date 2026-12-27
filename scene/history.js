@@ -96,9 +96,12 @@ const FLOOR = -0.98,
         const z = apart
           ? 1 - smooth((f - 0.12) / 0.34)
           : n != 12 && f > 0
-            ? smooth((f - 0.48 - 0.08 * i) / 0.34)
+            ? smooth((f - (n == 3 ? 0.3 : 0.48) - 0.08 * i) / 0.34)
             : smooth(on * 1.4 - 0.4 * i);
         b.visible = z > 0.004;
+        /* after the conversation, each block grows where a chair stood */
+        b.position.x =
+          BLOCKS12[i].x + (n == 3 ? (i ? 0.45 : -0.45) * (1 - smooth((f - 0.36) / 0.4)) : 0);
         b.scale.set(1, max(0.001, z), 1);
         b.label.material.opacity = apart ? 1 - smooth(f / 0.1) : 1;
       });

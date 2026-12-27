@@ -597,7 +597,7 @@
     section:first-child {
       display: block;
       min-height: 0;
-      padding: 0 20px min(38svh, 300px);
+      padding: 0 20px min(38svh, 230px);
     }
     section:last-child {
       padding-bottom: 0;
@@ -608,13 +608,31 @@
       height: auto;
     }
     .talk::after,
-    .zoom::after {
+    .zoom > div::after {
       content: "";
       display: block;
       height: 80svh;
     }
-    .zoom::after {
+    .zoom > div::after {
       height: 110svh;
+    }
+    /* the heading stays while the tools zoom out and turn into the next shape, until the next heading is in view */
+    .zoom {
+      padding-bottom: 120px;
+    }
+    .zoom h2 {
+      position: sticky;
+      top: var(--start);
+      z-index: 1;
+      background: var(--white);
+      box-shadow: 0 -40px 0 var(--white);
+    }
+    .zoom h2::after {
+      content: "";
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 20px;
+      background: linear-gradient(var(--white), transparent);
     }
     section > div,
     section:first-child > div {

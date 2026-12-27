@@ -339,6 +339,7 @@ const setI = (o, i, c, heat = 0) => {
     a.forEach((o) => {
       o.instanceMatrix.needsUpdate = o.tint.needsUpdate = true;
     });
+live.rim = (u) => RIM8.at(u);
 const acts = {};
 /* a small part of the old object becomes a part of the new one: a message a candidate card, a card a place on the map, and so on.
    Both travel the same line and change places halfway. */
@@ -353,7 +354,7 @@ function carry(id, k) {
   const lead = id == n,
     o = hands[lead ? m : n]?.[k];
   if (!HANDS[n] || !HANDS[m] || k >= min(HANDS[n], HANDS[m]) || !o)
-    return lead ? 1 - smooth(f * 2.8) : smooth(f * 2.8 - 1.8);
+    return lead ? 1 - smooth(m == 2 ? (f - 0.2) / 0.2 : f * 2.8) : smooth(f * 2.8 - 1.8);
   const q = smooth((f - 0.22 - 0.025 * (n == 1 ? k % 5 : k)) / 0.42),
     w = sin(q * PI);
   if (lead) P.lerp(o, q);
@@ -583,6 +584,8 @@ function carry(id, k) {
   const sc = [0, 0, 0, 0, 0],
     B9 = sc.map(() => mass(0.3, 1.1));
   let was = 0;
+  const top9 = new THREE.Group(); // what stands on the plate, and moves with it
+  g.add(top9);
   const stairs = [0, 1, 2, 3, 4].map((k) => {
       const h = stepH(k),
         o = add(
@@ -590,7 +593,7 @@ function carry(id, k) {
             part(box(STEP * 0.965, h, SDEP, 0.045, 5).translate(0, h / 2, 0), "step" + "ABCDE"[k]),
           ]),
           STUDIO,
-          g,
+          top9,
         );
       o.position.set((k - 2) * STEP, SBOT, 0);
       return o;
@@ -603,7 +606,7 @@ function carry(id, k) {
         ),
       ]),
       STUDIO,
-      g,
+      top9,
     );
   plinth.position.y = SBOT - 0.075;
   const won = add(
@@ -617,6 +620,7 @@ function carry(id, k) {
   );
   acts[9] = {
     g,
+    ride: top9,
     update(t, on) {
       stairs.forEach((o, k) => {
         const v = smooth(on * 1.7 - 0.14 * k);
@@ -1052,7 +1056,8 @@ function carry(id, k) {
       }),
     );
   sheet.castShadow = sheet.receiveShadow = true;
-  g.add(sheet);
+  const top10 = new THREE.Group();
+  g.add(top10.add(sheet));
   let open9 = -1;
   const unfold = (k) => {
     if (abs(k - open9) < 1e-4) return;
@@ -1087,11 +1092,12 @@ function carry(id, k) {
   unfold(1);
   acts[10] = {
     g,
+    ride: top10,
     at,
     update(t, on) {
       const mess = w4[0];
       unfold(calm ? 1 : mix(KFLAT, 1, smooth(on * 1.05)));
-      sheet.material.opacity = calm ? 1 : smooth(on * 2.6);
+      sheet.material.opacity = calm ? 1 : smooth(on * 6);
       sheet.visible = on > 0.01;
       on *= calm ? 1 : smooth((on - 0.8) / 0.2);
       curve.getPointAt(fract(t * 0.022), at);
@@ -1146,7 +1152,8 @@ function carry(id, k) {
   const SEG = lite ? 14 : 22,
     tr = instanced(build([part(box(1, 0.012, 0.034, 0.004, 1), "tint")]), SEG * 10),
     doc = instanced(build(docGeo().map((q) => q.rotateX(-PI / 2 + 0.5))), 12);
-  g.add(tr, doc);
+  const top11 = new THREE.Group();
+  g.add(top11.add(tr), doc);
   const board = (() => {
     const L = [],
       flat = (w, r, h, y, f) =>
@@ -1190,7 +1197,7 @@ function carry(id, k) {
             "linen",
           ),
         );
-    return add(build(L), STUDIO, g);
+    return add(build(L), STUDIO, top11);
   })();
   const a = V(),
     b = V(),
@@ -1198,6 +1205,7 @@ function carry(id, k) {
     B9 = [...Array(12)].map(() => mass(0.17));
   acts[11] = {
     g,
+    ride: top11,
     update(t, on) {
       {
         const v = smooth(on * 1.6);

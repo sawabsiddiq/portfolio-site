@@ -24,6 +24,7 @@ import { JM } from "./orb";
 import { solve } from "./physics";
 import {
   QE,
+  X,
   Z,
   HOME,
   CORE,
@@ -69,8 +70,9 @@ import {
 } from "./together";
 import {
   slots,
-  SL,
-  GRID,
+  CARD,
+  TILE,
+  lineUp,
   THIN,
   FRONT,
   orbits,
@@ -79,7 +81,7 @@ import {
   webLines,
   turnOf,
 } from "./connected-tools";
-import { win8, WW, WH, oldForm } from "./browser";
+import { win8, WW, WH, ICON, oldForm } from "./browser";
 import {
   cG,
   phone8,
@@ -274,11 +276,43 @@ const slab9 = (() => {
   return m;
 })();
 for (const k in BODY9) BODY9[k][8] = C(BODY9[k][8]);
+/* what lies on that body rides along with it, so the old picture stays until the new one is there and no bare board ever travels */
+const R9 = new THREE.Matrix4(),
+  R8 = new THREE.Matrix4(),
+  poseOf = (id, o) =>
+    o.compose(v1.fromArray(BODY9[id]), BODY9[id][3] ? FLAT0 : QI0, v2.set(1, 1, 1));
+function ride(g, id, n, m, f) {
+  g.matrixAutoUpdate = false;
+  if (f <= 0 || f >= 1 || !BODY9[n] || !BODY9[m]) return void g.matrix.identity();
+  const A = BODY9[n],
+    B = BODY9[m],
+    own = BODY9[id],
+    other = id == n ? B : A,
+    q = smooth((f - 0.3) / 0.4),
+    away = id == n ? q : 1 - q,
+    /* clear of the other shape's rounder corners */
+    fit = 1 - 0.22 * away * min(1, (2 * other[7]) / min(other[4], other[5]));
+  place9(A, B, q, n, R9);
+  R9.scale(v1.set((mix(A[4], B[4], q) / own[4]) * fit, (mix(A[5], B[5], q) / own[5]) * fit, 1));
+  g.matrix.multiplyMatrices(R9, poseOf(id, R8).invert());
+}
+const p9 = V(),
+  q9 = new THREE.Quaternion();
+function place9(A, B, q, n, o) {
+  const at = (k) => mix(A[k], B[k], q);
+  p9.set(
+    at(0),
+    at(1) + (A[3] != B[3] ? 0.25 : 0.12) * sin(q * PI),
+    at(2) - (n == 5 ? 1.15 : 0.25) * sin(q * PI),
+  );
+  q9.copy(A[3] ? FLAT0 : QI0).slerp(B[3] ? FLAT0 : QI0, q);
+  return o.compose(p9, q9, v2.set(1, 1, 1));
+}
 function pour(n, m, f) {
   const A = n == 0 && m != 8 ? BODY9[2] : BODY9[n],
     B = BODY9[m],
     v =
-      A && B && !(n == 1 && m == 2)
+      A && B && !(n == 1 && m == 2) && !(n == 2 && m == 7) // the tools make the window themselves
         ? smooth((f - 0.16) / 0.14) * (1 - smooth((f - 0.74) / 0.16))
         : 0;
   slab9.visible = v > 0.01;
@@ -286,17 +320,52 @@ function pour(n, m, f) {
   const q = smooth((f - 0.3) / 0.4),
     at = (k) => mix(A[k], B[k], q),
     z = mix(0.94, 1, v);
-  slab9.position.set(
-    at(0),
-    at(1) + (A[3] != B[3] ? 0.25 : 0.12) * sin(q * PI),
-    at(2) - (n == 5 ? 1.15 : 0.25) * sin(q * PI),
-  );
+  place9(A, B, q, n, R9);
+  slab9.position.copy(p9);
+  slab9.quaternion.copy(q9);
   slab9.receiveShadow = n != 2;
-  slab9.quaternion.copy(A[3] ? FLAT0 : QI0).slerp(B[3] ? FLAT0 : QI0, q);
   slab9.fit(at(4) * z, at(5) * z, max(0.004, at(6) * v), min(at(7), at(4) / 2, at(5) / 2) * z);
   slab9.material.color.lerpColors(A[8], B[8], q);
 }
-let paired = false;
+/* one tool on its way into the window. It moves to its cell and closes up with the others into one surface; then it turns over like
+   a sign on a departure board and shows its piece of the window, or settles as a small icon and stays */
+const settle = (o, f) => smooth((f - 0.62 - 0.14 * o.cell.v) / 0.18),
+  icon9 = V();
+function tileInto(o, i, f) {
+  const c = o.cell,
+    q = smooth((f - 0.08 - 0.05 * c.u) / 0.42),
+    shut = smooth((f - 0.44) / 0.12),
+    over = o.icon < 0 ? smooth((f - 0.6 - 0.2 * c.v - 0.06 * c.u) / 0.12) : 0,
+    home = o.icon < 0 ? 0 : settle(o, f),
+    part9 = mix(0.88, 1.01, shut), // how much of its cell a tile fills
+    live9 = o.icon >= 0 ? oldForm.icons[o.icon] : null;
+  let w = mix(TILE * o.s, c.w * part9, q),
+    h = mix(TILE * o.s, c.h * part9, q),
+    thick = mix(o.s, 0.35, shut);
+  P.copy(o.p).lerp(v2.set(c.x, c.y, 0.12), q);
+  P.z += 0.2 * sin(q * PI);
+  Q.identity();
+  if (live9) {
+    P.lerp(icon9.set(live9.x, live9.y, 0.045), home);
+    P.z += 0.12 * sin(home * PI);
+    w = mix(w, ICON, home);
+    h = mix(h, ICON, home);
+    thick = mix(thick, 0.06, home);
+  }
+  const mark = live9 ? mix(min(w, h) * 0.95, ICON * 1.12, home) : min(w, h) * 0.95,
+    gone = over >= 1 || home >= 1;
+  if (over > 0) Q.setFromAxisAngle(X, -over * PI * 0.5);
+  cards.setMatrixAt(
+    i,
+    M.compose(P, Q, gone ? S.setScalar(1e-4) : S.set(w / TILE, h / TILE, thick * THIN)),
+  );
+  P.addScaledVector(v2.set(0, 0, 1).applyQuaternion(Q), FRONT * thick + 0.002);
+  faces.setMatrixAt(i, M.compose(P, Q, S.setScalar(gone ? 1e-4 : mark / (CARD * 0.985))));
+  faces.cell.array[i] = o.logo;
+}
+let paired = false,
+  lined = false,
+  before = 0; // the shape of the last picture, to know from which side a change starts
 function later(t, f, n, m, tall) {
   CORE_AT[2][3] = live.hub;
   const k = smooth(f);
@@ -336,30 +405,71 @@ function later(t, f, n, m, tall) {
   chain.step9.forEach((o) => (o.visible = n == 0));
   chain.bead.visible = chain.hand.visible = n == 0;
   if (n == 0) deal(f);
+  const window9 = n == 2 && m == 7 && f > 0; // the tools are becoming the browser window
   const two = n == 2 ? 1 : m == 2 ? 1 : 0,
     in2 =
       n == 2
-        ? 1 - smooth(f * 2.2 - 0.2)
+        ? window9
+          ? 1
+          : 1 - smooth(f * 2.2 - 0.2)
         : m == 2
           ? n == 1 || n == 13
             ? smooth((f - 0.1) / 0.12)
             : smooth(f * 3 - 1.9)
           : 0;
+  live.hold = window9;
   if (two) orbits(t);
+  if (window9 && (!lined || slots[0].cell === undefined)) {
+    lined = true;
+    lineUp(WW, WH, oldForm.icons);
+    slots.forEach((o) => {
+      const q = oldForm.icons[o.icon];
+      if (!q) return;
+      /* going forwards the window takes over the logo that is there, going back the tile does */
+      if (before === 2) q.logo = o.logo;
+      else {
+        const twin = slots.find((k) => k.logo === q.logo); // no logo twice
+        if (twin) twin.logo = o.logo;
+        o.logo = q.logo;
+      }
+      o.flip = 0;
+    });
+  } else if (!window9) lined = false;
+  before = f > 0 ? before : n;
   if (!two) live.picked = -1;
   cards.visible = faces.visible = in2 > 0.004;
   webLines.visible = in2 > 0.01;
   if (webLines.visible) {
     webLines.rotation.z = turnOf(t);
     webLines.material.uniforms.uTime.value = t;
-    webLines.material.uniforms.uShow.value = n == 2 ? 1 - smooth(f * 4) : smooth(f * 4 - 3);
+    webLines.material.uniforms.uShow.value =
+      n == 2 ? 1 - smooth(f * (m == 7 ? 7 : 4)) : smooth(f * 4 - 3);
   }
-  const on8 = n == 7 ? 1 - smooth(f * 3) : m == 7 ? smooth(f * 2.6 - 1.6) : 0;
+  const on8 =
+    n == 7
+      ? 1 - smooth((f - 0.16) / 0.48)
+      : window9
+        ? smooth((f - 0.5) / 0.08)
+        : m == 7
+          ? smooth(f * 2.6 - 1.6)
+          : 0;
   oldForm.visible = on8 > 0.004;
   if (oldForm.visible) {
-    oldForm.position.z = 0.012 - (1 - on8) * 0.02;
-    oldForm.scale.set(1, 1, max(0.01, on8));
-    oldForm.update(t, on8);
+    /* its frame grows out from behind the tiles at the edge */
+    const z = window9 ? mix(0.95, 1, smooth((f - 0.52) / 0.12)) : 1;
+    ride(oldForm, 7, n, window9 ? 0 : m, f);
+    R9.makeScale(z, z, max(0.01, on8)).setPosition(0, 0, 0.012 - (1 - on8) * 0.02);
+    oldForm.matrix.multiply(R9);
+    oldForm.icons.forEach((q) => (q.on = 1));
+    if (window9)
+      slots.forEach((o) => {
+        if (o.icon >= 0) oldForm.icons[o.icon].on = settle(o, f) >= 1;
+      });
+    oldForm.update(
+      t,
+      window9 ? smooth((f - 0.78) / 0.2) : on8,
+      m == 7 && f > 0 ? core.position : null,
+    );
   }
   xf.n = n;
   xf.m = m;
@@ -374,10 +484,15 @@ function later(t, f, n, m, tall) {
               ? smooth((f - 0.68) / 0.08)
               : 0
           : n == id
-            ? 1 - smooth(f * 2.8)
+            ? a.ride && BODY9[m]
+              ? 1 - smooth((f - 0.08) / 0.46)
+              : 1 - smooth(f * 2.8)
             : m == id
-              ? smooth(f * 2.8 - 1.8)
+              ? a.ride && BODY9[n]
+                ? smooth((f - (m == 11 ? 0.24 : 0.36)) / 0.5)
+                : smooth(f * 2.8 - 1.8)
               : 0;
+    if (a.ride) ride(a.ride, +id, n, m, f);
     const part9 = on > 0.004 || (!!(HANDS[id] || a.stay) && (id == n || id == m) && f > 0);
     a.g.visible = part9;
     if (part9) a.update(t, on);
@@ -412,7 +527,12 @@ function later(t, f, n, m, tall) {
         n == 2
           ? 1
           : pad
-            ? smooth((f - 0.16 - 0.012 * (o.pad % 5)) / 0.12) * mix(0.4, 1, smooth((f - 0.3) / 0.4))
+            ? n == 13
+              ? /* each object on the table hands over to a tile of the same size */
+                smooth((f - 0.18 - 0.012 * o.pad) / 0.14) *
+                mix(live.tall ? 1 : 0.6, 1, smooth((f - 0.3) / 0.4))
+              : smooth((f - 0.16 - 0.012 * (o.pad % 5)) / 0.12) *
+                mix(0.4, 1, smooth((f - 0.3) / 0.4))
             : smooth((f - 0.52) / 0.07);
       P.copy(o.p);
       if (pad)
@@ -424,17 +544,7 @@ function later(t, f, n, m, tall) {
         P.multiplyScalar(mix(0.08, 1, smooth((0.45 - 0.03 * o.k - f) / 0.27 + 0.0)));
         e = smooth((0.48 - f) / 0.07);
       }
-      if (n == 2 && f > 0 && m == 7) {
-        const cx = ((i % GRID) + 0.5) / GRID,
-          cy = (floor(i / GRID) + 0.5) / Math.ceil(SL / GRID),
-          q = smooth(f * 2 - 0.5 * cx - 0.5 * cy),
-          w = sin(q * PI);
-        P.lerp(v2.set((cx - 0.5) * WW, (0.5 - cy) * WH, 0.03), q);
-        P.z += 0.7 * w;
-        Q.setFromAxisAngle(Y, -w * 0.3);
-        z = mix(1, 0.12, q);
-        e = 1 - smooth((q - 0.72) / 0.28);
-      }
+      if (window9) return tileInto(o, i, f);
       if (o.turn) Q.multiply(turn9.setFromAxisAngle(Y, o.turn));
       const sc = max(0.0001, o.s * e);
       cards.setMatrixAt(i, M.compose(P, Q, S.set(sc, sc, sc * z * THIN)));
@@ -450,8 +560,8 @@ function later(t, f, n, m, tall) {
   form8.slab =
     n == 0 && m == 8 ? smooth((f - 0.7) / 0.08) : n == 8 ? 1 - smooth((f - 0.24) / 0.12) : 0;
   form8.lit =
-    n == 0 && m == 8 ? smooth((f - 0.77) / 0.08) : n == 8 ? 1 - smooth((f - 0.2) / 0.1) : 0;
-  form8.talk = n == 0 ? smooth((f - 0.83) / 0.15) : 1;
+    n == 0 && m == 8 ? smooth((f - 0.7) / 0.08) : n == 8 ? 1 - smooth((f - 0.24) / 0.12) : 0;
+  form8.talk = n == 0 ? smooth((f - 0.56) / 0.3) : 1; // the first messages are there before the screen lights up
   /* the last links of the chain run in one after another, and the finished frame grows out of them */
   {
     const g = plates[0],
@@ -504,7 +614,12 @@ function later(t, f, n, m, tall) {
     pitch = mix(pitch, -0.42, to);
     yaw = mix(yaw, 0.12, to);
   }
-  const part5 = m == 5 ? smooth(f * 1.7 - 0.7) : n == 5 ? 1 - smooth(f * 1.9) : 0;
+  const part5 =
+    m == 5
+      ? smooth(n == 14 ? (f - 0.26) / 0.46 : f * 1.7 - 0.7)
+      : n == 5
+        ? 1 - smooth((f - 0.05) / 0.52)
+        : 0;
   {
     const L = [coreB];
     coreB.b.set(x, y, zc);
@@ -518,6 +633,13 @@ function later(t, f, n, m, tall) {
           str = sin(w * PI);
         /* they come to the table from outside, never out of the pearl */
         c.B.b.set(st.p.x * mix(1.25, 1, w), st.p.y - 0.35 * (1 - w) + 0.06 * str, st.p.z);
+        /* and they go behind the table as it stands up and becomes the message */
+        if (n == 5)
+          c.B.b.lerpVectors(
+            v2.set(p9.x + 0.5 * Math.sign(st.p.x), p9.y - 0.2, p9.z - 0.5),
+            st.p,
+            w,
+          );
         c.B.r = st.r * w;
         c.B.free = w;
         L.push(c.B);
@@ -542,7 +664,12 @@ function later(t, f, n, m, tall) {
       coreB.out.lerp(coreB.b, 1 - k);
     }
   }
-  const on3 = n == 3 ? 1 - smooth(f * 2.6) : m == 3 ? smooth(f * 2.6 - 1.6) : 0;
+  const on3 =
+    n == 3
+      ? 1 - smooth(m == 12 ? (f - 0.14) / 0.42 : f * 2.6)
+      : m == 3
+        ? smooth(n == 7 ? (f - 0.42) / 0.44 : f * 2.6 - 1.6)
+        : 0;
   if (on3 > 0.004) {
     /* they look at the knot, then at each other, in turn */
     const b = [0, 1, 2, 3].map((i) => max(0, 1 - abs(live.talk - i))),
@@ -580,7 +707,7 @@ function later(t, f, n, m, tall) {
     mate.m.update(
       t,
       smooth(on3 * 3 - 1),
-      SIZE3[1] * max(0.001, smooth(on3 * 1.6)),
+      SIZE3[1] * max(0.001, smooth(on3 * 3)),
       -mix(0.58, 0.82, c) * (1 - 0.2 * b[1]),
       d,
     );
@@ -635,7 +762,9 @@ function later(t, f, n, m, tall) {
     g.update(
       t,
       smooth(e * 3 - 2),
-      st.r * smooth(e * 1.6) * (1 + 0.015 * sin(t * 1.1 + i * 2)),
+      st.r *
+        (n == 5 ? mix(0.6, 1, w) * (w > 0.02 ? 1 : 0) : smooth(e * 1.6)) *
+        (1 + 0.015 * sin(t * 1.1 + i * 2)),
       back + glance(seat, t) * 0.42,
       -0.3,
     );
@@ -645,7 +774,7 @@ function later(t, f, n, m, tall) {
     body.rotation.y = back;
     body.scale.set(
       g.scale.x,
-      max(0.001, (g.scale.x * (g.position.y + 0.84)) / (4.6 * st.r)),
+      clamp((g.scale.x * (g.position.y + 0.84)) / (4.6 * st.r), 0.001, g.scale.x),
       g.scale.x,
     );
   });
@@ -664,15 +793,15 @@ function later(t, f, n, m, tall) {
       s =
         1.25 *
         smooth(min(q, 1 - q) * 9) *
-        (n == 5 && i < 3 ? 1 - smooth((f - 0.68) / 0.14) : smooth(part5 * 5 - 4));
+        (n == 5 && i < 3 ? 1 - smooth((f - 0.74) / 0.12) : smooth(part5 * 5 - 4));
       if (n == 5 && i < 3 && f > 0) {
-        const h = smooth((f - 0.24) / 0.44);
+        const h = smooth((f - 0.08) / 0.5);
         v1.set(BX + (i - 1) * 0.56, BY, 0.1).applyEuler(root.rotation);
         P.lerp(v1, h);
         P.y += 0.3 * sin(h * PI);
         P.z += (n == 5 ? 0.1 : 0.4) * sin(h * PI);
         Q.slerp(QE.setFromEuler(root.rotation), smooth(h * 1.6));
-        s = mix(s, 1.5, h) * (1 - smooth((f - 0.68) / 0.14));
+        s = mix(s, 1.9, smooth(h * 2)) * (1 - smooth((f - 0.74) / 0.12));
       }
     } else {
       P.set(x, y, zc);
@@ -701,6 +830,8 @@ function later(t, f, n, m, tall) {
   }
 }
 live.later = later;
+/* the pieces of the skills become the people round the table */
+acts[14].seats = crew.map((c) => SEAT[c.seat].p);
 live.step = 0;
 
 /* soft shadow on the studio floor */
