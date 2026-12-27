@@ -1,6 +1,6 @@
 // Makes the sharing images (1200×630) by photographing the built site in headless Chrome.
 //   npm run build && node scripts/preview-server.mjs   (leave it running)
-//   node scripts/generate-og.mjs
+//   node scripts/generate-og.mjs            (all, or add file names to make only those)
 // Outputs public/og/*.png (committed — the deploy doesn't need Chrome).
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -19,6 +19,9 @@ const cards = {
   "wizhire-ai": 2,
   "healthcare-network-finder-ai": 3,
   "claimcpu-claims-rule-engine": 4,
+  "ai-assistant": 5,
+  "workflow-automation": 7,
+  "browser-automation": 8,
 };
 
 // Only the name and the headline, large enough to read in a small preview.
@@ -84,6 +87,7 @@ try {
     document.querySelector("h1").insertAdjacentHTML("afterend", '<p id="role">Applied AI Engineer in Dubai</p>');
     dispatchEvent(new Event("resize"))`);
   for (const [name, section] of Object.entries(cards)) {
+    if (process.argv.length > 2 && !process.argv.includes(name)) continue;
     await run(
       `scrollTo({ top: document.querySelectorAll("section")[${section}].offsetTop, behavior: "instant" })`,
     );
