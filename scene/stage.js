@@ -21,6 +21,7 @@ import { canvas, renderer, camera, DIST, sun, scene, canvasTexture } from "./stu
 import { BODY, JM, LAB } from "./orb";
 import { ORDER, layPath, stage } from "./sculpture";
 import { floorShadow } from "./morph";
+import { layTools } from "./connected-tools";
 
 /* ---------- stage: one object that follows the scroll ---------- */
 const sections = [...document.querySelectorAll("section")],
@@ -74,6 +75,7 @@ function size() {
     ? { l: 8, r: w - 8, t: 52, b: h - 22 }
     : { l: max(0.06 * w, 20) + min(720, 0.44 * w) + 36, r: w - 20, t: 58, b: h - 36 };
   live.zone = zone;
+  BOX[2] = layTools(live.tall, zone.r - zone.l, zone.b - zone.t);
 }
 function measure() {
   const y = scrollY,
@@ -163,24 +165,23 @@ function talkTo(e) {
 }
 live.tall = false;
 /* half width, room above and below its centre, and which side of the page it stands on */
-const O2 = lite ? 1.86 : 2.58,
-  BOX = [
-    0,
-    { w: 2.34, u: 1.62, d: 1.52 },
-    { w: O2, u: O2 - 0.03, d: O2 - 0.03 },
-    lite ? { w: 1.87, u: 1.21, d: 1.62 } : { w: 2.17, u: 1.15, d: 1.69 },
-    { w: 1, u: 1, d: 1 },
-    { w: 1.99, u: 1.4, d: 1.5 },
-    { w: 2, u: 1.36, d: 1.62 },
-    { w: 2.24, u: 1.18, d: 1.48 },
-    { w: 1.5, u: 1.57, d: 1.87 },
-    { w: 1.95, u: 1.34, d: 1.62 },
-    { w: 1.96, u: 1.6, d: 1.01 },
-    { w: 2.17, u: 1.16, d: 1.66 },
-    { w: 1.76, u: 1.22, d: 1.27 },
-    { w: 1.84, u: 0.86, d: 1.5 },
-    { w: 1.84, u: 1.0, d: 1.42 },
-  ]; // measured from the shapes themselves
+const BOX = [
+  0,
+  { w: 2.34, u: 1.62, d: 1.52 },
+  0, // the tools fit themselves to the space, see layTools
+  lite ? { w: 1.87, u: 1.21, d: 1.62 } : { w: 2.17, u: 1.15, d: 1.69 },
+  { w: 1, u: 1, d: 1 },
+  { w: 1.99, u: 1.4, d: 1.5 },
+  { w: 2, u: 1.36, d: 1.62 },
+  { w: 2.24, u: 1.18, d: 1.48 },
+  { w: 1.5, u: 1.57, d: 1.87 },
+  { w: 1.95, u: 1.34, d: 1.62 },
+  { w: 1.96, u: 1.6, d: 1.01 },
+  { w: 2.17, u: 1.16, d: 1.66 },
+  { w: 1.76, u: 1.22, d: 1.27 },
+  { w: 1.84, u: 0.86, d: 1.5 },
+  { w: 1.84, u: 1.0, d: 1.42 },
+]; // measured from the shapes themselves
 function spot(n) {
   const H = 2 * DIST * Math.tan((camera.fov * PI) / 360),
     W = H * camera.aspect,

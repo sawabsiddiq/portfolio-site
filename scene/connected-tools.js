@@ -23,50 +23,61 @@ import { canvasTexture } from "./studio";
 import { mass, solve } from "./physics";
 import { instanced, chain, root } from "./sculpture";
 
-/* the rings: how many tiles, and how far out */
-const ORB = lite
-    ? [[innerHeight < 700 ? 6 : 7, 1.36]]
-    : [
-        [8, 0.93],
-        [13, 1.6],
-        [19, 2.26],
-      ],
-  WIDE = lite ? 1.47 : 1, // on phones the ring is wider than it is tall
-  HOLD = lite ? 5.2 : 9, // seconds before a tile turns over to the next tool
-  SL = ORB.reduce((a, b) => a + b[0], 0),
-  CARD = lite ? (innerHeight < 700 ? 1.08 : 0.95) : 0.47,
+/* two layouts: a few large tiles where the space is small or on a tall page, three full rings where there is room.
+   The shape of the window decides, never the speed of the computer, and it can change at any time. */
+const RINGS = [
+    [8, 0.93],
+    [13, 1.6],
+    [19, 2.26],
+  ],
+  MOST = 40, // tiles in the fullest layout
   THIN = 0.6; // flatter than the links of the chain, so a logo sits in the middle of its tile
+let WIDE = 1, // the ring of large tiles is wider than it is tall
+  HOLD = 9, // seconds before a tile turns over to the next tool
+  SL = 0, // tiles on show
+  CARD = 0,
+  GROW = 0.6, // how much the named tile grows
+  GRID = 8, // how they line up when they become the old form
+  FRONT = 0; // just clear of the tile's front, at any size
 const slots = [];
-ORB.forEach(([n, r], k) => {
-  for (let i = 0; i < n; i++)
-    slots.push({
-      ...mass(CARD * 0.6),
-      k,
-      r,
-      a: (((i + 0.5 * (k % 2) + 0.13 * k) / n) * TAU) % TAU,
-      z: lite ? 0.1 - 0.25 * k : 0.35 - 0.26 * k,
-      p: V(),
-      s: 1,
-      logo: 0,
-      flip: 0,
-      turn: 0,
-      up: 0,
-    });
-});
-slots.sort((a, b) => a.a - b.a);
-/* every place has a few tools of its own, and they take turns */
-slots.forEach((o, i) => {
-  o.deck = LOGOS.map((_, l) => l).slice(
-    floor((i * LOGOS.length) / SL),
-    floor(((i + 1) * LOGOS.length) / SL),
-  );
-  o.logo = o.deck[0];
-});
-const cards = instanced(chain.plain(CARD * 1.06), SL);
+function placeTiles(few, short) {
+  const rings = few ? [[short ? 6 : 7, 1.36]] : RINGS;
+  WIDE = few ? 1.47 : 1;
+  HOLD = few ? 5.2 : 9;
+  CARD = few ? (short ? 1.08 : 0.95) : 0.47;
+  GROW = few ? 0.15 : 0.6;
+  GRID = few ? 4 : 8;
+  SL = rings.reduce((a, b) => a + b[0], 0);
+  slots.length = 0;
+  rings.forEach(([n, r], k) => {
+    for (let i = 0; i < n; i++)
+      slots.push({
+        ...mass(CARD * 0.6),
+        k,
+        r,
+        a: (((i + 0.5 * (k % 2) + 0.13 * k) / n) * TAU) % TAU,
+        z: few ? 0.1 : 0.35 - 0.26 * k,
+        p: V(),
+        s: 1,
+        logo: 0,
+        flip: 0,
+        turn: 0,
+        up: 0,
+      });
+  });
+  slots.sort((a, b) => a.a - b.a);
+  /* every place has a few tools of its own, and they take turns */
+  slots.forEach((o, i) => {
+    o.deck = LOGOS.map((_, l) => l).slice(
+      floor((i * LOGOS.length) / SL),
+      floor(((i + 1) * LOGOS.length) / SL),
+    );
+    o.logo = o.deck[0];
+  });
+}
+const cards = instanced(chain.plain(0.5), MOST);
 cards.material = chain.satin;
 root.add(cards);
-cards.geometry.computeBoundingBox();
-const FRONT = cards.geometry.boundingBox.max.z * THIN + 0.006; // just clear of the tile's front, at any size
 document.getElementById("tools").innerHTML = LOGOS.map((l) => `<li>${l[0]}</li>`).join("");
 /* all logos on one sheet */
 const faces = (() => {
@@ -87,8 +98,8 @@ const faces = (() => {
   });
   sheet.anisotropy = 8;
   sheet.generateMipmaps = true;
-  const g = new THREE.PlaneGeometry(CARD * 0.985, CARD * 0.985);
-  const cell = new THREE.InstancedBufferAttribute(new Float32Array(SL), 1);
+  const g = new THREE.PlaneGeometry(1, 1);
+  const cell = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1);
   cell.setUsage(THREE.DynamicDrawUsage);
   g.setAttribute("iCell", cell);
   const m = new THREE.ShaderMaterial({
@@ -99,7 +110,7 @@ const faces = (() => {
     fragmentShader:
       "uniform sampler2D uMap; varying vec2 vU; void main(){ vec4 c=texture2D(uMap,vU); if(c.a<.02) discard; gl_FragColor=c;\n#include <colorspace_fragment>\n}",
   });
-  const o = new THREE.InstancedMesh(g, m, SL);
+  const o = new THREE.InstancedMesh(g, m, MOST);
   o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   o.frustumCulled = false;
   o.renderOrder = 4;
@@ -109,7 +120,7 @@ const faces = (() => {
   return o;
 })();
 /* fine strands: each tool reaches in to its nearest neighbour, the innermost ones to the jelly */
-const webLines = (() => {
+function strands() {
   const THREAD = C(PAL.gold),
     pos = [],
     side = [],
@@ -160,6 +171,9 @@ const webLines = (() => {
   ])
     g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3));
   g.setIndex(ix);
+  return g;
+}
+const webLines = (() => {
   const m = new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -170,15 +184,41 @@ const webLines = (() => {
     fragmentShader:
       "uniform float uTime,uShow; varying vec3 vR,vC; void main(){ float q=fract(vR.x*1.1-uTime*.16+vR.y), glow=smoothstep(.72,.9,q)*(1.-smoothstep(.9,1.,q)), x=1.-abs(vR.z), a=(smoothstep(0.,.9,x)*.6*smoothstep(0.,.6,x)+glow*smoothstep(0.,.5,x)*.75)*uShow; if(a<.004) discard; gl_FragColor=vec4(mix(vC,vec3(1.,.36,.1),glow*.5),a);\n#include <colorspace_fragment>\n}",
   });
-  const o = new THREE.Mesh(g, m),
+  const o = new THREE.Mesh(new THREE.BufferGeometry(), m),
     ring = new THREE.Group();
   o.frustumCulled = false;
   o.renderOrder = 1;
-  ring.scale.x = WIDE;
   root.add(ring.add(o));
   return o;
 })();
 live.picked = -1;
+/* fits the tools to the space they have, w by h pixels; returns the room they need around their centre */
+let laid = "";
+function layTools(tall, w, h) {
+  const few = tall || min(w, h) < 420,
+    short = few && h < 234,
+    kind = `${few} ${short}`;
+  if (kind !== laid) {
+    laid = kind;
+    placeTiles(few, short);
+    const old = [cards.geometry, faces.geometry, webLines.geometry],
+      tile = chain.plain(CARD * 1.06).clone(),
+      face = new THREE.PlaneGeometry(CARD * 0.985, CARD * 0.985);
+    tile.setAttribute("iTint", cards.tint);
+    tile.computeBoundingBox();
+    FRONT = tile.boundingBox.max.z * THIN + 0.006;
+    face.setAttribute("iCell", faces.cell);
+    cards.geometry = tile;
+    faces.geometry = face;
+    webLines.geometry = strands();
+    webLines.parent.scale.x = WIDE;
+    cards.count = faces.count = SL;
+    old.forEach((g) => g.dispose());
+    live.picked = -1;
+    last9 = -9;
+  }
+  return few ? { w: 2.55, u: 1.83, d: 1.83 } : { w: 2.58, u: 2.55, d: 2.55 };
+}
 const turnOf = (t) => -t * 0.026;
 /* where every tool is right now; a tile keeps its face until it has turned edge-on, and comes round with the next one */
 let last9 = -9;
@@ -202,7 +242,7 @@ function orbits(t) {
     o.b.set(cos(a) * o.r * WIDE, sin(a) * o.r, o.z + 0.03 * sin(t * 0.6 + i));
     o.v9 = [o.b.x * 0.72, o.b.y * 0.72];
     o.free = 1 - o.up;
-    o.s = 1 + o.up * (lite ? 0.15 : 0.6);
+    o.s = 1 + o.up * GROW;
   });
   solve(slots, SL, { K: 17, C: 4.2, hit: 0.01, lim: 0.34, sweep: 0.14 });
   slots.forEach((o) => {
@@ -210,4 +250,4 @@ function orbits(t) {
   });
 }
 
-export { ORB, SL, CARD, THIN, FRONT, slots, cards, faces, webLines, turnOf, orbits };
+export { SL, CARD, GRID, THIN, FRONT, layTools, slots, cards, faces, webLines, turnOf, orbits };
