@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { Nunito } from "next/font/google";
 import { site } from "@/data/site";
@@ -80,19 +79,6 @@ export default function RootLayout({
           Skip to content
         </a>
         {children}
-        {/* Google Analytics 4 — loaded after hydration so it never competes
-            with the first view for the main thread. SPA route changes are
-            captured by GA4 Enhanced Measurement (history events). */}
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-72R06EBCZS"
-          strategy="afterInteractive"
-        />
-        <Script id="ga4-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-72R06EBCZS');`}
-        </Script>
         {/* Vercel Web Analytics: cookieless page views, shown in the project's
             Analytics tab. Needs Web Analytics enabled in Vercel. */}
         <Analytics />
