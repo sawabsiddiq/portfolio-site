@@ -281,6 +281,28 @@ addEventListener("click", (e) => {
   )
     return;
   const near = round(live.p);
+  if (live.tall && live.caseOn < 0 && near == TOOLS && abs(live.p - near) < 0.05) {
+    let best = -1,
+      d0 = 34;
+    slots.forEach((o, i) => {
+      if (o.in < 1) return;
+      const q = W0.copy(o.p).applyMatrix4(root.matrixWorld).project(camera),
+        d = Math.hypot(
+          ((q.x + 1) / 2) * live.vw - e.clientX,
+          ((1 - q.y) / 2) * live.vh + live.top - e.clientY,
+        );
+      if (d < d0) {
+        d0 = d;
+        best = i;
+      }
+    });
+    if (best >= 0) {
+      live.picked = best;
+      tag.textContent = LOGOS[slots[best].logo][0];
+      nameT = -2;
+    }
+    return;
+  }
   if (live.caseOn < 0 && near > 0 && near < 6 && abs(live.p - near) < 0.12) {
     const c = W0.copy(stage.position).project(camera),
       b = BOX[ORDER[near]],
@@ -306,8 +328,7 @@ function showName(dt) {
     z0 = -9;
   slots.forEach((o, i) => {
     if (i === live.picked || o.flip) return;
-    /* phones: no room under the lowest tile, its name would cover the logo */
-    if (live.tall && o.b.y < -0.8) return;
+    if (live.tall && o.in < 1) return;
     W0.copy(o.p).applyMatrix4(root.matrixWorld);
     const q = W0.clone().project(camera);
     if (abs(q.x) > 0.9 || abs(q.y) > 0.86) return;
@@ -324,17 +345,17 @@ live.showName = showName;
 function label() {
   const o = slots[live.picked],
     on = o && abs(live.p - TOOLS) < 0.06;
-  if (live.picked >= 0 && !on) live.picked = -1;
+  if (live.picked >= 0 && (!on || o.in < 0.5)) live.picked = -1;
   tag.style.opacity = on ? o.up : 0;
   if (!on) return;
-  /* phones: the top tile has its name above it, so that it never lies over the pearl's face */
-  const over = live.tall && o.b.y > 0.5,
-    q = W0.copy(o.p)
-      .add(v2.set(0, CARD * o.s * (over ? 0.53 : -0.53), 0))
+  const q = W0.copy(o.p)
+      .add(v2.set(0, CARD * o.s * -0.53, 0))
       .applyMatrix4(root.matrixWorld)
       .project(camera),
-    w = tag.offsetWidth;
-  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${live.top + min(live.vh - 44, ((1 - q.y) / 2) * live.vh - (over ? 24 : 14))}px)`;
+    w = tag.offsetWidth,
+    /* phones: the name stands in the free space below all the tiles, so it never covers one */
+    y = live.tall ? live.view.low + 10 : min(live.vh - 44, ((1 - q.y) / 2) * live.vh - 14);
+  tag.style.transform = `translate(${clamp(((q.x + 1) / 2) * live.vw - w / 2, 8, live.vw - w - 8)}px,${y}px)`;
 }
 live.label = label;
 let noted = true;

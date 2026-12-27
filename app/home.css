@@ -1,5 +1,6 @@
 /* The home page. Tokens are in globals.css; the rules are explained in DESIGN.md. */
 .home {
+  --start: 92px; /* phones: where the words start, 40 below the menu */
   #view {
     touch-action: pan-y;
     position: fixed;
@@ -566,12 +567,12 @@
     pointer-events: none;
     transition: opacity 0.4s;
   }
-  /* phones: the words above, the one object at the bottom, always there. Its place is measured from the top with small viewport
+  /* phones: the words above, the one object below them, always there. Its place is measured from the top with small viewport
      units, so nothing moves when the browser's bars come and go; the canvas reaches below them */
   @media (max-aspect-ratio: 1/1) {
     #view {
-      inset: calc(100svh - 44svh) 0 auto;
-      height: calc(44svh + 100lvh - 100svh);
+      inset: 20svh 0 auto;
+      height: calc(80svh + 100lvh - 100svh);
       z-index: 1;
       pointer-events: none;
       box-sizing: border-box;
@@ -579,41 +580,51 @@
     }
     /* the words fade into the page just above the object: the scene moves this with its upper edge */
     #fade {
-      top: -44px;
+      top: -36px;
       z-index: 0; /* over the words, under the object */
       width: 100%;
-      height: calc(100lvh + 44px);
-      background: linear-gradient(transparent, var(--white) 52px);
+      height: calc(100lvh + 36px);
+      background: linear-gradient(transparent, var(--white) 36px);
       mask: none;
-      transform: translateY(66svh);
+      transform: translateY(62svh);
     }
     main {
       z-index: 0;
-      padding: 60px 0 26svh;
+      padding: var(--start) 0 0;
     }
-    section {
-      min-height: calc(74svh - 60px);
-      padding: 9svh 20px;
-    }
+    /* one distance everywhere: from the last word of a section to the first of the next */
+    section,
     section:first-child {
-      min-height: calc(66svh - 60px);
-      padding-block: 4px 12px;
+      display: block;
+      min-height: 0;
+      padding: 0 20px min(38svh, 300px);
     }
     section:last-child {
-      min-height: calc(74svh - 60px);
+      padding-bottom: 0;
+      min-height: calc(100lvh - var(--start));
+    }
+    /* there is more to watch than to read: the conversation goes on, the tools zoom out */
+    .talk {
+      height: auto;
+    }
+    .talk::after,
+    .zoom::after {
+      content: "";
+      display: block;
+      height: 80svh;
+    }
+    .zoom::after {
+      height: 110svh;
     }
     section > div,
     section:first-child > div {
       margin: 0;
       width: 100%;
     }
-    .talk {
-      height: 170svh;
-      padding-block: 0;
-    }
     .talk > div {
-      top: 60px;
-      min-height: calc(73svh - 60px);
+      display: block;
+      top: var(--start);
+      min-height: 0;
     }
     /* and before they reach the menu */
     .menu::before {
@@ -635,12 +646,18 @@
     h1 + p {
       font: var(--body);
     }
+    /* the spacing scale: label 4, text 12, buttons 24, links and notes 8 */
     .who {
       margin-bottom: var(--s1);
     }
     .cta,
     main .go {
-      margin-top: var(--s4);
+      margin-top: var(--s5);
+    }
+    section p:has(> a:only-child):not(.cta),
+    .fine,
+    .more {
+      margin-top: var(--s2);
     }
     #steps {
       margin-top: var(--s2);
@@ -668,16 +685,16 @@
       margin-top: var(--s2);
     }
     #story {
-      inset: 0 0 calc(100% - 74svh) 0;
+      inset: 0 0 calc(100% - 66svh) 0;
       padding: 0 20px;
-      mask: linear-gradient(transparent 12px, #000 72px calc(100% - 44px), transparent);
+      mask: linear-gradient(transparent 12px, #000 72px calc(100% - 36px), transparent);
     }
     #story header {
-      padding-top: 72px;
+      padding-top: var(--start);
     }
     #story article {
-      min-height: 40svh;
-      padding-top: var(--s6);
+      min-height: 0;
+      padding-top: var(--s7);
     }
     #story .built {
       --dt: 8em;
@@ -699,13 +716,20 @@
     }
   }
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+    --start: 84px;
     p,
     li {
       line-height: 1.45;
     }
     .cta,
     main .go {
-      margin-top: var(--s3);
+      margin-top: var(--s4);
+    }
+    .cta {
+      column-gap: var(--s3);
+    }
+    .cta .go {
+      padding-inline: 20px;
     }
   }
   @media (min-aspect-ratio: 1/1) and (max-height: 600px) {
@@ -867,6 +891,6 @@
 /* a link to a section stops below the menu */
 @media (max-aspect-ratio: 1/1) {
   html:has(.home:not(.flat)) {
-    scroll-padding-top: 60px;
+    scroll-padding-top: 92px;
   }
 }

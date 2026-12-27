@@ -51,7 +51,9 @@ Letter spacing -0.02em on display and h1 only. Lines up to 62 characters. Headli
 
 4, 8, 12, 16, 24, 32, 48, 64, 96. Content 1200 wide. Side margin 20 on phones, 6% above 900px. Text and 3D zones never overlap, at least 16 apart. Headline to text 12, text to buttons 24.
 
-- Phones: text on top, one object at the bottom that never leaves the screen: 34% of the height in the opening, 27% beside text, 19% beside long lists, 26% in an opened project (`SHARE` and `OPEN` in `scene/stage.js`). The words fade out just above it; no band, line or box.
+- Phones: words and object are one group. The words start 40 below the menu (92 from the top, 84 on screens under 700 high). The object stands 40 below their last line (32 under 700), wherever that is, at most 42% of the height, and at least 8% stays free under it. Long lists fade out above an object of 19%, an opened project above one of 26%. Between the last word of a section and the first of the next: 38% of the height, at most 300, so there is always something to read. The numbers are in the phone block of `app/home.css` and at the top of `scene/stage.js`.
+- One scale inside every section on phones: label 4, headline to text 12, text to buttons 24 (16 under 700), links and notes 8.
+- Tools on phones: six at first, then the view pulls back with the scroll until all 66 are there, 60% of the height at most. A tool's name stands below all the tiles.
 - One pearl: only one sphere on a page has the pearl's colours, glow and aura. Everybody else is matte, in one plain colour, and wears clothes (`plainOf` in `scene/orb.js`).
 
 ## Shape

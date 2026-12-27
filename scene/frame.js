@@ -180,6 +180,7 @@ function frame(now) {
     live.openK = live.caseOn >= 0 ? 1 : 0;
     live.acting(1);
     talkTo(1);
+    if (live.tall) live.still();
     if (round(goal) === live.p && !live.dirty && abs(live.spinV) < 1e-5 && live.drag === null)
       return;
     /* some parts take their measure from the frame before: a new shape is drawn twice */
