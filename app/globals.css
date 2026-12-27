@@ -214,6 +214,26 @@ body {
       transparent 70%
     );
 }
+/* one picture for each mode, in the same place. The dark one is lazy and has no box in light, so it isn't loaded there */
+.day-night {
+  display: grid;
+}
+.day-night > * {
+  grid-area: 1/1;
+}
+.by-day {
+  opacity: calc(1 - var(--night));
+}
+.by-night {
+  display: none;
+  opacity: var(--night);
+}
+:root:is([data-mode="dark"], .turning) .by-night {
+  display: block;
+}
+:root[data-mode="dark"]:not(.turning) .by-day {
+  display: none;
+}
 .link {
   display: inline-flex;
   align-items: center;

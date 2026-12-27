@@ -451,7 +451,7 @@ function carry(id, k) {
     TW8 = lite ? 512 : 900,
     scr = new THREE.Mesh(
       new THREE.PlaneGeometry(sw, sh),
-      dim(new THREE.MeshBasicMaterial({
+      new THREE.MeshBasicMaterial({
         transparent: true,
         toneMapped: false,
         map: canvasTexture(TW8, round((TW8 * sh) / sw), (c, w, h) => {
@@ -502,9 +502,10 @@ function carry(id, k) {
           c.stroke();
           R(sw / 2 - 0.2, sh - 0.06, 0.4, 0.02, 0.01, "#2b2522");
         }),
-      })),
+      }),
     );
   scr.material.map.anisotropy = 8;
+  dim(scr.material);
   scr.position.z = 0.067;
   scr.renderOrder = 1;
   set8.add(scr);

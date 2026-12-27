@@ -75,7 +75,12 @@ const lens = (() => {
   const m = new THREE.ShaderMaterial({
     transparent: true,
     toneMapped: false,
-    uniforms: { uMap: { value: rt.texture }, uOn: { value: 1 }, uBlur: { value: 0 }, uNight: live.night },
+    uniforms: {
+      uMap: { value: rt.texture },
+      uOn: { value: 1 },
+      uBlur: { value: 0 },
+      uNight: live.night,
+    },
     vertexShader:
       "varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
     fragmentShader: `uniform sampler2D uMap; uniform float uOn,uBlur,uNight; varying vec2 vU; void main(){ vec2 d=(vU-.5)*2.; float r=length(d); vec2 q9=.5+d*.5*(.8+.2*r*r); vec3 c=texture2D(uMap,q9).rgb; if(uBlur>.004){ float R9=.1*uBlur, lod=max(0.,log2(R9*float(textureSize(uMap,0).x)*.42)); vec3 a9=vec3(0.); float n9=0.; for(int i=0;i<40;i++){ float f9=(float(i)+.5)/40., t9=float(i)*2.39996, w9=1.-.6*f9; a9+=textureLod(uMap,q9+R9*sqrt(f9)*vec2(cos(t9),sin(t9)),lod).rgb*w9; n9+=w9; } c=mix(c,a9/n9,smoothstep(.004,.08,uBlur)); } c=min(c*1.03,vec3(1.));

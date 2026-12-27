@@ -56,16 +56,27 @@ export default async function TopicPage({ params }: Props) {
             <p className="type-lead mt-4 max-w-[62ch] text-fg2">{topic.lead}</p>
           </div>
           <figure className="mt-8 lg:mt-0">
-            {/* a plain img: the site is a static export, and the files are already small */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`/topics/${slug}.webp`}
-              alt={topic.picture}
-              width={1050}
-              height={1020}
-              fetchPriority="high"
-              className="mx-auto h-auto w-full max-w-[460px] mix-blend-multiply [mask:linear-gradient(90deg,transparent,#000_7%_93%,transparent)_intersect,linear-gradient(transparent,#000_7%_93%,transparent)]"
-            />
+            {/* plain img tags: the site is a static export, and the files are already small */}
+            <div className="day-night">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/topics/${slug}.webp`}
+                alt={topic.picture}
+                width={1050}
+                height={1020}
+                fetchPriority="high"
+                className="by-day mx-auto h-auto w-full max-w-[460px] mix-blend-multiply [mask:linear-gradient(90deg,transparent,#000_7%_93%,transparent)_intersect,linear-gradient(transparent,#000_7%_93%,transparent)]"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`/topics/${slug}-dark.webp`}
+                alt={topic.picture}
+                width={1050}
+                height={1020}
+                loading="lazy"
+                className="by-night mx-auto h-auto w-full max-w-[460px] mix-blend-lighten [mask:linear-gradient(90deg,transparent,#000_7%_93%,transparent)_intersect,linear-gradient(transparent,#000_7%_93%,transparent)]"
+              />
+            </div>
             {topic.note && (
               <figcaption className="type-small mt-2 text-center text-fg2">{topic.note}</figcaption>
             )}

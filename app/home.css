@@ -49,6 +49,9 @@
     z-index: 2;
     pointer-events: auto;
   }
+  #case .mode:not(:hover) {
+    background: var(--page);
+  }
   /* while the lights change these follow at once, not a little later */
   .turning & :is(.go, #steps li, #steps li::before) {
     transition: none;
@@ -731,6 +734,10 @@
       top: 12px;
       min-height: 44px;
       padding: 0 var(--s4);
+    }
+    #case .mode {
+      right: 88px;
+      top: 12px;
     }
     #story nav {
       padding: var(--s6) 0 var(--s8);

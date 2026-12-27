@@ -77,9 +77,12 @@ function studio(loose = false) {
         "#include <clearcoat_normal_fragment_maps>",
         `#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\n${faceViewer("clearcoatNormal")}\n#endif`,
       )
-      .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance+=uAccent*heat*.1;
+      .replace(
+        "#include <emissivemap_fragment>",
+        `totalEmissiveRadiance+=uAccent*heat*.1;
         if(uNight>0.) { float dark9=1.-smoothstep(.015,.2,dot(diffuseColor.rgb,vec3(.3,.6,.1))), edge9=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
-          totalEmissiveRadiance+=vec3(.36,.27,.2)*uNight*dark9*(.05+smoothstep(.25,.95,edge9)); }   // in the evening dark things keep a soft warm edge`)
+          totalEmissiveRadiance+=vec3(.36,.27,.2)*uNight*dark9*(.05+smoothstep(.25,.95,edge9)); }   // in the evening dark things keep a soft warm edge`,
+      )
       .replace("#include <lights_physical_fragment>", lights);
   };
   m.customProgramCacheKey = () => "studio" + loose;
