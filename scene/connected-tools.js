@@ -1,7 +1,7 @@
 // Your tools should work as one: logos on slow orbits.
 import * as THREE from "three";
 import { live } from "./live";
-import { LOGOS } from "./logos";
+import { LOGOS, drawMark } from "./logos";
 import {
   C,
   lite,
@@ -59,42 +59,36 @@ const cards = instanced(chain.plain(CARD * 1.06), SL);
 cards.material = chain.satin;
 root.add(cards);
 document.getElementById("tools").innerHTML = LOGOS.map((l) => `<li>${l[0]}</li>`).join("");
-/* all logos on one sheet, drawn from their own outlines, in their own colour; very pale ones in ink */
+/* all marks and names on one sheet */
 const faces = (() => {
   const CELL = lite ? 144 : 224,
     A = 9,
     sheet = canvasTexture(CELL * A, CELL * 8, (g) => {
-      LOGOS.forEach(([name, , hex, d], i) => {
+      LOGOS.forEach(([name, , mark], i) => {
         g.save();
         g.translate((i % A) * CELL, floor(i / A) * CELL);
-        const lum = hex
-          ? 0.3 * parseInt(hex.slice(0, 2), 16) +
-            0.59 * parseInt(hex.slice(2, 4), 16) +
-            0.11 * parseInt(hex.slice(4), 16)
-          : 0;
-        g.fillStyle = hex && lum < 205 ? "#" + hex : PAL.ink;
-        if (d) {
-          const z = CELL * 0.62;
+        if (mark) {
+          const z = CELL * (mark[2] > 2 * mark[3] ? 0.76 : 0.6);
           g.translate((CELL - z) / 2, (CELL - z) / 2);
-          g.scale(z / 24, z / 24);
-          g.fill(new Path2D(d));
+          drawMark(g, name, z);
         } else {
-          const w = name.length > 9 && name.includes(" ") ? name.split(" ") : [name];
-          let z = CELL * 0.26;
+          const w = name.split(" ");
+          let z = CELL * 0.27;
+          g.fillStyle = PAL.ink;
           g.textAlign = "center";
           g.textBaseline = "middle";
           do {
             z -= 1;
-            g.font = `700 ${z}px 'Schibsted Grotesk',system-ui,sans-serif`;
-          } while (max(...w.map((x) => g.measureText(x).width)) > CELL * 0.84);
+            g.font = `800 ${z}px Nunito, sans-serif`;
+          } while (max(...w.map((x) => g.measureText(x).width)) > CELL * 0.86);
           w.forEach((x, k) =>
-            g.fillText(x, CELL / 2, CELL / 2 + (k - (w.length - 1) / 2) * z * 1.1),
+            g.fillText(x, CELL / 2, CELL / 2 + (k - (w.length - 1) / 2) * z * 1.05),
           );
         }
         g.restore();
       });
     });
-  document.fonts?.load("700 40px 'Schibsted Grotesk'").then(() => {
+  document.fonts?.load("800 40px Nunito").then(() => {
     sheet.paint();
     sheet.needsUpdate = true;
     live.dirty = 3;

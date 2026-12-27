@@ -22,7 +22,7 @@ import {
   smooth,
 } from "./helpers";
 import { D, P, Q, S, Z, core, instanced, root } from "./sculpture";
-import { LOGOS } from "./logos";
+import { drawMark } from "./logos";
 import {
   STUDIO,
   U,
@@ -536,9 +536,38 @@ const dock = [],
         ln(mark, 0.21, 0, 0, 0.02),
         ln("groove", 0.15, -0.03, -0.06, 0.02),
       ];
+    /* plain pictures for the kinds of app it works with */
+    const SIGNS = {
+      mail: [
+        ["#f08a6c", "M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"],
+        ["#fffdf9", "M2.6 7.2 12 14l9.4-6.8 1 1.5L12 16.2 1.6 8.700z"],
+      ],
+      video: [
+        ["#86b99a", "M3 6h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"],
+        ["#86b99a", "M17.500 10.500 23 7v10l-5.500-3.500z"],
+      ],
+      files: [
+        [
+          "#e9b949",
+          "M3 4h6l2.500 3H21a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+        ],
+        ["#fbe3a4", "M1 10.500h22V18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2z"],
+      ],
+      calendar: [
+        ["#f3e6d3", "M4 3h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"],
+        ["#f08a6c", "M4 3h16a2 2 0 0 1 2 2v3.500H2V5a2 2 0 0 1 2-2z"],
+        [
+          "#5b524b",
+          "M6 11h3v3H6zM10.500 11h3v3h-3zM15 11h3v3h-3zM6 15.500h3v3H6zM10.500 15.500h3v3h-3z",
+        ],
+      ],
+      notes: [
+        ["#f3e6d3", "M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"],
+        ["#5b524b", "M7 6h10v1.800H7zM7 10h10v1.800H7zM7 14h6v1.800H7z"],
+      ],
+    };
     const appTile = (nm) => {
-      const l = LOGOS.find((q) => q[0] == nm),
-        o = new THREE.Group();
+      const o = new THREE.Group();
       add(build([part(bx(0.27, 0.27, 0.05, 0.024, 5), "pearl")]), STUDIO, o);
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(0.19, 0.19),
@@ -546,11 +575,15 @@ const dock = [],
           transparent: true,
           toneMapped: false,
           map: canvasTexture(192, 192, (c) => {
-            c.save();
-            c.scale(8, 8);
-            c.fillStyle = "#" + l[2];
-            c.fill(new Path2D(l[3]));
-            c.restore();
+            if (SIGNS[nm]) {
+              c.save();
+              c.scale(8, 8);
+              for (const [tone, d] of SIGNS[nm]) {
+                c.fillStyle = tone;
+                c.fill(new Path2D(d));
+              }
+              c.restore();
+            } else drawMark(c, nm, 192);
           }),
         }),
       );
@@ -723,13 +756,13 @@ const dock = [],
       }),
       stamp = add(build(tick().map((q) => q.rotateX(-PI / 2 + 0.5))), STUDIO, low[1]);
     low[1].position.set(1.36, FLOOR1, 0.74);
-    const tiles = ["WhatsApp", "Google Calendar", "Notion"].map((n) => {
+    const tiles = ["WhatsApp", "calendar", "notes"].map((n) => {
         const o = appTile(n);
         g.add(o);
         o.on = 0;
         return o;
       }),
-      pinned = ["Gmail", "Zoom", "Google Drive"].map((n, j) => {
+      pinned = ["mail", "video", "files"].map((n, j) => {
         const o = appTile(n),
           i = [3, 2, 1][j];
         things[i].add(o);

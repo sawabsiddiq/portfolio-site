@@ -77,3 +77,7 @@ Plain, short, the reader's problem first. "I" for Sawab, "we" with the reader, "
 
 - `display` on phones is 34, not 38. At 38 the opening headline breaks into three lines and squeezes the sphere; at 34 it stays on two.
 - The check mark on the `sage` tile is `ink`, not white. White on sage is too faint to read.
+
+## Company logos
+
+A tile shows a company's logo only where its own rules let others show it, from its own files and in its own colours. All others show the plain name in Nunito 800, ink. Never redraw, recolour or stretch a logo. Checked on 27 December 2026.

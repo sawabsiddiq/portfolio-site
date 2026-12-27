@@ -316,7 +316,11 @@ function showName(dt) {
     }
   });
   live.picked = best;
-  if (best >= 0) tag.textContent = LOGOS[slots[best].logo][0];
+  if (best < 0) return;
+  /* a tile that already shows the name needs no label */
+  const [name, , mark] = LOGOS[slots[best].logo];
+  tag.textContent = name;
+  tag.hidden = !mark;
 }
 live.showName = showName;
 function label() {
