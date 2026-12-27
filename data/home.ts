@@ -38,10 +38,24 @@ export const smallProjects = [
   },
 ];
 
-/** One line per job, in the order of `experience`. */
-export const jobLines = [
-  "I led architecture and delivery for AI agent and insurance technology solutions.",
-  "I built workflow and AI automations across automotive, real estate and HR tech.",
+/** What each job was about, in the order of `experience`. */
+export const jobNotes = [
+  {
+    line: "I led architecture and delivery for AI agent and insurance technology solutions.",
+    points: [
+      "Created automation and analytics workflows for reporting and trend analysis",
+      "Supported production infrastructure, from Docker and Linux VMs to webhooks and databases",
+      "Advised on AI governance: escalation paths, guardrails and keeping people in the loop",
+    ],
+  },
+  {
+    line: "I built workflow and AI automations across automotive, real estate and HR tech.",
+    points: [
+      "Connected Odoo CRM, which improved lead visibility and follow-up discipline by 30%",
+      "Built an AI call-review system that analyses transcripts and scores agents",
+      "Built a GPT-powered inventory chatbot for internal support",
+    ],
+  },
 ];
 
 /** Every item is one piece in the 3D scene. */

@@ -2,7 +2,7 @@ import { PlainLink } from "@/components/PlainLink";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SceneLoader } from "@/components/SceneLoader";
-import { certificates, jobLines, languages, skills, smallProjects } from "@/data/home";
+import { certificates, jobNotes, languages, skills, smallProjects } from "@/data/home";
 import { experience, metrics, site } from "@/data/site";
 import { openingStart } from "@/lib/opening-start";
 import { personSchema, websiteSchema } from "@/lib/schema";
@@ -17,7 +17,7 @@ const flat = `.home main{padding-top:0!important}.home section{display:block!imp
 
 const history = experience.map(({ company, role, period }, i) => ({
   company,
-  line: jobLines[i],
+  ...jobNotes[i],
   role: role.replace("—", "–"),
   // "MAR 2025 — AUG 2026" in the data
   period: period.replace(/[A-Z]{3}/g, (m) => m[0] + m.slice(1).toLowerCase()).replace("—", "to"),
@@ -223,6 +223,11 @@ export default function Home() {
                     {job.role}, {job.period}
                   </span>
                   <p>{job.line}</p>
+                  <ul>
+                    {job.points.map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

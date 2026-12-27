@@ -270,7 +270,7 @@
     color: var(--ink-soft);
   }
   .cards li,
-  .jobs li {
+  .jobs > li {
     position: relative;
     padding: var(--s2) var(--s4);
     border-radius: var(--r-control);
@@ -278,7 +278,7 @@
     line-height: 1.45;
   }
   .cards li + li,
-  .jobs li + li {
+  .jobs > li + li {
     margin-top: var(--s2);
   }
   .cards p,
@@ -303,7 +303,7 @@
   }
   /* the one the object is showing right now */
   .cards li::before,
-  .jobs li::before {
+  .jobs > li::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -313,8 +313,26 @@
     transition: opacity 0.25s;
   }
   .cards li.on::before,
-  .jobs li.on::before {
+  .jobs > li.on::before {
     opacity: 1;
+  }
+  .jobs ul {
+    margin-top: var(--s1);
+    list-style: none;
+  }
+  .jobs ul li {
+    position: relative;
+    padding-left: var(--s4);
+  }
+  .jobs ul li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: calc(0.725em - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--line);
   }
   .long h3 {
     margin-top: var(--s5);
@@ -328,6 +346,7 @@
   }
   .facts b {
     display: block;
+    white-space: nowrap;
     color: var(--ink);
     font: var(--h2);
   }
@@ -351,15 +370,25 @@
     color: var(--ink-soft);
     line-height: 1.5;
   }
+  /* taller than the screen: leave room for the object to change between two of them */
+  @media (min-aspect-ratio: 1/1) {
+    .long {
+      padding-block: 28svh;
+    }
+  }
+  @media (min-aspect-ratio: 1/1) and (max-width: 1100px) {
+    .facts {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
   /* where the whole list fits on the screen it stays put while the object goes through it */
   @media (min-aspect-ratio: 1/1) and (min-height: 820px) {
-    #small,
-    #experience {
+    #small {
       display: block;
       height: 190svh;
+      padding-block: 0;
     }
-    #small > div,
-    #experience > div {
+    #small > div {
       position: sticky;
       top: 0;
       min-height: 100svh;
@@ -611,7 +640,7 @@
       margin-top: var(--s3);
     }
     .cards li,
-    .jobs li {
+    .jobs > li {
       padding: var(--s2) var(--s3);
     }
     .facts {
