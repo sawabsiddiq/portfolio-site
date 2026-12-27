@@ -111,7 +111,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
 
       <ul aria-label="Impact" className="mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
         {fm.impact.map((m) => (
-          <li key={m.label} className="rounded-[20px] bg-white p-6 shadow-[var(--shadow)]">
+          <li key={m.label} className="rounded-[20px] bg-card p-6 shadow-[var(--shadow)]">
             <p className="type-h2">{m.value}</p>
             <p className="type-small mt-2 text-fg2">{m.label}</p>
           </li>

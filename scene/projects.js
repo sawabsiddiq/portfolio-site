@@ -26,6 +26,7 @@ import {
   calm,
 } from "./helpers";
 import { canvasTexture } from "./studio";
+import { dim } from "./night";
 import {
   studio,
   roundRect,
@@ -505,6 +506,7 @@ function carry(id, k) {
       }),
     );
   scr.material.map.anisotropy = 8;
+  dim(scr.material);
   scr.position.z = 0.067;
   scr.renderOrder = 1;
   set8.add(scr);

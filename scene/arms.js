@@ -1,6 +1,7 @@
 // The arms, and the bodies of the two people in the meeting.
 import * as THREE from "three";
 import { lite, PI, sin, cos, TAU, V, mix, smooth, clamp, max, abs, min, calm } from "./helpers";
+import { dim } from "./night";
 import { BODY, JM, SOUL } from "./orb";
 
 /* ---------- arms ----------
@@ -53,12 +54,15 @@ function makeLimb(parent, r0, r1, body = BODY, cloth = null) {
     uR: { value: new THREE.Vector2(r0, r1) },
   };
   const m = cloth
-    ? new THREE.MeshStandardMaterial({
-        color: cloth,
-        roughness: 0.82,
-        side: THREE.DoubleSide,
-        envMapIntensity: 0.7,
-      })
+    ? dim(
+        new THREE.MeshStandardMaterial({
+          color: cloth,
+          roughness: 0.82,
+          side: THREE.DoubleSide,
+          envMapIntensity: 0.7,
+        }),
+        ...[2, 1.85, 1.75], // dark cloth on a dark page: a little lighter instead
+      )
     : new THREE.MeshLambertMaterial({ color: "#fff", toneMapped: false, side: THREE.DoubleSide });
   m.onBeforeCompile = (q) => {
     Object.assign(q.uniforms, cloth ? {} : body, u, { uTime: JM.uTime });

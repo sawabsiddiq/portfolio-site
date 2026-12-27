@@ -1,6 +1,7 @@
 import { PlainLink } from "@/components/PlainLink";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
+import { ModeSwitch } from "@/components/ModeSwitch";
 import { SceneLoader } from "@/components/SceneLoader";
 import { certificates, jobNotes, languages, skills, smallProjects } from "@/data/home";
 import { experience, metrics, site } from "@/data/site";
@@ -53,6 +54,7 @@ export default function Home() {
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
         <a href={site.resume}>Résumé</a>
+        <ModeSwitch />
       </nav>
       <main id="main">
         <section id="top">
@@ -316,6 +318,7 @@ export default function Home() {
         <button id="shut" aria-label="Close project">
           Close
         </button>
+        <ModeSwitch />
         <div id="story" tabIndex={-1} />
       </div>
       <div id="tag" aria-hidden="true" />

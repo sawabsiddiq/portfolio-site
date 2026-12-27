@@ -16,6 +16,11 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.04;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+/* the evening colour of the page comes in as the light one goes. Mixed as the page mixes it, so they always match */
+THREE.ShaderLib.background.fragmentShader = THREE.ShaderLib.background.fragmentShader.replace(
+  "texColor.rgb *= backgroundIntensity;",
+  "if(backgroundIntensity<1.) texColor.rgb=sRGBTransferEOTF(vec4(mix(vec3(26.,22.,20.)/255.,sRGBTransferOETF(texColor).rgb,backgroundIntensity),1.)).rgb;",
+);
 const scene = new THREE.Scene(),
   camera = new THREE.PerspectiveCamera(28, 1, 1, 40);
 const DIST = 13;

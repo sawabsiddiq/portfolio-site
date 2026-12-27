@@ -1,6 +1,7 @@
 // The 3D scene. The parts run in this order; each one builds on those before it.
 import "./helpers";
 import "./studio";
+import "./night";
 import "./material";
 import "./tiles";
 import "./apps";

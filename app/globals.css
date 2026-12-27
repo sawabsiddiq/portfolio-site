@@ -3,7 +3,11 @@
 /* The tokens of DESIGN.md */
 :root {
   color-scheme: light;
-  --white: #fff;
+  --night: 0; /* 0 light, 1 dark: the 3D scene follows it */
+  --page: #fff;
+  --page-top: #fffdfb; /* the page as the 3D background shows it, behind the menu */
+  --page-still: #fffdfc; /* and behind the still of the opening */
+  --card: #fff; /* raised above the page or a panel */
   --pearl: #faf7f2;
   --sand: #ece4d9;
   --line: #8c8074;
@@ -11,6 +15,10 @@
   --ink-soft: #655b54;
   --action: #b94a2c;
   --action-hover: #97391f;
+  --on-action: #fff;
+  --link: #b94a2c; /* the line under a link */
+  --badge: #2b2522; /* a small dark label */
+  --on-badge: #fff;
   --coral: #f4896b;
   --butter: #f7cf6b;
   --sage: #8dbf9a;
@@ -43,6 +51,98 @@
   --r-panel: 20px;
   --r-full: 999px;
   --shadow: 0 10px 30px rgb(92 62 40 / 0.12);
+  --glow-a: 16%; /* .wash */
+  --glow-b: 14%;
+  --marked: 45%; /* ::selection */
+}
+/* Dark: the same room in the evening. Only what differs; the accents stay */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --night: 1;
+  --page: #1a1614;
+  --page-top: #1a1614;
+  --page-still: #1a1614;
+  --card: #342c27;
+  --pearl: #26201c;
+  --sand: #3b332d;
+  --ink: #f6f0e8;
+  --ink-soft: #c6baae;
+  --action-hover: #c25133;
+  --link: #e8785a;
+  --badge: #f6f0e8;
+  --on-badge: #1a1614;
+  --error: #f2a7b0;
+  --shadow: none;
+  --glow-a: 5%;
+  --glow-b: 4%;
+  --marked: 24%;
+}
+/* The switch turns every colour over together with the 3D scene. Browsers can only blend a token when they know its type */
+@property --night {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --page-top {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffdfb;
+}
+@property --page-still {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fffdfc;
+}
+@property --card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --pearl {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #faf7f2;
+}
+@property --sand {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ece4d9;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2522;
+}
+@property --ink-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #655b54;
+}
+@property --link {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b94a2c;
+}
+@property --badge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2b2522;
+}
+@property --on-badge {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+.turning {
+  transition: 0.6s cubic-bezier(0.4, 0, 0.3, 1);
+  transition-property:
+    --night, --page, --page-top, --page-still, --card, --pearl, --sand, --ink, --ink-soft, --link,
+    --badge, --on-badge;
 }
 @media (min-aspect-ratio: 1/1) {
   :root {
@@ -51,17 +151,19 @@
 }
 
 @theme inline {
-  --color-base: var(--white);
+  --color-base: var(--page);
+  --color-card: var(--card);
   --color-raised: var(--pearl);
   --color-hair: var(--sand);
   --color-fg: var(--ink);
   --color-fg2: var(--ink-soft);
   --color-signal: var(--action);
+  --color-on-signal: var(--on-action);
   --font-sans: var(--font);
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--butter) 45%, transparent);
+  background: color-mix(in srgb, var(--butter) var(--marked), transparent);
 }
 
 * {
@@ -70,7 +172,7 @@
 }
 body {
   margin: 0;
-  background: var(--white);
+  background: var(--page);
   color: var(--ink);
   font: var(--body);
   overflow-x: clip;
@@ -103,21 +205,41 @@ body {
   background:
     radial-gradient(
       60vw 480px at 12% -80px,
-      color-mix(in srgb, var(--butter) 16%, transparent),
+      color-mix(in srgb, var(--butter) var(--glow-a), transparent),
       transparent 70%
     ),
     radial-gradient(
       60vw 480px at 92% 0,
-      color-mix(in srgb, var(--rose) 14%, transparent),
+      color-mix(in srgb, var(--rose) var(--glow-b), transparent),
       transparent 70%
     );
+}
+/* one picture for each mode, in the same place. The dark one is lazy and has no box in light, so it isn't loaded there */
+.day-night {
+  display: grid;
+}
+.day-night > * {
+  grid-area: 1/1;
+}
+.by-day {
+  opacity: calc(1 - var(--night));
+}
+.by-night {
+  display: none;
+  opacity: var(--night);
+}
+:root:is([data-mode="dark"], .turning) .by-night {
+  display: block;
+}
+:root[data-mode="dark"]:not(.turning) .by-day {
+  display: none;
 }
 .link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-  text-decoration: underline 2px var(--action);
+  text-decoration: underline 2px var(--link);
   text-underline-offset: 6px;
 }
 .skip {
@@ -127,12 +249,44 @@ body {
   z-index: 50;
   padding: 12px 16px;
   border-radius: var(--r-control);
-  background: var(--ink);
-  color: var(--white);
+  background: var(--badge);
+  color: var(--on-badge);
   font: var(--small);
 }
 .skip:not(:focus) {
   clip-path: inset(50%);
+}
+
+/* the light/dark switch: a moon by day, a sun in the evening */
+.mode {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.mode:hover {
+  background: var(--pearl);
+}
+.mode:active {
+  background: var(--sand);
+}
+.mode :is(.sun, .moon) {
+  transform-origin: 50% 50%;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 0.3s;
+}
+:root:not([data-mode="dark"]) .mode .sun,
+:root[data-mode="dark"] .mode .moon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {

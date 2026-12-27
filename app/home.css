@@ -36,7 +36,26 @@
   }
   .menu a:hover,
   .menu a:active {
-    text-decoration-color: var(--action);
+    text-decoration-color: var(--link);
+  }
+  /* the light/dark switch stands in line with the words of the menu, and beside Close in an open project */
+  .menu .mode {
+    margin-left: calc(-1 * var(--s3));
+  }
+  #case .mode {
+    position: absolute;
+    right: calc(max(24px, 2vw) + 100px);
+    top: calc(var(--s5) + 4px);
+    z-index: 2;
+    pointer-events: auto;
+  }
+  #case .mode:not(:hover) {
+    background: var(--page);
+  }
+  /* while the lights change these follow at once, not a little later */
+  .turning & :is(.go, #steps li),
+  .turning & #steps li::before {
+    transition: none;
   }
   /* out of the way while a project is open */
   &:has(main.away) .menu {
@@ -85,7 +104,7 @@
     width: calc(50vw + 30px);
     height: 92px;
     pointer-events: none;
-    background: #fffdfb;
+    background: var(--page-top);
     mask:
       linear-gradient(#000 55%, transparent) intersect,
       linear-gradient(90deg, #000 calc(100% - 28px), transparent);
@@ -155,7 +174,7 @@
     border: 0;
     border-radius: var(--r-control);
     background: var(--action);
-    color: var(--white);
+    color: var(--on-action);
     font-weight: 700;
     text-decoration: none;
     transition: background 0.2s;
@@ -171,7 +190,7 @@
     min-height: 44px;
     color: var(--ink);
     font-weight: 600;
-    text-decoration: underline 2px var(--action);
+    text-decoration: underline 2px var(--link);
     text-underline-offset: 6px;
   }
   .cta {
@@ -414,8 +433,8 @@
     top: 0;
     padding: var(--s2) var(--s4);
     border-radius: var(--r-control);
-    background: var(--ink);
-    color: var(--white);
+    background: var(--badge);
+    color: var(--on-badge);
     font: var(--small);
     pointer-events: none;
     opacity: 0;
@@ -523,7 +542,7 @@
     min-height: 44px;
     color: var(--ink);
     font-weight: 600;
-    text-decoration: underline 2px var(--action);
+    text-decoration: underline 2px var(--link);
     text-underline-offset: 6px;
   }
   #story .tools {
@@ -541,7 +560,7 @@
     padding: 0 var(--s5);
     border-radius: var(--r-control);
     border: 1.5px solid var(--line);
-    background: var(--white);
+    background: var(--page);
     font-weight: 700;
   }
   #shut {
@@ -584,7 +603,7 @@
       z-index: 0; /* over the words, under the object */
       width: 100%;
       height: calc(100lvh + 36px);
-      background: linear-gradient(transparent, var(--white) 36px);
+      background: linear-gradient(transparent, var(--page) 36px);
       mask: none;
       transform: translateY(62svh);
     }
@@ -624,15 +643,15 @@
       position: sticky;
       top: var(--start);
       z-index: 1;
-      background: var(--white);
-      box-shadow: 0 -40px 0 var(--white);
+      background: var(--page);
+      box-shadow: 0 -40px 0 var(--page);
     }
     .zoom h2::after {
       content: "";
       position: absolute;
       inset: 100% 0 auto;
       height: 20px;
-      background: linear-gradient(var(--white), transparent);
+      background: linear-gradient(var(--page), transparent);
     }
     section > div,
     section:first-child > div {
@@ -651,15 +670,24 @@
       z-index: -1;
       inset: 0 0 auto;
       height: 68px;
-      background: linear-gradient(var(--white) 74%, transparent);
+      background: linear-gradient(var(--page) 74%, transparent);
     }
     .menu {
       left: 20px;
       right: 20px;
-      gap: 0 min(var(--s5), 5vw);
+      /* the last part keeps room for the switch on small phones */
+      gap: 0 max(8px, min(var(--s5), 5vw, (100vw - 317px) / 4));
     }
     .menu a {
       font-size: clamp(14px, 0.86rem + 0.08vw, 4.4vw);
+    }
+    .menu a {
+      flex: none;
+    }
+    .menu .mode {
+      position: absolute;
+      right: calc(-1 * var(--s3));
+      margin: 0;
     }
     h1 + p {
       font: var(--body);
@@ -726,11 +754,25 @@
       min-height: 44px;
       padding: 0 var(--s4);
     }
+    #case .mode {
+      right: 88px;
+      top: 12px;
+    }
     #story nav {
       padding: var(--s6) 0 var(--s8);
     }
     .ready & #note {
       opacity: 0 !important;
+    }
+  }
+  @media (max-aspect-ratio: 1/1) and (max-width: 350px) {
+    .menu {
+      left: 12px;
+      right: 16px;
+      gap: 0 9px;
+    }
+    .menu a {
+      font-size: 13px;
     }
   }
   @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
@@ -766,7 +808,7 @@
      draws back; if the 3D isn't there after 2.5 s it goes to its place and the words come. All of it runs without the main
      thread, so a busy phone can't hold it up */
   #still {
-    --back: #fffdfc;
+    --back: var(--page-still);
     display: none;
     position: fixed;
     inset: 0;
@@ -796,7 +838,22 @@
   }
   @media (max-aspect-ratio: 1/1) {
     #still {
-      --back: #fff;
+      --back: var(--page);
+    }
+  }
+  /* in the evening: pictures of the dark scene, as files of their own so that only dark visitors load them. Multiply would lose
+     them on a dark page, so their edges are faded out instead */
+  :root[data-mode="dark"] & #still i {
+    background-color: transparent;
+    background-image: url("/still/dark-wide.webp");
+    background-blend-mode: normal;
+    mask:
+      linear-gradient(90deg, transparent, #000 5% 93%, transparent) intersect,
+      linear-gradient(transparent, #000 5% 94%, transparent);
+  }
+  @media (max-aspect-ratio: 1/1) {
+    :root[data-mode="dark"] & #still i {
+      background-image: url("/still/dark-tall.webp");
     }
   }
   .wait & #top > div,
